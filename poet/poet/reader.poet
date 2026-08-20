@@ -10,7 +10,7 @@
 (def hex-regex #/([A-Fa-f0-9])+/)
 
 (def terminal-set
-  (new js::Set [" " "\n" "\t" "\r" "\f" "(" ")" "[" "]" "{" "}" "'" ";"]))
+  (new js::Set [" " "\n" "\t" "\r" "\f" "(" ")" "[" "]" "{" "}" "'" ";" "," "`"]))
 
 (def (terminal? c)
   (.has terminal-set c))
@@ -150,6 +150,8 @@
       "["  (read-array rdr)
       "{"  (read-object rdr)
       "'"  (read-quote rdr)
+      "`"  (read-quasiquote rdr)
+      ","  (read-unquote rdr)
       ")"  (mismatched-delimiter-error ")" pos)
       "]"  (mismatched-delimiter-error "]" pos)
       "}"  (mismatched-delimiter-error "}" pos)
@@ -232,6 +234,19 @@
 (def (read-quote rdr)
   (get-char rdr)
   (list 'poet::$$quote (read-form rdr)))
+
+(def (read-quasiquote rdr)
+  (get-char rdr)
+  (list 'poet::$$quasiquote (read-form rdr)))
+
+(def (read-unquote rdr)
+  (get-char rdr)
+  (if (= (peek-char rdr) "@")
+    (do
+      (get-char rdr)
+      (list 'poet::$$unquote-splicing (read-form rdr)))
+    (list 'poet::$$unquote (read-form rdr))))
+       
 
 (def (read-atom rdr)
   (def buf [])

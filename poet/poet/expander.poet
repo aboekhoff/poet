@@ -10,6 +10,7 @@
      "poet::$$def"
      "poet::$$fn"
      "poet::$$defsyntax"
+     "poet::$$defmacro"
      "poet::$$set!"
      "poet::$$if"
      "poet::$$let"
@@ -195,7 +196,19 @@
     id.name 
     (list 'poet::$$fn [] #nil 
       (list 'poet/expander/syntax::make-syntax-rules-macro env.name (list 'poet::$$quote forms)))))
-    
+
+(def (expand-defmacro head arr env)
+  (when-not (top-level? env)
+    (panic! "defmacro is only allowed at top level"))
+  
+  (def id (resolve arr.0 env))
+  (def expr arr.1)
+  (list
+    (list 'poet::$$get-property 'js::RT "__defmacro")
+    id.name
+    (list 'poet::$$fn [] #nil
+      (expand expr env))))
+  
 (def (expand-try head arr env)
   (def env2 (extend env))
   (when arr.1

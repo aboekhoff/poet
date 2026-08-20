@@ -11,7 +11,6 @@
 ($$if ($$get-property js::RT "__bootstrapped")
   #nil
   ($$do
-    (js::console.log "bootstrapping essential runtime")
     ($$set-property! js::RT "__macros" (js::Object))
     ($$set-property! js::RT "__modules" (js::Object))
     ($$set-property! js::RT "__ensure_module"
@@ -67,7 +66,9 @@
           };
         }
       }
-  ")) js::RT))))
+  ")) js::RT))
+   (js::RT.__ensure_module "poet")
+   ($$set-property! js::RT.__modules.poet "ready" #t)))
 
 ($$defsyntax defsyntax
   (defsyntax ?forms ...)
@@ -792,7 +793,7 @@
     js::RT.__retrieve_module
     (fn [name]
       (def module (. js::RT.__modules name))
-      (when (or (not module))
+      (when (or (not module) (and (not module.loading) (not module.ready)))
         (.__load_module js::RT name))
       (. js::RT.__modules name))
     
@@ -826,17 +827,23 @@
 
     js::RT.__load_module
     (fn [name]
-      (def entry (js::RT.__ensure_module name))
-      (def src (.__load_poet_file js::RT name))
-      (def rdr (poet/reader::make-reader src (str name ".poet")))
-      (def header (poet/reader::read-form rdr))
-      (js::RT.__process_module_header header name)
-      (js::RT.__set_current_module name)
-      ;; forward referencing default compilation modules
-      ;; non-dynamic fully-AoT builds should never call this function
-      (poet/compiler::compile-and-eval (poet/reader::read-all* rdr) name js::RT)
-      (set! entry.ready #t))
-
+      (try 
+        (do
+          (def entry (js::RT.__ensure_module name))
+          (set! entry.loading #t)
+          (def src (.__load_poet_file js::RT name))
+          (def rdr (poet/reader::make-reader src (str name ".poet")))
+          (def header (poet/reader::read-form rdr))
+          (js::RT.__process_module_header header name)
+          (js::RT.__set_current_module name)
+          ;; forward referencing default compilation modules
+          ;; non-dynamic fully-AoT builds should never call this function
+          (poet/compiler::compile-and-eval (poet/reader::read-all* rdr) name js::RT)
+          (set! entry.ready #t))
+        :catch e
+        (throw! e)
+        :finally (set! (.. js::RT.__modules name "loading") #f))) 
+       
     js::RT.__process_module_header
     (fn [header name]
       (def provided-name (first (rest header)))

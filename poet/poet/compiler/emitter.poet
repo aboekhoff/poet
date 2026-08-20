@@ -68,10 +68,6 @@
     (emit-block finally-block)))
 
 (def (emit form)
-  (def is-macroexpand #f)
-  (when (and (= form.0 :def) (= form.1.1 "poet::macroexpand"))
-    (js::console.log form)
-    (set! is-macroexpand #t))
   (case form.0
     :nop
     #nil
@@ -154,8 +150,6 @@
     
     :def
     (do
-      (when is-macroexpand
-        (js::console.log "emitting macroexpand def"))
       (print "RT.__def(")
       (pr form.1.1) ;; pull the name out of the [:global name]
       (print ", ")

@@ -1,8 +1,8 @@
 (defmodule poet/experimental/html
   (:use poet))
 
-(def (html* arr)
-  (def tag+id+classes (parse-tag arr.0.name))
+(def (html arr)
+  (def tag+id+classes (parse-tag arr.0))
   (def attrs+children (parse-children (.slice arr 1)))
   (def tag tag+id+classes.tag)
   (def id tag+id+classes.id)
@@ -17,28 +17,27 @@
     (for [k (js::Object.keys attrs)]
       (set! (. elt k) (. attrs k))) 
     (for [child children]
-      (.appendChild elt child))
+      (if (string? child)
+        (.appendChild elt (.createTextNode js::document child))
+        (.appendChild elt (html child))))
     elt))
 
 (def (parse-children arr)
-  (if (array? arr.0)
+  (if (or (array? arr.0) (string? arr.0))
     {:attrs {} :children arr}
     {:attrs arr.0 :children (.slice arr 1)}))
 
-;; /([a-zA-Z0-9]+)(#[a-zA-Z0-9]+)?(\.[a-zA-Z0-9]+)*/
-
 (def tag-regex
-  (js::RegExp "([a-zA-Z0-9]+)(#[a-zA-Z0-9]+)?(\\.[a-zA-Z0-9]+)*"))
+  (js::RegExp "([a-zA-Z0-9]+)(#[a-zA-Z0-9]+)?((?:\\.[a-zA-Z0-9]+)*)"))
 
 (def (parse-tag tag)
   (assert! (keyword? tag) "tag must be a keyword")
   (def matches (.exec tag-regex tag.name))
+  (js::console.log matches)
   (when-not matches
     (panic! (str "invalid tag: " tag)))
   (def tag-name matches.1)
   (def id matches.2)
-  (def classes [])
-  (for [i (range 3 matches.length)]
-    (.push classes (. matches i)))
-  {:tag tag :id id :classes classes})
+  (def classes (if-not matches.3 [] (.slice (.split matches.3 ".") 1)))
+  {:tag tag-name :id id :classes classes})
   

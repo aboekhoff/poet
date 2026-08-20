@@ -59,7 +59,7 @@ async function boot(mainfn) {
   while (true) {
     try {
       RT.__retrieve_module(mname);
-      console.log(RT);
+      console.log(RT.__modules);
       RT[mainfn]();
       break;
     } catch (e) {
