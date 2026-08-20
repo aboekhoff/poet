@@ -1,0 +1,105 @@
+(defmodule poet/specs/reader
+    (:use poet)
+    (:use poet/cli/colors)
+    (:use poet/reader)
+    (:use poet/test))
+
+(def (rd s)
+  (def rdr (make-reader s "test"))
+  (read-form rdr))
+
+(deftest "atom parsing" 
+  (are
+    (= (parse-atom "foo") 'foo)
+    "can parse symbols" 
+
+    (= (parse-atom ":foo") :foo)
+    "can parse keywords"
+
+    (= (parse-atom "42") 42)
+    "can parse ints"
+
+    (= (parse-atom "+42") 42)
+    "can parse ints with leading +"
+
+    (= (parse-atom "-42") -42)
+    "can parse ints with leading -"
+    
+    (= (parse-atom "0.2") 0.2)
+    "can parse floats"
+
+    (= (parse-atom "+1.1") 1.1)
+    "can parse floats with leading +"
+
+    (= (parse-atom "-1.1") -1.1)
+    "can parse floats with leading -"))
+
+(deftest "atoms"
+  (are
+    (= (rd "foo") 'foo)
+    "parses symbols correctly"
+    (= (rd ":foo") :foo) 
+    "parses keywords correctly"
+    (= (rd "42") 42)
+    "parses ints correctly"
+    (= (rd "42.69") 42.69)
+    "parses floats correctly"))
+  
+
+(deftest "sequence parsing"
+  (are
+    (= (rd "(a b c 1 2 3)") '(a b c 1 2 3))
+    "can parse list literals"
+
+    (= (rd "[a b c 1 2 3]") '[a b c 1 2 3])
+    "can parse array literals"
+
+    (= (rd "{:x 1 :y 2}" "{" "}") '{:x 1 :y 2})
+    "can parse object literals"))
+    
+
+(deftest "macros"
+  (are
+    (= (rd "#t") #t)
+    "can parse #t"
+
+    (= (rd "#f") #f)
+    "can parse #f"
+    
+    (= (rd "#nil") #nil)
+    "can parse #nil"
+    
+    (= (rd "#void") #void)
+    "can parse #void"))
+
+    ;; need to implement regex reading
+    
+
+(deftest "strings"
+  (are
+    (= (rd "\"foo\"") "foo")
+    "can parse simple string literals"
+
+    (= (rd "\"foo\\\\\"") "foo\\")
+    "can parse strings with escape sequences"))
+  
+
+
+(deftest "comments and whitespace"
+  (are
+    (= (rd "   (  foo     bar  ) ;wtf") '(foo bar))
+    "skips whitespace and comments between forms and terminals"))
+
+(def (compare-outputs s)
+  (def hr (new host-reader))
+  (def hr-output (.read hr s "test"))
+  (def rd-output (read-all s "test"))
+  (for [i (range hr-output.length)]
+    (when-not (= (. hr-output i) (. rd-output i))
+      (println colors.FG_BRIGHT_RED "section failed to match" colors.RESET)
+      (prn (. hr-output i))
+      (prn (. rd-output i))))
+  (= hr-output rd-output))
+
+(def (run)
+  (run-all-tests))

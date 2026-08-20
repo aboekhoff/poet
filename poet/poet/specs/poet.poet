@@ -1,0 +1,162 @@
+(defmodule poet/specs/poet
+    (:use poet)
+    (:use poet/test))
+
+(deftest "="
+  (are 
+    (= 'a 'a)
+    "symbols with the same name are eqv"
+
+    (= :a :a)
+    "keywords with the same name are identical"
+
+    (= [] [])
+    "empty arrays are eqv"
+    
+    (= [1 2 3] [1 2 3])
+    "arrays with eqv contents are eqv"
+
+    (not= [1 3 5] [2 4 6])
+    "arrays with different elements are not eqv"
+
+    (= '(a b c) '(a b c))
+    "lists composed of symbols with the same name are eqv"
+
+    (= '[(a b) (c d)] '[(a  b) (c d)])
+    "nested structures of eqv objects are eqv"))
+    
+(deftest "=="
+  (are
+    (not== 'a 'a)
+    "fresh symbols with the same name are not identical"
+
+    (== :a :a)
+    "keywords however are identical"
+
+    (not== '(a b) '(a b))
+    "two distinct eqv lists are not identical"))
+
+(deftest "truthy/falsey"
+  (are
+    (when-not #f #t)
+    "false is a falsey value"
+    
+    (when-not #nil #t)
+    "nil (null) is a falsey value"
+
+    (when-not #void #t)
+    "void (undefined) is a falsey value"
+
+    (when 0 #t)
+    "zero is not a falsey value"
+
+    (when "" #t)
+    "the empty string is not a falsey value"
+
+    (when '() #t)
+    "the empty list is not a falsey value"))
+
+(deftest "method calls"
+  (are
+    (= (.toString 42) "42")
+    "a list starting with a front dotted symbol expands to a method call"
+  
+    (= (. 42 "toString") (let [x 1] x.toString))
+    "dot operator with two arguments is a plain property lookup"
+
+    (= (. 42 "toString" []) "42")
+    "dot operator with three arguments applies last argument to method"))
+
+(deftest "assignment"
+  (let [x 42 s "the answer"]
+    (are
+      (= x 42)           
+      "x is zero"
+            
+      (= s "the answer") 
+      "s is \"the answer\"")
+        
+    (set! 
+        x 69 
+        s "nice")
+    (are
+      (= x 69)     
+      "x is 69"
+            
+      (= s "nice") 
+      "s is \"nice\"")
+
+   (let [obj { :x 42 :s "the answer"}]
+     (are
+       (= obj.x 42)           
+       "obj.x is 42"
+            
+       (= obj.s "the answer") 
+       "obj.s is \"the answer\"")
+        
+     (set!
+       obj.x 69
+       obj.s "nice")
+      
+     (are
+       (= obj.x 69)     
+       "obj.x is 69"
+            
+       (= obj.s "nice") 
+       "obj.s is \"nice\""))))
+
+(deftest "let"
+  (def wtf 0)
+  (let [
+        _ (inc! wtf)
+        _ (inc! wtf)
+        x 42]
+   wtf)
+  
+  (is (= wtf 2)
+    "lets evaluate right hand side in sequence"))
+
+(deftest "structs"
+  (defstruct Point [x y])
+
+  (let [p1 (Point 0 0) p2 (Point 0 0) p3 (Point 1 1)]
+    (are
+      (= p1 p2) 
+      "p1 and p2 are ="
+            
+      (not= p1 p3)
+      "p1 and p3 are not ="
+
+      (not== p1 2)
+      "p1 and p2 are not identical"
+
+      (instance? p1 Point)
+      "p1 is an instanceof Point"
+          
+      (= p1 (dup p1))
+      "dup creates an eqv struct"
+
+      (not== p1 (dup p1))
+      "dup does not create an identical struct")))
+
+(deftest "apply"
+  (are
+    (= (apply list [1 2 3]) '(1 2 3))
+    "apply spreads single array correctly"
+    
+    (= (apply list :foo [1 2 3]) '(:foo 1 2 3))
+    "apply spreads single positional argument followed by array correctly"
+    
+    (= (apply list :foo (new js::Set [1 2 3])) '(:foo 1 2 3))
+    "apply works with any iterable collection as the final argument"))
+
+(deftest "iteration"
+  (are
+    (= [0 1 2 3 4] (for [x (range 5)] x))
+    "simple range for iterates across output and collects in an array"))
+
+(deftest "macroexpand"
+  #p (macroexpand '(throw! :wtf)))
+
+(def (run config)
+  (run-all-tests))

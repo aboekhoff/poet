@@ -1,0 +1,86 @@
+(defmodule poet/cli
+  (:use poet)
+  (:use poet/reader :prefix reader)
+  (:use poet/cli/colors))
+
+(def fs (js::require "fs"))
+(def path (js::require "path"))
+(def node-module (js::require "node:module"))
+
+(def (main argv)
+  (println (str colors.FG_BRIGHT_GREEN "poet-cli at your service ..." colors.RESET))
+  (def config (load-dot-poet ""))
+  (when-not config
+    (panic! "unable to find .poet"))
+  (set! config.argv argv)
+  (when config.project-root-dir
+    (.push js::RT.__load_path (path.join config.project-root-dir "poet")))
+
+  (def dispatch-arg (or argv.2 ""))
+  (cond
+    (= dispatch-arg "") 
+    (show-commands config argv)
+    
+    (.startsWith dispatch-arg ":")
+    (run-command dispatch-arg config argv)
+
+    :else 
+    (println "should load and run poet file now but not implemented")))
+
+(def (show-commands config argv)
+  (println "available commands")
+  (for [command (js::Object.keys (or config.commands {}))]
+    (println (str ":" command))))
+
+(def (load-dot-poet start-path)
+  (def dir (find-dot-poet-dir start-path))
+  (when dir
+    (def file (path.join dir ".poet"))
+    (let [src (fs.readFileSync file "utf8")
+          cfg (apply js-object (rest (first (reader/read-all src "dot-poet"))))]
+      (when cfg.commands
+        (set! cfg.commands (apply js-object (rest cfg.commands))))
+      (set! cfg.project-root-dir dir)
+      cfg)))
+
+(def (find-dot-poet-dir start-path)
+  (def current-dir (path.resolve start-path))
+  (def dot-poet-dir #void)
+  (def done #f)
+  
+  (while (not done)
+    (def target-file (path.join current-dir ".poet"))
+    (cond
+      (fs.existsSync target-file)
+      (set! dot-poet-dir current-dir 
+              done #t)
+
+      (= (path.dirname current-dir) current-dir) 
+      (set! dot-poet-dir #nil
+            done #t))
+
+    :else
+    (set! current-dir (path.dirname current-dir)))
+  dot-poet-dir)
+
+;; unevaluated faux object literals are unpleasant to handle
+(def (run-command command config argv)
+  (def name (.substring command 1)) ;; comes in with colon prefix but hasn't been parsed
+  (def sym (.. config.commands name))
+  (when-not sym
+    (panic! (str "command " command " not defined in .poet config")))
+  (def name-string sym.name)
+  (def module (.. (.split name-string "::") 0))
+
+  ;; before evaluating anything in the project make sure require is overwritten relative to the current .poet
+  (create-local-require! config.project-root-dir)
+
+  ;; make it happen cap'n
+  (.__retrieve_module js::RT module)
+  ;; (get-or-load-module module) ;; load and evaluate containing module
+
+  (. js::RT name-string [config argv]))
+
+(def (create-local-require! project-root)
+  (def safe-anchor (if (.endsWith project-root "/") project-root (str project-root "/")))
+  (set! js::globalThis.require (node-module.createRequire safe-anchor)))

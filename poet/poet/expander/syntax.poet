@@ -1,0 +1,295 @@
+(defmodule poet/expander/syntax
+  (:use poet)
+  (:use poet/expander/env))
+
+(def (parse-var s)
+  (when (qualified? s)
+    (panic! "cannot use qualified name as pattern variable"))
+  (def segs (.split s.name ":"))
+  (when (> segs.length 2)
+    (panic! (str "malformed pattern variable " s ". pattern variables must contain at most one colon")))
+  [segs.0 (or segs.1 #nil)])
+
+(def (ellipsis? x) 
+  (= x '...))
+
+(def (make-set-of-current-bindings bindings)
+  (new js::Set (js::Array.from (.keys bindings))))
+
+(def (get-free-bindings bindings existing)
+  (def out (new js::Set))
+  (for [k (.keys bindings)]
+    (when-not (.has existing k)
+      (.add out k)))
+  out)
+
+(def (make-syntax-rules-macro module-name sexps)
+  (def env-for-resolving-helpers (make-lexical-env-from-module module-name js::RT))
+  (def transformer (make-syntax-rules-transformer sexps env-for-resolving-helpers))
+  (fn [sexp _]
+    (def macro-env (make-lexical-env-from-module module-name js::RT))
+    (def tag (make-tag macro-env))
+    (def tagged (apply-tag sexp tag))
+    (def transformed (transformer tagged env))
+    (def retagged (apply-tag transformed tag))
+    retagged))
+
+(def (make-syntax-rules-transformer sexps env)
+  (def pats [])
+  (def tmps [])
+  (for [i (range 0 sexps.length 2)]
+    (.push pats (. sexps i))
+    (.push tmps (. sexps (inc i))))
+  (make-syntax-rules-transformer* pats tmps env))
+
+(def (make-syntax-rules-transformer* pats tmps env)
+  (def compiled-patterns 
+    (for [p pats] (compile-top-level-pattern p env)))
+
+  (def compiled-templates 
+    (for [i (range compiled-patterns.length)]
+      (let [cp (. compiled-patterns i)
+            t  (. tmps i)]
+        (compile-template t cp.1 (new js::Set) 0))))
+
+  (def (transform* sexp bindings i)
+    (when (>= i compiled-patterns.length)
+      (panic! 
+        (str 
+          "no patterns matched input "
+          (pr-str sexp)
+          " among " 
+          (for [cp compiled-patterns] (. cp 0)))))
+    (.clear bindings)
+    (if (try-pattern (.. compiled-patterns i 0) (apply array (rest sexp)) bindings 0)
+      (hydrate-template (. compiled-templates i) bindings 0)
+      (transform* sexp bindings (inc i))))
+
+  (fn [sexp] (transform* sexp (new js::Map) 0)))
+
+(def (compile-top-level-pattern pat env)
+  (def bindings (new js::Map))
+  (def cp (compile-seq-pattern (apply array (rest pat)) bindings 0 env))
+  [cp bindings])
+
+(def (compile-pattern pat bindings depth env)
+  (cond
+    (list? pat)
+    [:list (compile-seq-pattern (apply array pat) bindings depth env)]
+    
+    (array? pat)
+    [:array (compile-seq-pattern pat bindings depth env)]
+    
+    (sym? pat)
+    (let [name+query (parse-var pat)
+          name name+query.0
+          query name+query.1]
+      (when (.has bindings name)
+        (panic! (str "malformed pattern: " pat.name " occurs more than once.")))
+      (.set bindings name depth)
+      (if query
+        (let [resolved-query (resolve (sym query) env)]
+          (when-not (qualified? resolved-query)
+            (panic! (str "unable to resolve predicate " resolved)))
+        [:query resolved-query.name [:var name]])
+        [:var name]))
+      
+      :else
+      [:lit pat]))
+
+(def (compile-seq-pattern pat bindings depth env)
+  (def out [])
+  (def i 0)
+  (while (< i pat.length)
+    (def cur (. pat i))
+    (def next (. pat (inc i)))
+    (inc! i)
+    (if (ellipsis? next)
+      (let [existing-bindings (make-set-of-current-bindings bindings)
+            subpat (compile-pattern cur bindings (inc depth) env)
+            free-bindings (get-free-bindings bindings existing-bindings)]
+         (inc! i)
+        (.push out [:many subpat free-bindings])) 
+        (.push out (compile-pattern cur bindings depth env))))
+  [:seq out])
+
+(def (try-pattern pat input bindings depth)
+  (def op pat.0)
+  (case op
+    :query
+    (let [predicate (. js::RT pat.1)]
+      (when (predicate input)
+        (try-pattern pat.2 input bindings depth)))
+
+    :lit
+    (= input pat.1)
+  
+    :var
+    (if (= depth 0)
+      (.set bindings pat.1 { :value input })
+      (do
+        (when-not (.has bindings pat.1)
+          (.set bindings pat.1 []))
+        (.push (.get bindings pat.1) { :value input })))
+
+    :list
+    (and
+      (list? input)
+      (try-pattern pat.1 (apply array input) bindings depth))
+
+    :array
+    (and
+      (array? input)
+      (try-pattern pat.1 input bindings depth))
+
+    :seq
+    (try-seq-pattern pat.1 input bindings depth 0 0)
+
+    ;; default
+    (panic! (str "fall through in try-pattern on " pat))))
+
+(def (try-seq-pattern pat input bindings depth i j)
+  (cond
+    (= i pat.length) 
+    (= j input.length) ;; all patterns succeeded and input is exhausted
+
+    ;; many patterns can never fail even if input is exhausted
+    (= :many (.. pat i 0))
+    (do
+      (def j* (try-many-pattern (.. pat i) input bindings depth i j))
+      (try-seq-pattern pat input bindings depth (inc i) j*))
+
+    (>= j input.length) ;; input is exhausted but patterns are not
+    #f
+
+    :else
+    (when (try-pattern (. pat i) (. input j) bindings depth)
+      (try-seq-pattern pat input bindings depth (inc i) (inc j)))))
+
+;; need to initialize free variable arrays here
+(def (try-many-pattern pat+free input bindings depth j)
+  (def pat pat+free.1)
+  (def free pat+free.2)
+  (for [var free]
+    (.set bindings var []))
+  (try-many-pattern* pat input bindings depth j))
+
+(def (try-many-pattern* pat input bindings depth j)
+  (if 
+    (and 
+      (< j input.length) 
+      (try-pattern pat (. input j) bindings (inc depth)))
+    (try-many-pattern* pat input bindings depth (inc j))
+    j))
+
+(def (hydrate-template tmp bindings index)
+  (case tmp.0
+    :var
+    (let [entry (.get bindings tmp.1)]
+      (if (array? entry)
+        (.. entry index "value")
+        (. entry "value")))
+    
+    :sym
+    (sym tmp.1)
+
+    :lit
+    tmp.1
+
+    :list
+    (apply list (hydrate-template tmp.1 bindings index))
+
+    :array
+    (hydrate-template tmp.1 bindings index)
+
+    :seq
+    (hydrate-seq-template tmp.1 bindings index)
+    
+    ;else 
+    (panic! (str "no opcode matched in hydrate-template: " tmp.0))))
+
+(def (hydrate-seq-template tmp bindings index)
+  (def out [])
+  (for [pat tmp]
+    (if (= pat.0 :many)
+      (let [iters (validate-bindings pat.2 bindings)]
+        (for [i (range iters)]
+          (.push out (hydrate-template pat.1 bindings i))))
+      (.push out (hydrate-template pat bindings index))))
+  out)
+
+(def (compile-template tmp bindings free-bindings depth)
+  (cond
+    (list? tmp)
+    [:list (compile-seq-template (apply array tmp) bindings free-bindings depth)]
+      
+    (array? tmp)
+    [:array (compile-seq-template tmp bindings free-bindings depth)]
+
+    (sym? tmp)
+    (compile-sym-template tmp bindings free-bindings depth)
+
+    :else 
+    [:lit tmp]))
+
+(def (parse-template-var s)
+  (if (qualified? s) 
+    [s.name #nil]
+    (do
+      (def segs (.split s.name ":"))
+      (if (> segs.length 2)
+        (panic! (str "malformed pattern variable " s ". pattern variables must contain at most one colon"))
+        [segs.0 (or segs.1 #nil)]))))
+
+(def (compile-sym-template tmp bindings free-bindings depth)
+  (def name+modifier (parse-template-var tmp))
+  (def name name+modifier.0)
+  (def modifier name+modifier.1)
+  (def bound? (.has bindings name))
+  (when (and modifier (not bound?))
+    (panic! (str "modifiers can only be used on bound variables but " name " in " tmp " is unbound")))
+  (when bound?
+    (.add free-bindings name))
+  (cond
+    modifier 
+    [:modify modifier [:var name]]
+
+    bound?
+    [:var name]
+
+    :else
+    [:sym name]))
+
+(def (compile-seq-template tmp bindings free-bindings depth)
+  (def out [])
+  (def i 0)
+  (while (< i tmp.length)
+    (def cur (. tmp i))
+    (def next (. tmp (inc i)))
+    (inc! i)
+    (if (ellipsis? next)
+      (do 
+        (def free-bindings* (new js::Set))
+        (def tmp (compile-template cur bindings free-bindings* (inc depth)))
+        (.push out [:many tmp free-bindings*])
+        (inc! i))
+      (.push out (compile-template cur bindings free-bindings (inc depth)))))
+      
+  [:seq out])
+
+(def (validate-bindings free provided)
+  (def found-array? #f)
+  (def len -1)
+
+  (for [name free]
+    (def entry (.get provided name))
+    (when (array? entry)
+      (if (not found-array?)
+        (set! found-array? #t
+              len entry.length)
+        (when (not= entry.length len)
+          (panic! "invalid binding")))))
+  len)
+
+;; hysterical reasons
+(set! js::RT.poet/syntax::make-syntax-rules-macro make-syntax-rules-macro)

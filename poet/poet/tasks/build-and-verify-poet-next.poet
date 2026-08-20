@@ -1,0 +1,58 @@
+(defmodule poet/tasks/build-and-verify-poet-next
+  (:use poet)
+  (:use poet/cli))
+
+(def fs (js::require "node:fs"))
+(def path (js::require "node:path"))
+(def cp (js::require "node:child_process"))
+(def buffer (js::require "node:buffer"))
+
+(def (main config)
+  (def dest-dir (path.join config.project-root-dir "dist"))
+  (def next-path (path.join dest-dir "libpoet.next.js"))
+  (def tmp-path (path.join dest-dir "libpoet.next.1.js"))
+  
+  (try
+    (do 
+      (println "building poet.next.js")
+      (cp.execSync "poet :build-poet-next" {:stdio "inherit"})
+      
+      (println "creating temporary copy of poet.next.js at poet.next.1.js")
+      (fs.copyFileSync next-path tmp-path)
+      
+      (println "building poet.next.js with poet.next.js")
+      (cp.execSync "poet-next :build-poet-next")
+      
+      (println "comparing output byte strings for exact equality")
+      (def file-1 (fs.readFileSync next-path "utf8"))
+      (def file-2 (fs.readFileSync tmp-path "utf8"))
+      
+      (def lines1 (.split file-1 (js::RegExp "\\r?\\n")))
+      (def lines2 (.split file-2 (js::RegExp "\\r?\\n")))
+      #p [lines1.length lines2.length]
+      (def equal #t)
+
+      (for [i (range lines1.length)]
+        (when (not= (. lines1 i) (. lines2 i))
+          (set! equal #f)
+          (println "mismatch at line" i)
+          (println (. lines1 i))
+          (println (. lines2 i))))
+
+      (if equal
+        (do (println "outputs are identical") 
+            (fs.unlinkSync tmp-path))
+        (println "outputs are not identical"))) 
+    :catch err
+    (do 
+      (println "process crashed")
+      (println err.message)
+      (js::process.exit 1))))
+      
+        
+       
+    
+    
+  
+    
+    

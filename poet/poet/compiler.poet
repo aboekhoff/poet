@@ -1,0 +1,73 @@
+(defmodule poet/compiler
+  (:use poet)
+  (:use poet/reader)
+  (:use poet/compiler/linearizer :prefix "l")
+  (:use poet/compiler/emitter :prefix "e"))
+
+(def (macroexpand* sexp expansion-env)
+  (poet/expander::expand sexp (poet/expander/env::make-lexical-env-from-module js::RT.__current_module)))
+  
+(def (compile-top-level sexps expansion-env prelude)
+  (l/reset-gensyms)
+  (def block [])
+  (for [sexp sexps]
+    (def expanded (macroexpand* sexp expansion-env))          
+    (def linearized (l/linearize expanded))
+    (for [statement linearized]
+      (.push block statement)))
+  (def js (with-out-string 
+           (fn [] 
+             (e/emit-block block prelude))))
+  (def wrapped (str "function init(RT) " js))
+  wrapped)
+
+(def (compile-and-eval sexps expansion-env runtime)
+  (def js (compile-top-level sexps expansion-env))
+  (def factory (new js::Function (str "return " js)))
+  (def payload (factory))
+  (payload runtime))
+
+;; (def (compile-module name runtime)
+;;   (def m (.__retrieve_module runtime name))
+;;   (set! rt.__current_module name)
+;;   (def src (.__load_poet_file runtime name))
+;;   ;; convert module header to import stubs
+;;   (def sexps (read-all src))
+;;   (def header (first sexps))
+;;   (def body (rest sexps))
+;;   (def import-stubs (create-import-stubs-from-header header))
+;;   (def js (str 
+;;     "export const init = " 
+;;     (compile-top-level 
+;;       sexps 
+;;       (host-make-lexical-env-from-module name rt)
+
+;;       )))
+;;   js)
+
+;; this has file/io dependencies
+;; so it really can't be here in this state
+;; (def (write-module-artifact! root name js)
+;;   (def segs (.split name "/"))
+;;   (def filename (.. segs (dec segs.length)))
+;;   (set! segs (.slice segs 0 (dec segs.length)))
+;;   (def dest-dir (apply path.join root "artifacts" segs))
+;;   (fs.mkdirSync dest-dir { :recursive #t })
+;;   (def final-path (str (path.join dest-dir filename) ".poet.js"))
+;;   (fs.writeFileSync final-path js))
+
+(def (compile-and-eval-module name sandbox)
+  (def m (get-or-load-module name))
+  (def source-string (*load-resource* (str name ".poet")))  
+  (def sexps (read source-string))
+  (def all-side-effects [])
+  (l/reset-gensyms)
+  (for [sexp (rest sexps)]
+    (def expanded (macroexpand sexp (host-make-lexical-env-from-module name sandbox)))
+    (def linearized (l/linearize expanded))
+    (def js (e/emit-string linearized))
+    (.push all-side-effects js))
+  (def src (str "return function(RT) {" (.join all-side-effects "") "}"))
+  (def factory (new js::Function src))
+  (def warhead (factory))
+  (warhead sandbox))

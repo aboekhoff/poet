@@ -1,0 +1,19 @@
+{ 
+  :name poet 
+  :version "0.0.0"
+  :commands 
+  {;; tests
+   :test poet/specs/all::run
+   :test-poet poet/specs/poet::run
+   :test-reader poet/specs/reader::run
+   :test-expander poet/specs/expander::run
+   :test-env poet/specs/env::run
+   :test-syntax poet/specs/syntax::run
+   :test-bootstrap poet/specs/bootstrap::run
+   :test-linearizer poet/specs/linearizer::run
+   ;; tasks
+   :build-poet-next poet/tasks/build-poet-next::main
+   :promote-poet-next poet/tasks/promote-poet-next::main
+   :minify-poet poet/tasks/minify-poet::main
+   :build-and-verify-poet-next poet/tasks/build-and-verify-poet-next::main}}
+   

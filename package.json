@@ -1,0 +1,16 @@
+{
+  "name": "poet",
+  "version": "0.0.0",
+  "type": "module",
+  "bin": {
+    "poet": "./bin/poet.js",
+    "poet-next": "./bin/poet-next.js"
+  },
+  "exports": {
+    ".": "./dist/libpoet.js",
+    "./web": "./dist/poet-web.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

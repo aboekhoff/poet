@@ -1,0 +1,71 @@
+(defmodule poet/test
+    (:use poet)
+    (:use poet/cli/colors))
+
+(def *tests* [])
+(def *assert-count* 0)
+(def *failure-count* 0)
+
+(defstruct TestCase [name run])
+
+(defsyntax deftest
+  (deftest ?name ?body ...)
+  (.push *tests* (TestCase ?name (fn [] ?body ...))))
+
+(defsyntax panics
+  (panics ?expr ?msg)
+  (let [panicked? #f]
+    (try ?expr
+      :catch _
+      (set! panicked? #t))
+    (report panicked? ?msg '?expr)))
+
+(defsyntax is
+    (is ?expr ?msg)
+    (let [val ?expr]
+        (report val ?msg '?expr)))
+
+(defsyntax is-not
+    (is-not ?expr ?msg)
+    (let [val ?expr]
+        (report (not val) ?msg '?expr)))
+
+(defsyntax are
+    (are ?test-expr ?msg)
+    (is ?test-expr ?msg)
+
+    (are ?test-expr ?msg ?more ...)
+    (do
+        (is ?test-expr ?msg)
+        (are ?more ...)))
+
+(defsyntax are-not
+    (are-not ?test-expr ?msg)
+    (is-not ?test-expr ?msg)
+
+    (are-not ?test-expr ?msg ?more ...)
+    (do
+        (is-not ?test-expr ?msg)
+        (are-not ?more ...)))
+
+(def (report success? msg code)
+    (inc! *assert-count*)
+    (if success?
+        (println (str colors.FG_BRIGHT_GREEN "ok " *assert-count* " - " msg colors.RESET))
+        (do 
+            (inc! *failure-count*)
+            (println (str colors.FG_BRIGHT_RED "not ok " *assert-count* " - " msg colors.RESET))
+            (println "  ---")
+            (println "  assertion failed: " code)
+            (println (str "  ...")))))
+
+(def (run-all-tests)
+    (do
+        (println "TAP version 13")
+        (set! *assert-count* 0
+              *failure-count* 0))
+        (.forEach *tests* (fn [test] (println (str "# Group: " test.name)) (test.run)))
+        (println "1.." *assert-count*)
+        (if (> *failure-count* 0)
+            (println "# TESTING FAILED WITH" *failure-count* "ERRORS")
+            (println "# ALL TESTS PASSED SUCCESSFULLY")))

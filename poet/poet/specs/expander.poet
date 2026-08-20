@@ -1,0 +1,28 @@
+(defmodule poet/specs/expander
+  (:use poet)
+  (:use poet/test)
+  (:use poet/expander)
+  (:use poet/expander/env))
+
+(def env (make-lexical-env-from-module "poet/expander"))
+
+(deftest "symbol expansion"
+  (are
+    (= (expand 'foo env) 'poet/expander::foo)
+    "undotted symbols simply resolve in the given environment"
+
+    (= (expand 'foo.bar env) '(poet::$$get-property poet/expander::foo "bar"))
+    "dotted symbols expand into property lookups"
+
+    (= (expand 'foo.1.2 env) '(poet::$$get-property (poet::$$get-property poet/expander::foo 1) 2))
+    "dotted symbols with multiple dots expand into nested property lookups"
+    ))
+
+(deftest "list expansion"
+  (are 
+    (= (expand '(.foo bar) env) '(poet::$$invoke poet/expander::bar "foo"))
+    "front dotted symbols expand into invoke calls"
+  ))
+
+(def (run)
+  (run-all-tests))

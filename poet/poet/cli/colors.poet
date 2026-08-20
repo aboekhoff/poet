@@ -1,0 +1,58 @@
+(defmodule poet/cli/colors
+  (:use poet))
+
+(def 
+  colors 
+  {
+   :FG_BLACK "\x1b[30m"
+   :FG_RED "\x1b[31m"
+   :FG_GREEN "\x1b[32m"
+   :FG_YELLOW "\x1b[33m"
+   :FG_BLUE "\x1b[34m"
+   :FG_MAGENTA "\x1b[35m"
+   :FG_CYAN "\x1b[36m"
+   :FG_WHITE "\x1b[36m"
+
+   :BG_BLACK "\x1b[40m"
+   :BG_RED "\x1b[41m"
+   :BG_GREEN "\x1b[42m"
+   :BG_YELLOW "\x1b[43m"
+   :BG_BLUE "\x1b[44m"
+   :BG_MAGENTA "\x1b[45m"
+   :BG_CYAN "\x1b[46m"
+   :BG_WHITE "\x1b[47m"
+
+   :RESET "\x1b[0m"
+   :BOLD "\x1b[1m"
+   :DIM "\x1b[2m"
+   :UNDERLINE "\x1b[4m"
+   :INVERT "\x1b[7m"
+
+   :FG_BRIGHT_RED "\x1b[91m"
+   :FG_BRIGHT_GREEN "\x1b[92m"
+   :FG_BRIGHT_YELLOW "\x1b[93m"
+   :FG_BRIGHT_BLUE "\x1b[94m"})
+
+
+(def (print-colored expr color)
+  (print color)
+  (print expr)
+  (print colors.RESET))
+
+(def (pr-colored expr color)
+  (print color)
+  (pr expr)
+  (print colors.RESET))
+
+(def (println-colored expr color)
+  (print color)
+  (print expr)
+  (println colors.RESET))
+
+(def (prn-colored expr color)
+  (print color)
+  (pr expr)
+  (println colors.RESET))
+
+(def (colored color s)
+  (str color s colors.RESET))

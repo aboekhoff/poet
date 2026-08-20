@@ -1,0 +1,184 @@
+(defmodule poet/compiler/emitter
+  (:use poet))
+
+(def (emit-string forms)
+  (with-out-string (fn [] (emit-block forms))))
+
+(def (reset-indention!)
+  (set! *indention* 0))
+
+(def *tab-size* 2)
+
+(def *indention* 0)
+
+(def (indent!)
+  (inc! *indention*))
+
+(def (dedent!)
+  (inc! *indention*))
+
+(def (tab)
+  (for [_ (range (* *indention* *tab-size*))]
+    (print " ")))
+
+(def (start-block)
+  (inc! *indention*)
+  (print "{"))
+
+(def (end-block)
+  (dec! *indention*)
+  (println)
+  (tab)
+  (print "}"))
+
+;; prelude argument was added specifically
+;; to allow injecting raw js at the top
+;; of compiled modules
+(def (emit-block block prelude)
+  (start-block)
+  (when prelude
+    (print prelude))
+  (.forEach block (fn [form]
+                   (println)
+                   (tab)
+                   (emit form)
+                   (print ";")))
+  (end-block))
+
+(def (emit-params params)
+  (.forEach params (fn [p i]
+                    (emit p)
+                    (when (< i (dec params.length))
+                      (print ", ")))))
+
+(def (emit-try form)
+  (def try-block form.1)
+  (def catch-var form.2)
+  (def catch-block form.3)
+  (def finally-block form.4)
+  (print "try ")
+  (emit-block try-block)
+  (when catch-var
+    (print " catch (")
+    (emit catch-var)
+    (print ") "))
+  (emit-block catch-block)
+  (when (> finally-block.length 0)
+    (print " finally ")
+    (emit-block finally-block)))
+
+(def (emit form)
+  (def is-macroexpand #f)
+  (when (and (= form.0 :def) (= form.1.1 "poet::macroexpand"))
+    (js::console.log form)
+    (set! is-macroexpand #t))
+  (case form.0
+    :nop
+    #nil
+
+    :try 
+    (emit-try form)
+    
+    :let 
+    (do
+      (print "let ")
+      (emit form.1))
+    
+    :local 
+    (print form.1)
+    
+    :global 
+    (if (.startsWith form.1 "js::")
+      (print (.substring form.1 4))
+      (print (str "RT[\"" form.1 "\"]")))
+
+    :throw 
+    (do
+      (print "throw ")
+      (emit form.1))
+
+    :return
+    (do 
+      (print "return ")
+      (emit form.1))
+
+    :lit    
+    (cond
+      (= form.1 #nil) (print "null")
+      (= form.1 #void) (print "(void 0)")
+      (= form.1 #t) (print "true")
+      (= form.1 #f) (print "false")
+      :else (pr form.1))
+    
+    :array
+    (do
+      (print "[")
+      (emit-params form.1)
+      (print "]"))
+
+    :fn
+    (do
+      (print "function(")
+      (emit-params form.1)
+      (when (and (> form.1.length 0) form.2)
+        (print ", "))
+      (when form.2
+        (print "...")
+        (emit form.2))
+      (print ") ")
+      (emit-block form.3))
+
+    :call   
+    (do
+      (emit form.1)
+      (print "(")
+      (emit-params form.2)
+      (print ")"))
+    
+    :if
+    (do
+      (print "if (RT.__truthy(")
+      (emit form.1)
+      (print ")) ")
+      (emit-block form.2)
+      (print " else ")
+      (emit-block form.3))
+
+    :break
+    (print "break")
+
+    :loop
+    (do
+      (print "for (;;) ")
+      (emit-block form.1))
+    
+    :def
+    (do
+      (when is-macroexpand
+        (js::console.log "emitting macroexpand def"))
+      (print "RT.__def(")
+      (pr form.1.1) ;; pull the name out of the [:global name]
+      (print ", ")
+      (emit form.2)
+      (print ")"))
+
+    :defmacro
+    (do
+      (print "RT.__defmacro(")
+      (pr form.1.1)
+      (print ", ")
+      (emit form.2)
+      (print ")"))
+
+    :set
+    (do
+      (emit form.1)
+      (print " = ")
+      (emit form.2))
+
+    :prop
+    (do
+      (emit form.1)
+      (print "[")
+      (emit form.2)
+      (print "]"))))

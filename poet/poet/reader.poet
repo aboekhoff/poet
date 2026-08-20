@@ -1,0 +1,247 @@
+(defmodule poet/reader  
+  (:use poet))
+
+(defstruct Position [origin line column])
+(defstruct Reader [input offset position])
+
+(def whitespace-regex #/\s/)
+(def int-regex #/^(\+|\-)?\d+$/)
+(def float-regex #/^(\+|\-)?\d+\.\d+/)
+(def hex-regex #/([A-Fa-f0-9])+/)
+
+(def terminal-set
+  (new js::Set [" " "\n" "\t" "\r" "\f" "(" ")" "[" "]" "{" "}" "'" ";"]))
+
+(def (terminal? c)
+  (.has terminal-set c))
+
+(def (read-or-die target value)
+  (fn [rdr]
+    (def chars (.substring rdr.input rdr.offset (+ rdr.offset target.length)))
+    (when-not (= chars target)
+      (panic! (str "expected to read " target " but found " chars " at " rdr.position)))
+    (let [terminal-idx (+ rdr.offset target.length)]
+      (when-not (or (>= terminal-idx rdr.input.length)
+                    (terminal? (.. rdr.input terminal-idx)))
+        (panic! (str "expected to read " target " but found " (.substring rdr.input rdr.offset (+ rdr.offset (inc target.length)))))))
+    (set! rdr.offset (+ rdr.offset target.length))
+    value))
+
+(def (read-regex rdr)
+  (def pos (dup rdr.position))
+  (def buf [])
+  (def done #f)
+  (get-char rdr) ;; skip /
+  (while (not done)
+    (def c (get-char rdr))
+    (cond
+      (= c "#void")
+      (panic! (str "unclosed regex literal starting at " pos))
+
+      (= c "/")
+      (set! done #t)
+      
+      (= c "\\")
+      (let [c2 (peek-char rdr)]
+        (if (= c2 "/")
+          (do 
+            (get-char rdr)
+            (.push buf "/"))
+          (.push buf "\\")))
+
+      :else
+      (.push buf c)))
+  (list 'js::RegExp (.join buf ""))) 
+
+    ;; applyLogMacro() {
+    ;;     this.readLiteralOrDie("p", null);
+    ;;     this.skipWhitespace();
+    ;;     const next = this.readSexp();
+    ;;     return List.create(Sym.create("poet::inspect-form"), next);        
+    ;; }
+
+(def (apply-log-macro rdr) 
+  ((read-or-die "p" #nil) rdr)
+  (def next (read-form rdr))
+  (list 'poet::inspect-form next))
+
+;; change this to read until a terminal is encountered
+;; no need to restrict reader macros to single characters
+(def dispatch-macros {
+                      :t (read-or-die "t" #t)
+                      :f (read-or-die "f" #f)
+                      :n (read-or-die "nil" #nil)
+                      :v (read-or-die "void" #void) 
+                      :p apply-log-macro
+                      :/ read-regex})
+
+
+(def (make-reader input origin)
+  (Reader input 0 (Position origin 0 0)))
+
+(def (peek-char rdr)
+  (. rdr.input rdr.offset))
+
+(def (get-char rdr)
+  (let [c (peek-char rdr)]
+    (inc! rdr.offset)
+    (update-position rdr c)
+    c))
+
+(def (update-position rdr c)
+  (if (= c "\n")
+    (do 
+      (inc! rdr.position.line)
+      (set! rdr.position.column 0))
+    (inc! rdr.position.column)))
+
+(def (whitespace? c)
+  (.test whitespace-regex c))
+
+(def (comment-start? c)
+  (= c ";"))
+
+(def (newline? c)
+  (= c "\n"))
+
+(def (eof? rdr)
+    (>= rdr.offset rdr.input.length))
+
+(def (skip-comment rdr)
+  (get-char rdr)
+  (while (not (or (eof? rdr) 
+                  (newline? (peek-char rdr))))
+      (get-char rdr)))
+
+(def (skip-whitespace rdr)
+  (def loop #t)
+  (while loop
+    (let [c (peek-char rdr)]
+      (cond (whitespace? c)    (get-char rdr)
+            (comment-start? c) (skip-comment rdr)
+            :else              (set! loop #f)))))
+
+(def (mismatched-delimiter-error delim pos)
+     (panic! (str "mismatched delimiter " delim " at: " pos)))
+
+(def (unclosed-delimiter-error delim pos)
+     (panic! (str "unclosed " delim " starting at: " pos)))
+
+(def (read-all string origin)
+  (def rdr (make-reader string origin))
+  (read-all* rdr))
+
+(def (read-all* rdr)
+  (def out [])
+  (skip-whitespace rdr)
+  (while (not (eof? rdr))
+    (.push out (read-form rdr))
+    (skip-whitespace rdr))
+  out)
+
+(def (read-form rdr)
+  (skip-whitespace rdr)
+  (let [pos (dup rdr.position)]
+    (case (peek-char rdr)
+      #void #nil ;eof
+      "#"  (read-macro rdr)
+      "\"" (read-string rdr)
+      "("  (read-list rdr)
+      "["  (read-array rdr)
+      "{"  (read-object rdr)
+      "'"  (read-quote rdr)
+      ")"  (mismatched-delimiter-error ")" pos)
+      "]"  (mismatched-delimiter-error "]" pos)
+      "}"  (mismatched-delimiter-error "}" pos)
+      (read-atom rdr))))
+
+(def (read-macro rdr)
+  (get-char rdr)
+  (def dispatch-fn (.. dispatch-macros (peek-char rdr)))
+  (dispatch-fn rdr))
+
+(def (escape-string-char c rdr)
+  (case c
+    "\\" "\\"
+    "\"" "\""
+    "f" "\f"
+    "t" "\t"
+    "n" "\n"
+    "r" "\r"
+    "b" "\b"
+    "x"
+    (let [s1 (get-char rdr)
+          s2 (get-char rdr)
+          s (.join [s1 s2] "")
+          num (js::parseInt s 16)]
+      (js::String.fromCharCode num))
+    "u"
+    (let [s1 (get-char rdr)
+          s2 (get-char rdr)
+          s3 (get-char rdr)
+          s4 (get-char rdr)
+          s (.join [s1 s2 s3 s4] "")
+          num (js::parseInt s 16)])
+    ;; default
+    (panic! (str "unrecognized escape char " c))))
+
+(def (read-string rdr)
+  (def start-pos (dup rdr.position))
+  (def buf [])
+  
+  (get-char rdr) ;; skip opening quote
+  (while (not (or (eof? rdr) 
+                  (= (peek-char rdr) "\"")))
+    (def c (get-char rdr))
+    (if (not= c "\\")
+      (.push buf c)
+      (.push buf (escape-string-char (get-char rdr) rdr))))
+
+  (when-not (= (peek-char rdr) "\"")
+    (panic! (str "unclosed string literal at " start-pos)))
+
+  (get-char rdr)
+  (.join buf ""))
+
+(def (read-list rdr) 
+  (apply list (read-sequence rdr "(" ")")))
+
+(def (read-array rdr)
+  (read-sequence rdr "[" "]"))
+
+(def (read-object rdr)
+  (apply list 'poet::js-object (read-sequence rdr "{" "}")))
+
+(def (read-sequence rdr start end)
+  (def pos (dup rdr.position))
+  (def buf [])
+  (get-char rdr)        ;; skip opening delim
+  (skip-whitespace rdr) ;; skip any whitespace after opening delim
+  (while (not 
+          (or (eof? rdr) 
+              (= end (peek-char rdr))))
+      (.push buf (read-form rdr))
+      (skip-whitespace rdr))          ;; skip any whitespace after reading form
+
+  (when-not (= end (peek-char rdr))
+    (unclosed-delimiter-error start pos))
+
+  (get-char rdr)
+  buf)
+
+(def (read-quote rdr)
+  (get-char rdr)
+  (list 'poet::$$quote (read-form rdr)))
+
+(def (read-atom rdr)
+  (def buf [])
+  (while (not (or (eof? rdr) (terminal? (peek-char rdr))))
+    (.push buf (get-char rdr)))
+  (parse-atom (.join buf "")))
+
+(def (parse-atom s)
+  (cond
+    (.test float-regex s) (js::parseFloat s)
+    (.test int-regex s)   (js::parseInt s 10)
+    (.startsWith s ":")   (keyword (.slice s 1))
+    :else                 (sym s)))

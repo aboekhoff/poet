@@ -1,0 +1,78 @@
+(defmodule poet/specs/syntax
+  (:use poet)
+  (:use poet/test)
+  (:use poet/expander/env)
+  (:use poet/expander/syntax))
+
+(deftest "helpers"
+  (panics (parse-var 'poet::wtf)
+    "panics when called with a qualified symbol")
+  
+  (panics (parse-var 'a:b:c)
+    "panics when called with a symbol containing more than 1 colon")
+
+  (is (= (parse-var 'foo:sym?) ["foo" "sym?"])
+    "splits symbols with one colon into two symbols")
+
+  (is (= (parse-var 'foo) ["foo" #nil])
+    "returns the symbol string and nil when no modifier is included")
+    
+  (is (ellipsis? '...)
+    "a symbol consisting of 3 dots is an ellipsis"))
+
+;; this is the environment we will use for all tests
+(def env (make-lexical-env-from-module "poet/expander/syntax"))
+
+;; quick and dirty compile this pattern
+(def (cpat pat)
+  (compile-pattern pat (new js::Map) 0 env))
+
+;; compiling the templates is tricker because they have some dependencies
+;; on the free variables (and whether or not they're under an ellipsis) in the pattern 
+(def (ctmp tmp)
+  (compile-template tmp ))
+
+(deftest "pattern compilation"
+  #p (cpat '[x xs ...])
+
+  (are
+  (= (cpat 42) [:lit 42])
+  "simple numbers and strings compile to literal clauses"
+
+  (= (cpat 'foo:sym?) [:query "poet::sym?" [:var "foo"]])
+  "splits symbols with a single colon into a var and a query which is resolved in the provided env"
+  
+  (= (cpat '(foo:sym? baz:keyword?)) [:list [:seq [[:query "poet::sym?" [:var "foo"]] [:query "poet::keyword?" [:var "baz"]]]]])
+  "transforms lists into a [:list [:seq ...]] of the contained patterns" 
+
+  ;; the many clause actually returns a set of the free variables as well, and currently we lack a good eqv for sets
+  ;; not even sure it's worth trying to implement an eqv for mutable native sets
+  ;; (= (cpat '[x xs ...]) [:array [:seq [[:var "x"] [:many [:var "xs"]]]]])
+  ;; "transforms patterns followed by an ellipsis into a :many clause wrapped around the pattern")
+  ))
+
+(def (match pat tmp expr)
+  (def bindings1 (new js::Map))
+  (def bindings2 (new js::Map))
+  (def cp (compile-pattern pat bindings1 0 env))
+  (def ct (compile-template tmp bindings1 (new js::Set) 0))
+  (def pattern-output (try-pattern cp expr bindings2 0))
+  (when pattern-output
+    (hydrate-template ct bindings2 0)))
+
+(deftest "end-to-end"
+  (is (= (match '[a b c] '[c b a] [1 2 3]) [3 2 1])
+      "can reverse simple vars in an array")
+
+  (is (= (match '[x xs ...] '[xs ... x] [1 2 3 4]) [2 3 4 1])
+    "can rearrange simple ellipsis captures")
+
+  (is (= (match '(name x:sym? ... : xs:sym?) '(name [x ...] xs) '(foo a b c : zs)) '(foo [a b c] zs))
+    "can handle keyword sentinel following an ellipsis")
+
+  #p(match '(name x:sym? ... : xs:sym?) '(name [x ...] xs) '(foo a b c : zs))
+  
+  )
+
+
+(def (run) (run-all-tests))

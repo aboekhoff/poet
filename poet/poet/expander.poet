@@ -1,0 +1,210 @@
+(defmodule poet/expander
+  (:use poet)
+  (:use poet/expander/env))
+
+(def special-names 
+  (new js::Set 
+    [
+     "poet::$$quote"
+     "poet::$$do"
+     "poet::$$def"
+     "poet::$$fn"
+     "poet::$$defsyntax"
+     "poet::$$set!"
+     "poet::$$if"
+     "poet::$$let"
+     "poet::$$while"
+     "poet::$$invoke"
+     "poet::$$get-property"
+     "poet::$$set-property!"
+     "poet::$$throw"
+     "poet::$$try"]))
+
+
+(def (special? form)
+  (and (sym? form)
+       (.has special-names form.name)))
+
+(def (expand form env)
+  (cond
+    (list? form)
+    (expand-list form env)
+    
+    (array? form)
+    (for [subform form] (expand subform env))
+    
+    (sym? form)
+    (expand-symbol form env)
+    
+    :else
+    form))
+
+(def (expand-symbol s env)
+  (def segs (.split s.name "."))
+  
+  (cond
+    (= segs.length 1)
+    (resolve s env)
+
+    ;; if a symbol contains any repeated dots don't try to split 
+    (.some segs (fn [x] (= x "")))
+    (resolve s env)
+
+    :else ;; we have a properly dotted symbol
+    (let [root-name segs.0
+          fields (.slice segs 1)
+          unresolved-root (sym root-name)
+          tags (get-tags s)
+          _    (set-tags unresolved-root tags)
+          root (resolve unresolved-root env)
+          cur root]
+      (for [field fields]
+        (let [num (js::parseInt field 10)
+              key (if (js::isNaN num) field num)]
+          (set! cur (list 'poet::$$get-property cur key))))
+      cur)))
+
+(def (macro? form env)
+  (and
+    (sym? form)
+    (. js::RT.__macros (. (resolve form env) "name"))))
+
+(def (front-dotted? expr)
+  (and
+    (sym? expr)
+    (> expr.name.length 1)
+    (= expr.name.0 ".")
+    (not= expr.name.1 ".")
+    (= 2 (. (.split expr.name ".") "length"))))
+
+(def (expand-front-dotted-list form env)
+  (def arr (apply array form))
+  (def key (.substring arr.0.name 1))
+  (def more (for [x (.slice arr 1)] (expand x env)))
+  (def exp (apply list 'poet::$$invoke more.0 key (.slice more 1)))
+  exp)
+   
+
+(def (expand-list form env)
+  (if (front-dotted? (first form))
+    (expand-front-dotted-list form env)
+    (expand-list* form env)))
+
+(def (expand-list* form env)
+  (def head (expand (first form) env))
+  (def tail (rest form))
+  (cond
+    ;; this means head was a macro that expanded into a .method symbol, weird but we'll handle it
+    (front-dotted? head) (expand-front-dotted-list (apply list head tail) env)
+    (macro? head env)    (expand-macro head form env)
+    (special? head env)  (expand-special head tail env)
+    :else                (apply list head (for [x tail] (expand x env)))))
+
+(def (expand-macro expanded-head form env)
+  (def macro (.getValue (. js::RT.__macros expanded-head.name)))
+  (def transformed (macro form env))
+  (expand transformed env))
+
+(def (expand-special head tail env)
+  (def arr (apply array tail))
+  ;; (def meta (get-meta form))
+  (case head
+    'poet::$$do
+    (apply list head (expand-body arr env))
+
+    'poet::$$def
+    (expand-def head arr env)
+
+    'poet::$$fn
+    (expand-fn head arr env)
+
+    'poet::$$let
+    (expand-let head arr env)
+
+    'poet::$$defsyntax
+    (expand-defsyntax head arr env)
+
+    'poet::$$set!
+    (let [loc (expand arr.0 env)]
+      (if (and (list? loc) (= (first loc) 'poet::$$get-property))
+        (let [loc-arr (apply array loc)]
+          (list 'poet::$$set-property! loc-arr.1 loc-arr.2 (expand arr.1 env)))
+        (list head (expand arr.0 env) (expand arr.1 env))))
+
+    'poet::$$if
+    (do
+     (list head (expand arr.0 env) (expand arr.1 env) (expand arr.2 env)))
+
+    'poet::$$while
+    (apply list head (for [x arr] (expand x env)))
+
+    'poet::$$invoke
+    (do
+      (let [res (apply list head (for [x arr] (expand x env)))]
+        res))
+
+    'poet::$$get-property
+    (apply list head (for [x arr] (expand x env)))
+
+    'poet::$$set-property!
+    (apply list head (for [x arr] (expand x env)))
+
+    'poet::$$throw
+    (apply list head (for [x arr] (expand x env)))
+
+    'poet::$$try
+    (expand-try head arr env)
+
+    'poet::$$quote ;; effectively a no-op
+    (list head arr.0)
+
+    ; default
+    (panic! (str "fallthrough on special form " head))))
+
+(def (expand-body body env)
+  (for [form body] (expand form env)))
+
+(def (expand-def head arr env)
+  (def var (bind arr.0 env))
+  (def res (list head var (expand arr.1 env)))
+  res)
+
+(def (expand-fn head arr env)
+  (def env* (extend env))
+  (def params arr.0)
+  (def restparam arr.1)
+  (def params* (for [p params] (bind p env*)))
+  (def restparam* (when restparam (bind restparam env*)))
+  (apply list head params* restparam* (expand-body (.slice arr 2) env*)))
+
+(def (expand-let head arr env)
+  (def env* (extend env))
+  (def var arr.0.0)
+  (def val (expand arr.0.1 env))
+  (def var* (bind var env*))
+  (apply list head [var* val] (expand-body (.slice arr 1) env*)))
+
+(def (expand-defsyntax head arr env)
+  (when-not (top-level? env)
+    (panic! "defsyntax is only allowed at top level"))
+  
+  (def id (resolve arr.0 env))
+  (def forms (.slice arr 1))
+  (list 
+    (list 'poet::$$get-property 'js::RT "__defmacro") 
+    id.name 
+    (list 'poet::$$fn [] #nil 
+      (list 'poet/expander/syntax::make-syntax-rules-macro env.name (list 'poet::$$quote forms)))))
+    
+(def (expand-try head arr env)
+  (def env2 (extend env))
+  (when arr.1
+    (bind arr.1 env2))
+  (list head 
+    (expand arr.0 env)
+    arr.1
+    (expand arr.2 env2)
+    (expand arr.3 env)))
+  
+  
+  

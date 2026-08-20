@@ -1,0 +1,346 @@
+(defmodule poet/compiler/linearizer
+  (:use poet))
+
+;; compiler has 2 main phases:
+;; first phase is flattening expressions into linear assignments
+;; second phase is emitting those as javascript
+
+(js::console.log js::RT.__modules.poet/compiler/linearizer)
+
+(defstruct LocalEnv [bindings parent])
+
+(def next-gensym-id 1)
+(def (gensym)
+  (let [sym (str "x_" next-gensym-id)]
+    (inc! next-gensym-id)
+    sym))
+
+(def (reset-gensyms)
+  (set! next-gensym-id 1))
+
+;; not adding to env because it cannot occur in user code
+(def (gen-local block)
+  (def alias (gensym))
+  (.push block [:let [:local alias]])
+  [:local alias])
+
+(def (top-level? env)
+  (nil? env.parent))
+
+(def (make-env)
+  (LocalEnv (new js::Map) #nil))
+
+(def (extend-env env)
+  (LocalEnv (new js::Map) env))
+
+(def (bind-local sym block env allocate)
+  (def alias (gensym))
+  (.set env.bindings sym.name alias)
+  (when allocate
+    (.push block [:let [:local alias]]))
+  [:local alias])
+
+(def (resolve sym env)
+  (cond
+    (.includes sym.name "::") 
+    [:global sym.name]
+    
+    (not env)
+    (panic! (str "unable to resolve symbol: " sym))
+
+    (.has env.bindings sym.name)
+    [:local (.get env.bindings sym.name)]
+
+    :else
+    (resolve sym env.parent)))
+
+(def (make-var-tracer var)
+  (fn [x] [:set var x]))
+
+(def (make-def-tracer var)
+  (fn [x] [:def var x]))
+
+(def (make-prop-tracer obj prop)
+  (fn [x] [:set [:prop obj prop] x]))
+
+(def (return-tracer x) [:return x])
+
+(def (throw-tracer x) [:throw x])
+
+(def (nop-tracer x) x)
+
+(def (has-side-effects? expr)
+  (cond
+    (not (array? expr)) #f
+    (= :break expr.0) #t
+    (= :loop expr.0) #t
+    (= :def expr.0) #t
+    (= :throw expr.0) #t
+    (= :return expr.0) #t
+    (= :set expr.0) #t
+    (= :set-prop expr.0) #t
+    (= :call expr.0) #t
+    (= :try expr.0) #t
+    (= :throw expr.0) #t
+    (= :while expr.0) #t
+    (= :if expr.0) #t
+    :else #f))
+
+(def (write! block expr)
+  (when (has-side-effects? expr)
+    (.push block expr)))
+
+(def (lit? x)
+  (or (keyword? x) 
+      (string? x) 
+      (number? x) 
+      (bool? x) 
+      (nil? x) 
+      (void? x)))
+      
+(def (linearize expr)
+  (def block [])
+  (linearize* expr block nop-tracer (make-env))
+  block)
+
+(def (linearize* expr block tracer env)
+  (cond
+    (array? expr) (linearize-array expr block tracer env)
+    (list? expr)  (linearize-list expr block tracer env)
+    (sym? expr)   (linearize-sym expr block tracer env)
+    :else         (linearize-literal expr block tracer env)))
+
+(def (linearize-expr expr block env)
+  (cond
+    (sym? expr) (resolve expr env)
+    (keyword? expr) [:call [:global "poet::keyword"] [[:lit expr.name]]]
+    (lit? expr) [:lit expr]
+    (array? expr) [:array (.map expr (fn [x] (linearize-expr x block env)))]
+    (list? expr) (linearize-expr-list expr block env)
+    :else (panic! (str "fallthrough in linearize-expr on " expr))
+    :else (linearize-expr-list expr block env)))
+
+(def (linearize-exprs exprs block env)
+  (for [expr exprs]
+    (linearize-expr expr block env)))
+
+(def (linearize-quote-expr expr block env)
+  (cond
+    (sym? expr)
+    [:call [:global "poet::sym"] [[:lit expr.name]]]
+
+    (keyword? expr)
+    [:call [:global "poet::keyword"] [[:lit expr.name]]]
+
+    (lit? expr)
+    [:lit expr]
+
+    (array? expr)
+    [:array (for [x expr] (linearize-quote-expr x block env))]
+
+    (list? expr)
+    [:call [:global "poet::list"] (for [x expr] (linearize-quote-expr x block env))]
+
+    :else
+    (panic! (str "unquotable form: " expr))))
+
+(def (linearize-expr-list expr block env)
+  (def arr (apply array expr))
+  (case arr.0
+    'poet::$$throw (linearize-name expr block env)
+    'poet::$$let (linearize-name expr block env)
+    'poet::$$set! (linearize-name expr block env)
+    'poet::$$def (linearize-name expr block env)
+    'poet::$$do (linearize-name expr block env)
+    'poet::$$set-property! (linearize-name expr block env)
+    'poet::$$fn (linearize-name expr block env)
+    'poet::$$if (linearize-name expr block env)
+    'poet::$$while (linearize-name expr block env)
+    'poet::$$quote (linearize-quote-expr arr.1 block env)
+    'poet::$$try (linearize-name expr block env)
+    'poet::$$get-property 
+    (let [exprs (.map (.slice arr 1) (fn [x] (linearize-expr x block env)))]
+      [:prop exprs.0 exprs.1])
+    'poet::$$invoke
+    (let
+      [exprs (.map (.slice arr 1) (fn [x] (linearize-expr x block env)))]
+      [:call [:prop exprs.0 exprs.1] (.slice exprs 2)])
+    ;; default call
+    (let [exprs (.map arr (fn [x] (linearize-expr x block env)))]
+      [:call exprs.0 (.slice exprs 1)])))
+
+(def (linearize-name expr block env)
+  (cond
+    (sym? expr) (resolve expr env)
+    (keyword? expr) [:call [:global "poet::keyword"] [[:lit expr.name]]]
+    (lit? expr) [:lit expr]
+    
+    :else 
+    (do 
+      (let [alias (gen-local block)
+            tracer (make-var-tracer alias)]
+        (linearize* expr block tracer env)
+        alias))))
+
+(def (linearize-names exprs block env)
+  (for [expr exprs] (linearize-name expr block env)))
+
+(def (linearize-literal expr block tracer env)
+  (if (keyword? expr)
+    (write! block (tracer [:call [:global "poet::keyword"] [[:lit expr.name]]]))
+    (write! block (tracer [:lit expr]))))
+
+(def (linearize-array expr block tracer env)
+  (write! block (tracer [:array (linearize-names expr block env)])))
+
+(def (linearize-sym expr block tracer env)
+  (write! block (tracer (resolve expr env))))
+
+(def (linearize-list expr block tracer env)
+  (def arr (apply array expr))
+  (case arr.0
+    'poet::$$let (linearize-let arr block tracer env)
+    'poet::$$set! (linearize-set arr block tracer env)
+    'poet::$$def (linearize-def arr block tracer env)
+    'poet::$$do (linearize-body (.slice arr 1) block tracer env)
+    'poet::$$set-property! (linearize-set-property arr block tracer env)
+    'poet::$$invoke (linearize-invoke arr block tracer env)
+    'poet::$$get-property (linearize-get-property arr block tracer env)
+    'poet::$$fn (linearize-fn arr block tracer env)
+    'poet::$$if (linearize-if arr block tracer env)
+    'poet::$$while (linearize-while arr block tracer env)
+    'poet::$$quote (linearize-quote arr block tracer env)
+    'poet::$$try (linearize-try arr block tracer env)
+    'poet::$$throw (linearize-throw arr block tracer env)
+    ;; default
+    (linearize-call arr block tracer env)))
+
+(def (linearize-throw arr block tracer env)
+  (def val (linearize-expr arr.1 block env))
+  (write! block [:throw val]))
+
+(def (linearize-set arr block tracer env)
+  (def target arr.1)
+  (def val arr.2)
+  (linearize* val block (make-var-tracer (resolve target env)) env)
+  (linearize* target block tracer env))
+
+(def (linearize-let expr block tracer env)
+  (def env* (extend-env env))
+  (def var (.. expr 1 0))
+  (def val (.. expr 1 1))
+  (def body (.slice expr 2))
+  (def alias (bind-local var block env* #t))
+  (linearize* val block (make-var-tracer alias) env)
+  (linearize-body body block tracer env*))
+
+(def (linearize-body exprs block tracer env)
+  (.forEach exprs (fn [expr i]
+                   (def tracer* 
+                     (if (= i (dec exprs.length))
+                       tracer
+                       nop-tracer))
+                   (linearize* expr block tracer* env))))
+
+(def (linearize-set-property expr block tracer env)
+  (def obj (linearize-expr expr.1 block env))
+  (def prop (linearize-expr expr.2 block env))
+  (linearize* expr.3 block (make-prop-tracer obj prop) env)
+  (write! block (tracer [:prop obj prop])))
+
+(def (linearize-get-property expr block tracer env)
+  (def obj (linearize-expr expr.1 block env))
+  (def prop (linearize-expr expr.2 block env))
+  (write! block (tracer [:prop obj prop])))
+
+(def (linearize-if expr block tracer env)
+  (def test expr.1)
+  (def then expr.2)
+  (def else expr.3)
+  (def test-name (linearize-expr test block env))
+  (def then-block [])
+  (def else-block [])
+  (linearize* then then-block tracer env)
+  (linearize* else else-block tracer env)
+  (write! block [:if test-name then-block else-block]))
+
+(def (linearize-fn expr block tracer env)
+  (def env* (extend-env env))
+  (def args expr.1)
+  (def restarg expr.2)
+  (def body (.slice expr 3))
+  (def block* [])
+  (def args* (.map args (fn [arg] (bind-local arg #nil env* #f))))
+  (def restarg* (if restarg (bind-local restarg #nil env* #f) #nil))
+
+  (linearize-body body block* return-tracer env*)
+  (write! block (tracer [:fn args* restarg* block*])))
+
+(def (linearize-while expr block tracer env)
+  (def result-var (gen-local block))
+  (def test-block [])
+  (def body-block [])
+  (def test expr.1)
+  (def body (.slice expr 2))
+  (def test-var (linearize-name test test-block env))
+  (linearize-body body body-block (make-var-tracer result-var) env)
+  (def final-block (.concat test-block [[:if test-var [[:nop]] [[:break]]]] body-block))
+  (def final-form [:loop final-block])
+  (write! block final-form)
+  (write! block (tracer result-var)))
+
+(def (linearize-call expr block tracer env)
+  (def names (linearize-exprs expr block env))
+  (def res [:call names.0 (.slice names 1)])
+  (write! block (tracer res)))
+
+(def (linearize-invoke expr block tracer env)
+  (def exprs* (linearize-exprs (.slice expr 1) block env))
+  (def res [:call [:prop exprs*.0 exprs*.1] (.slice exprs* 2)])
+  (write! block (tracer res)))
+
+(def (linearize-def expr block tracer env)
+  (def sym expr.1)
+  (def val expr.2)
+  (def var (if (top-level? env) [:global sym.name] (bind-local sym block env #t)))
+  (def tracer* (if (top-level? env) (make-def-tracer var) (make-var-tracer var)))
+  (linearize* val block tracer* env)
+  (write! block (tracer var)))
+
+(def (linearize-quote form block tracer env)
+  (cond
+    (array? form.1)
+    (let [items (for [x form.1] (linearize-expr (list 'poet::$$quote x) block env))]
+      (write! block (tracer [:array items])))
+
+    (list? form.1) 
+    (let [items (for [x form.1] (linearize-expr (list 'poet::$$quote x) block env))]
+      (write! block (tracer [:call [:global "poet::list"] items])))
+
+    (keyword? form.1)
+    (write! block (tracer [:call [:global "poet::keyword"] [[:lit form.1.name]]]))
+
+    (sym? form.1)
+    (write! block (tracer [:call [:global "poet::sym"] [[:lit form.1.name]]]))
+
+    :else
+    (linearize* form.1 block tracer env)))
+
+(def (linearize-try expr block tracer env)
+  (def try-expr expr.1)
+  (def catch-var expr.2)
+  (def catch-expr expr.3)
+  (def finally-expr expr.4)
+  (def try-block [])
+  (def catch-block [])
+  (def finally-block [])
+  (def catch-alias #nil)
+  (linearize* try-expr try-block tracer env)
+  (when catch-var
+    (def catch-env (extend-env env))
+    (set! catch-alias (bind-local catch-var #nil catch-env #f))
+    (linearize* catch-expr catch-block tracer catch-env))
+  (when finally-expr
+    (linearize* finally-expr finally-block nop-tracer env))
+  (write! block [:try try-block catch-alias catch-block finally-block]))
+

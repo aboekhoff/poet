@@ -1,0 +1,12 @@
+(defmodule poet/tasks/promote-poet-next
+  (:use poet)
+  (:use poet/cli))
+
+(def path (js::require "node:path"))
+(def fs (js::require "node:fs"))
+
+(def (main config)
+  (def dist-dir (path.join config.project-root-dir "dist"))
+  (def prev (path.join dist-dir "libpoet.js"))
+  (def next (path.join dist-dir "libpoet.next.js"))
+  (fs.renameSync next prev))
