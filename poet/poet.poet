@@ -314,6 +314,35 @@
   (def-jsfn ?name:sym? ?args ?body)
   (def ?name (jsfn ?args (.trim ?body))))
 
+(defsyntax quasiquote
+  (quasiquote (?_:unquote? ?x))
+  ?x
+
+  (quasiquote ?x:sym?)
+  (quote ?x)
+
+  (quasiquote [?xs ...])
+  (.call js::Array.prototype.concat [] (-quasiquote-seq ?xs) ...)
+
+  (quasiquote (?xs ...))
+  (apply list (.call js::Array.prototype.concat [] (-quasiquote-seq ?xs) ...))
+  
+  (quasiquote x)
+  x)
+
+(defsyntax -quasiquote-seq
+  (-quasiquote-seq (?_:unquote-splicing? ?x))
+  ?x
+  
+  (-quasiquote-seq ?x)
+  [(quasiquote ?x)])
+
+(def (unquote? x)
+  (= x 'poet::unquote))
+
+(def (unquote-splicing? x)
+  (= x 'poet::unquote-splicing))
+
 ;; start on poet-in-poet
 ;; at this point in evaluation there should be 2 possible cases
 ;; 1. the compiler/interpreter is running and has reloaded this module
