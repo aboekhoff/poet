@@ -927,7 +927,4 @@
       m)
         
     js::RT.__bootstrapped 
-    #t)
-  
-  (let [poet-module-entry (js::RT.__retrieve_module "poet")]
-    (set! poet-module-entry.ready #t))))
+    #t)))
