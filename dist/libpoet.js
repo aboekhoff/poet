@@ -1595,9 +1595,6 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
       return x_426;
     };
     RT["__bootstrapped"] = true;
-    let x_439;
-    x_439 = RT["__retrieve_module"]("poet");
-    x_439["ready"] = true;
   };
 })(RT);// begin poet/reader
 (function init(RT) {
