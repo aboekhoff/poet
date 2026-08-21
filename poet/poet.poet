@@ -628,7 +628,7 @@
    (defgeneric ->name)
    (defgeneric empty?)
    (defgeneric dup)
-   (defgeneric count)
+   (defgeneric len)
    (defgeneric first)
    (defgeneric rest)
    (defgeneric stringify (fn [x] (js::JSON.stringify x)))
@@ -688,7 +688,7 @@
      js::Set    (fn [x] (== x.size 0))
      js::Object (fn [x] (== (. (js::Object.keys x) "length") 0)))
 
-   (extend-generic count
+   (extend-generic len
      js::String (fn [x] x.length)
      js::Array  (fn [x] x.length)
      List       (fn [x] x.size)
@@ -820,7 +820,7 @@
        (set! seen (or seen []))
        (cond
          (not (array? b))          #f
-         (not= (count a) (count b)) #f
+         (not= (len a) (len b)) #f
          (-has-pair? a b seen) #t
          :else 
          (-iterable-compare a b seen)))
@@ -830,7 +830,7 @@
        (set! seen (or seen []))
        (cond
          (not  (list? b))            #f
-         (not= (count a) (count b))  #f 
+         (not= (len a) (len b))  #f 
          (-has-pair? a b seen) #t
          :else
          (-iterable-compare a b seen))))
