@@ -73,6 +73,19 @@
 ($$defsyntax defsyntax
   (defsyntax ?forms ...)
   ($$defsyntax ?forms ...))
+    
+(defsyntax defmacro
+  (defmacro ?name:sym? [?form:sym? ?hygiene-tag:sym? ?calling-env:sym?] ?body ...)
+  ($$defmacro ?name
+    (fn [macro-module-name]
+      (def transformer (fn [?form ?hygiene-tag ?calling-env] ?body ...))
+      (fn [raw-form calling-env]
+        (def env (poet/expander/env::make-lexical-env-from-module macro-module-name))
+        (def tag (poet/expander/env::make-lexical-tag env))
+        (def tagged-form (poet/expander/env::apply-tag raw-form))
+        (def transformed-form (transformer tagged-form tag calling-env))
+        (def retagged-form (poet/expander/env::apply-tag tag))
+        retagged))))
 
 (defsyntax quote
   (quote ?x) ($$quote ?x))
@@ -315,27 +328,47 @@
   (def ?name (jsfn ?args (.trim ?body))))
 
 (defsyntax quasiquote
-  (quasiquote (?_:unquote? ?x))
+  (quasiquote ?x) 
+  (-quasiquote-lvl 0 ?x))
+
+(defsyntax -quasiquote-lvl
+  (-quasiquote-lvl ?n (?_:quasiquote? ?x))
+  (list 'poet::quasiquote (-quasiquote-lvl ?n:inc ?x))
+
+  (-quasiquote-lvl 0 (?_:unquote? ?x))
   ?x
 
-  (quasiquote ?x:sym?)
+  (-quasiquote-lvl ?n (?_:unquote? ?x))
+  (list 'poet::unquote (-quasiquote-lvl ?n:dec ?x))
+
+  (-quasiquote-lvl ?n [?xs ...])
+  (.apply js::Array.prototype.concat [] (-quasiquote-seq ?n [?xs ...]))
+
+  (-quasiquote-lvl ?n (?xs ...))
+  (apply list (.apply js::Array.prototype.concat [] (-quasiquote-seq ?n [?xs ...])))
+  
+  (-quasiquote-lvl ?n ?x:sym?)
   (quote ?x)
 
-  (quasiquote [?xs ...])
-  (.call js::Array.prototype.concat [] (-quasiquote-seq ?xs) ...)
-
-  (quasiquote (?xs ...))
-  (apply list (.call js::Array.prototype.concat [] (-quasiquote-seq ?xs) ...))
-  
-  (quasiquote x)
-  x)
+  (-quasiquote-lvl _ ?x)
+  ?x)
 
 (defsyntax -quasiquote-seq
-  (-quasiquote-seq (?_:unquote-splicing? ?x))
+  (-quasiquote-seq ?n [?xs ...])
+  [(-quasiquote-seq* ?n ?xs) ...])
+
+(defsyntax -quasiquote-seq*
+  (-quasiquote-seq* 0 (?_:unquote-splicing? ?x))
   ?x
+
+  (-quasiquote-seq* ?n (?_:unquote-splicing? ?x))
+  [(list 'poet::unquote-splicing (-quasiquote-lvl ?n:dec ?x))]
   
-  (-quasiquote-seq ?x)
-  [(quasiquote ?x)])
+  (-quasiquote-seq* ?n ?x)
+  [(-quasiquote-lvl ?n ?x)])
+
+(def (quasiquote? x)
+  (= x 'poet::quasiquote))
 
 (def (unquote? x)
   (= x 'poet::unquote))
@@ -484,7 +517,6 @@
                       (def value cur)
                       (set! cur (+ cur step))
                       { :value value :done #f})))}))
-        
      out)
 
    (def generic-default-symbol (js::Symbol "gfn-default"))

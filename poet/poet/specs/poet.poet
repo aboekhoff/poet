@@ -1,6 +1,7 @@
 (defmodule poet/specs/poet
     (:use poet)
-    (:use poet/test))
+    (:use poet/test)
+    (:use poet/expander))
 
 (deftest "="
   (are 
@@ -155,8 +156,37 @@
     (= [0 1 2 3 4] (for [x (range 5)] x))
     "simple range for iterates across output and collects in an array"))
 
-(deftest "macroexpand"
-  #p (macroexpand '(throw! :wtf)))
+
+(def forty-two 42)
+(def nums [67 69 42])
+
+(deftest "quasiquote"
+  (set! *log-macro-expansions* #t)
+  #p `(foo `(forty-two ,@nums))
+  #p `(foo `(forty-two ,nums))
+  #p '(foo (poet::quasiquote (forty-two (poet::unquote nums))))
+  #p '(foo (poet::quasiquote (forty-two (poet::unquote-splicing nums))))
+  (are
+    (= `[1 2 3] [1 2 3]) 
+    "quasiquote is just quote on literals and arrays"
+    
+    (= `[1 ,forty-two 3] [1 42 3])  
+    "quasiquote unquotes individual symbols"
+    
+    (= `[17 ,@nums forty-two ,forty-two] [17 67 69 42 'forty-two 42]) 
+    "quasiquote splices sequences into lists/arrays"
+  
+    (= `(foo `(forty-two ,nums)) '(foo (poet::quasiquote (forty-two (poet::unquote nums)))))
+    "quasiquote handles nested unquotes correctly"
+
+    (= `(foo `(forty-two ,@nums)) '(foo (poet::quasiquote (forty-two (poet::unquote-splicing nums)))))
+    "quasiquote handles nested unquote-splicings correctly")) 
+ 
+
+    
+  ;(def baz 69))
+  ;#p `(foo `(bar ,baz)))
+  
 
 (def (run config)
   (run-all-tests))

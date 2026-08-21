@@ -2,6 +2,8 @@
   (:use poet)
   (:use poet/expander/env))
 
+(def *log-macro-expansions* #f)
+
 (def special-names 
   (new js::Set 
     [
@@ -102,8 +104,12 @@
     :else                (apply list head (for [x tail] (expand x env)))))
 
 (def (expand-macro expanded-head form env)
+  (when *log-macro-expansions* 
+    #p form)
   (def macro (.getValue (. js::RT.__macros expanded-head.name)))
   (def transformed (macro form env))
+  (when *log-macro-expansion* 
+    #p transformed)
   (expand transformed env))
 
 (def (expand-special head tail env)
@@ -207,7 +213,7 @@
     (list 'poet::$$get-property 'js::RT "__defmacro")
     id.name
     (list 'poet::$$fn [] #nil
-      (expand expr env))))
+      ((expand expr env) env.name))))
   
 (def (expand-try head arr env)
   (def env2 (extend env))

@@ -8,7 +8,6 @@
 (def node-module (js::require "node:module"))
 
 (def (main argv)
-  (println (str colors.FG_BRIGHT_GREEN "poet-cli at your service ..." colors.RESET))
   (def config (load-dot-poet ""))
   (when-not config
     (panic! "unable to find .poet"))
@@ -28,9 +27,9 @@
     (println "should load and run poet file now but not implemented")))
 
 (def (show-commands config argv)
-  (println "available commands")
+  (println colors.FG_BRIGHT_GREEN "available commands")
   (for [command (js::Object.keys (or config.commands {}))]
-    (println (str ":" command))))
+    (println colors.FG_CYAN (str ":" command) colors.RESET)))
 
 (def (load-dot-poet start-path)
   (def dir (find-dot-poet-dir start-path))
@@ -79,6 +78,8 @@
   (.__retrieve_module js::RT module)
   ;; (get-or-load-module module) ;; load and evaluate containing module
 
+  (println "loaded module:       " colors.FG_BRIGHT_GREEN module colors.RESET)
+  (println "calling entry-point: " colors.FG_BRIGHT_GREEN name-string colors.RESET)
   (. js::RT name-string [config argv]))
 
 (def (create-local-require! project-root)

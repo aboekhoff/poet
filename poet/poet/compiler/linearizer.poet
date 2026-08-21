@@ -5,8 +5,6 @@
 ;; first phase is flattening expressions into linear assignments
 ;; second phase is emitting those as javascript
 
-(js::console.log js::RT.__modules.poet/compiler/linearizer)
-
 (defstruct LocalEnv [bindings parent])
 
 (def next-gensym-id 1)

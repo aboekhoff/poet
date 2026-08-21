@@ -1,0 +1,42 @@
+(defmodule poet/match
+  (:use poet))
+
+(def (predicated-sym? x)
+  (when (sym? x)
+    (def segs (.split x.name ":"))
+    (= segs.length)))
+ 
+(def (split-predicated-sym x)
+  (def segs (.split x.name ":"))
+  [(sym segs.0) (sym segs.1)])
+
+(def (lit? x)
+  (or (keyword? x) 
+      (string? x) 
+      (number? x) 
+      (bool? x)
+      (nil? x)
+      (void? x)))
+
+(def (make-matcher pat val ok fail)
+  (cond
+    (lit? pat)
+    `(if (= ,pat ,val) ,ok ,fail)
+    
+    (predicated-sym? pat)
+    (let [pair (split-predicated-sym pat)]
+      `(if (,pair.0 ,val) ,(make-matcher pair.1 val ok fail) ,fail))
+    
+    (sym? pat)
+    `(let [,pat ,val] ,ok)
+    
+    (array? pat)
+    (make-array-matcher pat val ok fail)
+
+    (list? pat)
+    (make-list-matcher pat val ok fail)
+    
+    :else
+    (panic! (str "fall through in make-matcher on form: " pat))))
+  
+      

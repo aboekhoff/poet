@@ -237,16 +237,15 @@
 
 (def (read-quasiquote rdr)
   (get-char rdr)
-  (list 'poet::$$quasiquote (read-form rdr)))
+  (list 'poet::quasiquote (read-form rdr)))
 
 (def (read-unquote rdr)
   (get-char rdr)
   (if (= (peek-char rdr) "@")
     (do
       (get-char rdr)
-      (list 'poet::$$unquote-splicing (read-form rdr)))
-    (list 'poet::$$unquote (read-form rdr))))
-       
+      (list 'poet::unquote-splicing (read-form rdr)))
+    (list 'poet::unquote (read-form rdr))))
 
 (def (read-atom rdr)
   (def buf [])

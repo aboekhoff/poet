@@ -62,7 +62,7 @@
           (for [cp compiled-patterns] (. cp 0)))))
     (.clear bindings)
     (if (try-pattern (.. compiled-patterns i 0) (apply array (rest sexp)) bindings 0)
-      (hydrate-template (. compiled-templates i) bindings 0)
+      (hydrate-template (. compiled-templates i) bindings 0 env)
       (transform* sexp bindings (inc i))))
 
   (fn [sexp] (transform* sexp (new js::Map) 0)))
@@ -91,11 +91,11 @@
         (let [resolved-query (resolve (sym query) env)]
           (when-not (qualified? resolved-query)
             (panic! (str "unable to resolve predicate " resolved)))
-        [:query resolved-query.name [:var name]])
+         [:query resolved-query.name [:var name]])
         [:var name]))
       
-      :else
-      [:lit pat]))
+    :else
+    [:lit pat]))
 
 (def (compile-seq-pattern pat bindings depth env)
   (def out [])
@@ -110,7 +110,7 @@
             free-bindings (get-free-bindings bindings existing-bindings)]
          (inc! i)
         (.push out [:many subpat free-bindings])) 
-        (.push out (compile-pattern cur bindings depth env))))
+      (.push out (compile-pattern cur bindings depth env))))
   [:seq out])
 
 (def (try-pattern pat input bindings depth)
@@ -126,11 +126,11 @@
   
     :var
     (if (= depth 0)
-      (.set bindings pat.1 { :value input })
+      (.set bindings pat.1 { :value input})
       (do
         (when-not (.has bindings pat.1)
           (.set bindings pat.1 []))
-        (.push (.get bindings pat.1) { :value input })))
+        (.push (.get bindings pat.1) { :value input})))
 
     :list
     (and
@@ -182,7 +182,7 @@
     (try-many-pattern* pat input bindings depth (inc j))
     j))
 
-(def (hydrate-template tmp bindings index)
+(def (hydrate-template tmp bindings index env)
   (case tmp.0
     :var
     (let [entry (.get bindings tmp.1)]
@@ -197,25 +197,31 @@
     tmp.1
 
     :list
-    (apply list (hydrate-template tmp.1 bindings index))
+    (apply list (hydrate-template tmp.1 bindings index env))
 
     :array
-    (hydrate-template tmp.1 bindings index)
+    (hydrate-template tmp.1 bindings index env)
 
     :seq
-    (hydrate-seq-template tmp.1 bindings index)
+    (hydrate-seq-template tmp.1 bindings index env)
     
+    :modify
+    (let [val      (hydrate-template tmp.2 bindings index env)
+          resolved (resolve (sym tmp.1) env)
+          modifier (. js::RT resolved.name)]
+      (modifier val))
+
     ;else 
     (panic! (str "no opcode matched in hydrate-template: " tmp.0))))
 
-(def (hydrate-seq-template tmp bindings index)
+(def (hydrate-seq-template tmp bindings index env)
   (def out [])
   (for [pat tmp]
     (if (= pat.0 :many)
       (let [iters (validate-bindings pat.2 bindings)]
         (for [i (range iters)]
-          (.push out (hydrate-template pat.1 bindings i))))
-      (.push out (hydrate-template pat bindings index))))
+          (.push out (hydrate-template pat.1 bindings i env))))
+      (.push out (hydrate-template pat bindings index env))))
   out)
 
 (def (compile-template tmp bindings free-bindings depth)

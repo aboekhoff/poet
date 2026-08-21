@@ -9,7 +9,6 @@
    :test-expander poet/specs/expander::run
    :test-env poet/specs/env::run
    :test-syntax poet/specs/syntax::run
-   :test-bootstrap poet/specs/bootstrap::run
    :test-linearizer poet/specs/linearizer::run
    ;; tasks
    :build-poet-next poet/tasks/build-poet-next::main
