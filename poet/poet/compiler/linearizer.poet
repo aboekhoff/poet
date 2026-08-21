@@ -103,10 +103,12 @@
 
 (def (linearize* expr block tracer env)
   (cond
-    (array? expr) (linearize-array expr block tracer env)
-    (list? expr)  (linearize-list expr block tracer env)
-    (sym? expr)   (linearize-sym expr block tracer env)
-    :else         (linearize-literal expr block tracer env)))
+    (array? expr)  (linearize-array expr block tracer env)
+    (list? expr)   (linearize-list expr block tracer env)
+    (sym? expr)    (linearize-sym expr block tracer env)
+    (poet::record? expr) (linearize-record expr block tracer env)
+    (poet::object? expr) (linearize-object expr block tracer env) 
+    :else          (linearize-literal expr block tracer env)))
 
 (def (linearize-expr expr block env)
   (cond
@@ -114,9 +116,10 @@
     (keyword? expr) [:call [:global "poet::keyword"] [[:lit expr.name]]]
     (lit? expr) [:lit expr]
     (array? expr) [:array (.map expr (fn [x] (linearize-expr x block env)))]
-    (list? expr) (linearize-expr-list expr block env)
-    :else (panic! (str "fallthrough in linearize-expr on " expr))
-    :else (linearize-expr-list expr block env)))
+    (list? expr)  (linearize-expr-list expr block env)
+    (record? expr) (linearize-name expr block env)
+    (object? expr) (linearize-name expr block env) 
+    :else (panic! (str "fallthrough in linearize-expr on " expr))))
 
 (def (linearize-exprs exprs block env)
   (for [expr exprs]
@@ -193,6 +196,19 @@
 
 (def (linearize-sym expr block tracer env)
   (write! block (tracer (resolve expr env))))
+
+(def (linearize-object* obj block tracer env ctor)
+  (def ks (js::Object.keys obj))
+  (def vs (for [k ks] (linearize-expr (. obj k) block env)))
+  (def ks* (for [k ks] [:lit k]))
+  (def final (tracer [:call ctor (interleave ks* vs)]))
+  (write! block final))
+
+(def (linearize-object obj block tracer env)
+  (linearize-object* obj block tracer env [:global "poet::object"]))
+
+(def (linearize-record obj block tracer env)
+  (linearize-object* obj block tracer env [:global "poet::record"]))
 
 (def (linearize-list expr block tracer env)
   (def arr (apply array expr))

@@ -53,13 +53,6 @@
       (.push buf c)))
   (list 'js::RegExp (.join buf ""))) 
 
-    ;; applyLogMacro() {
-    ;;     this.readLiteralOrDie("p", null);
-    ;;     this.skipWhitespace();
-    ;;     const next = this.readSexp();
-    ;;     return List.create(Sym.create("poet::inspect-form"), next);        
-    ;; }
-
 (def (apply-log-macro rdr) 
   ((read-or-die "p" #nil) rdr)
   (def next (read-form rdr))
@@ -67,13 +60,15 @@
 
 ;; change this to read until a terminal is encountered
 ;; no need to restrict reader macros to single characters
-(def dispatch-macros {
-                      :t (read-or-die "t" #t)
-                      :f (read-or-die "f" #f)
-                      :n (read-or-die "nil" #nil)
-                      :v (read-or-die "void" #void) 
-                      :p apply-log-macro
-                      :/ read-regex})
+(def dispatch-macros 
+  {
+   :t (read-or-die "t" #t)
+   :f (read-or-die "f" #f)
+   :n (read-or-die "nil" #nil)
+   :v (read-or-die "void" #void) 
+   :p apply-log-macro
+   :/ read-regex
+   "{" read-object})
 
 
 (def (make-reader input origin)
@@ -148,7 +143,7 @@
       "\"" (read-string rdr)
       "("  (read-list rdr)
       "["  (read-array rdr)
-      "{"  (read-object rdr)
+      "{"  (read-record rdr)
       "'"  (read-quote rdr)
       "`"  (read-quasiquote rdr)
       ","  (read-unquote rdr)
@@ -211,8 +206,13 @@
 (def (read-array rdr)
   (read-sequence rdr "[" "]"))
 
+(def (read-record rdr)
+  (def kvs (read-sequence rdr "{" "}"))
+  (apply record kvs))
+
 (def (read-object rdr)
-  (apply list 'poet::js-object (read-sequence rdr "{" "}")))
+  (def kvs (read-sequence rdr "{" "}"))
+  (apply object kvs))
 
 (def (read-sequence rdr start end)
   (def pos (dup rdr.position))

@@ -1,10 +1,24 @@
 (defmodule poet/match
   (:use poet))
 
+;; (:as xs [a b c]) :where (iterable? xs) :=> blah  
+;; (:iterable? xs)
+;; (:sym? x)
+;; (:number? x)
+;; (:)
+
+(def -next-gensym-id 1)
+
+(def (gensym)
+  (sym (str "g" (inc! -next-gensym-id))))
+
+(def (variadic? xs)
+  (= (. xs (- (len xs) 2)) :))
+
 (def (predicated-sym? x)
   (when (sym? x)
     (def segs (.split x.name ":"))
-    (= segs.length)))
+    (= (len segs) 2)))
  
 (def (split-predicated-sym x)
   (def segs (.split x.name ":"))
@@ -25,7 +39,7 @@
     
     (predicated-sym? pat)
     (let [pair (split-predicated-sym pat)]
-      `(if (,pair.0 ,val) ,(make-matcher pair.1 val ok fail) ,fail))
+      `(if (,pair.1 ,val) ,(make-matcher pair.0 val ok fail) ,fail))
     
     (sym? pat)
     `(let [,pat ,val] ,ok)
@@ -38,5 +52,26 @@
     
     :else
     (panic! (str "fall through in make-matcher on form: " pat))))
-  
-      
+
+(def (make-array-matcher pat val ok fail)
+  (if (variadic? pat)
+    (make-variadic-array-matcher pat val ok fail)
+    (make-fixed-length-array-matcher pat val ok fail)))
+
+(def (make-fixed-length-array-matcher pat val ok fail)
+  `(if (and (array? ,val)
+            (= ,(len pat) (len ,val)))
+       ,(make-array-matcher* pat val ok fail 0 (len pat))
+       ,fail))
+       
+(def (make-array-matcher* pat val ok fail cur end)
+  #p [:make-array-matcher* pat val cur end]
+  (if (>= cur end)
+    ok
+    (let [ok* (make-array-matcher* pat val ok fail (inc cur) end)
+          tmp (gensym)]
+      `(let [,tmp (. ,val ,cur)]
+          ,(make-matcher (. pat cur) tmp ok* fail)))))
+
+(def (match-variadic-array pat val ok fail)
+  (panic! "not yet"))

@@ -1,0 +1,10 @@
+(defmodule poet/specs/match
+  (:use poet)
+  (:use poet/test)
+  (:use poet/match))
+
+(def (run config) (match-scratch))
+
+(def (match-scratch)
+  (prn (make-matcher 'foo 'x '(prn foo) #f))
+  (prn (make-matcher '[foo bar baz] 'my-arr '(+ foo bar baz) #f)))

@@ -39,6 +39,12 @@
     (sym? form)
     (expand-symbol form env)
     
+    (poet::record? form)
+    (expand-record form env)
+
+    (poet::object? form)
+    (expand-object form env)
+
     :else
     form))
 
@@ -170,6 +176,19 @@
 
 (def (expand-body body env)
   (for [form body] (expand form env)))
+
+(def (expand-object obj env)
+  (def ks (js::Object.keys obj))
+  (def vs (for [v (js::Object.values obj)]
+            (expand v env)))
+  (apply object (interleave ks vs)))
+
+(def (expand-record obj env)
+  (def ks (js::Object.keys obj))
+  (def vs (for [v (js::Object.values obj)]
+            (expand v env)))
+  (interleave ks vs)
+  (apply record (interleave ks vs)))
 
 (def (expand-def head arr env)
   (def var (bind arr.0 env))

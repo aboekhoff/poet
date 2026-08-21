@@ -28,17 +28,23 @@
 
 (def (show-commands config argv)
   (println colors.FG_BRIGHT_GREEN "available commands")
-  (for [command (js::Object.keys (or config.commands {}))]
+  (for [command (js::Object.keys (or config.commands (js::Object)))]
     (println colors.FG_CYAN (str ":" command) colors.RESET)))
+
+(def (handle-ambiguous-object obj-or-list)
+  (if (list? obj-or-list)
+    (apply js-object (rest obj-or-list))
+    (js::Object.assign (js::Object) obj-or-list)))
 
 (def (load-dot-poet start-path)
   (def dir (find-dot-poet-dir start-path))
   (when dir
     (def file (path.join dir ".poet"))
-    (let [src (fs.readFileSync file "utf8")
-          cfg (apply js-object (rest (first (reader/read-all src "dot-poet"))))]
+    (let [src   (fs.readFileSync file "utf8")
+          sexps (reader/read-all src "dot-poet")
+          cfg (handle-ambiguous-object (. sexps 0))]
       (when cfg.commands
-        (set! cfg.commands (apply js-object (rest cfg.commands))))
+        (set! cfg.commands (handle-ambiguous-object cfg.commands)))
       (set! cfg.project-root-dir dir)
       cfg)))
 
