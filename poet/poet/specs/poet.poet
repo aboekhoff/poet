@@ -87,7 +87,7 @@
       (= s "nice") 
       "s is \"nice\"")
 
-   (let [obj { :x 42 :s "the answer"}]
+   (let [obj #{:x 42 :s "the answer"}]
      (are
        (= obj.x 42)           
        "obj.x is 42"

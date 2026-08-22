@@ -186,7 +186,10 @@
 (defsyntax cond
   (cond) 
   #nil
-    
+
+  (cond :else ?expr)
+  ?expr
+
   (cond ?test ?expr) 
   (if ?test ?expr #nil)
     
@@ -376,612 +379,617 @@
 (def (unquote-splicing? x)
   (= x 'poet::unquote-splicing))
 
-;; start on poet-in-poet
-;; at this point in evaluation there should be 2 possible cases
-;; 1. the compiler/interpreter is running and has reloaded this module
-;; 2. this is the compiler/interpreter and nothing has been defined yet
-;; if we are in case 1 we do not want to overwrite any existing definitions
-;; so we suppress evaluation here
-(if js::RT.__bootstrapped
-  #nil
-  (do 
-    (def-jsfn + ["...args"] "
-    return args.reduce((a, b) => a + b, 0);
-    ")
+;; define low level functions
+(def-jsfn + ["...args"] "
+return args.reduce((a, b) => a + b, 0);
+")
 
-    (def-jsfn - ["...args"] "
-    if (args.length === 0) return 0;
-    if (args.length === 1) return -args[0];
-    return args.reduce((a, b) => a - b);
-    ")
+(def-jsfn - ["...args"] "
+if (args.length === 0) return 0;
+if (args.length === 1) return -args[0];
+return args.reduce((a, b) => a - b);
+")
 
-    (def-jsfn * ["...args"] "
-    return args.reduce((a, b) => a * b, 1);
-    ")
+(def-jsfn * ["...args"] "
+return args.reduce((a, b) => a * b, 1);
+")
 
-    (def-jsfn / ["...args"] "
-    if (args.length === 0) return 1;
-    if (args.length === 1) return 1 / args[0];
-    return args.reduce((a, b) => a / b);
-    ")
+(def-jsfn / ["...args"] "
+if (args.length === 0) return 1;
+if (args.length === 1) return 1 / args[0];
+return args.reduce((a, b) => a / b);
+")
 
-    (def-jsfn mod ["a" "b"] "return a % b;")
-    (def-jsfn < ["a" "b"] "return a < b;")
-    (def-jsfn > ["a" "b"] "return a > b;")
-    (def-jsfn <= ["a" "b"] "return a <= b;")
-    (def-jsfn >= ["a" "b"] "return a >= b;")
-    (def-jsfn == ["a" "b"] "return a === b;")
-    (def-jsfn not== ["a" "b"] "return a !== b;")
-    (def-jsfn not ["x"] "return (x === false || x == null);")
-    (def-jsfn bit-or ["a" "b"] "return a | b;")
-    (def-jsfn bit-and ["a" "b"] "return a & b;")
-    (def-jsfn bit-xor ["a" "b"] "return a ^ b;")
-    (def-jsfn bit-not ["x"] "return ~x;")
-    (def-jsfn >> ["x" "n"] "return x >> n")
-    (def-jsfn >>> ["x" "n"] "return x >>> n")
-    (def-jsfn <<  ["x" "n"] "return x << n")
-    (def-jsfn new ["klass" "...args"] "return new klass(...args)")
-    (def-jsfn instance? ["obj" "type"] "return obj instanceof type")
-    (def-jsfn typeof ["obj"] "return typeof obj")
-    (def-jsfn in-object? ["key" "obj"] "return key in obj")
-    (def-jsfn apply 
-      ["f" "...args"]
-      "const last = args.pop();
-      return f(...args, ...last)")
+(def-jsfn mod ["a" "b"] "return a % b;")
+(def-jsfn < ["a" "b"] "return a < b;")
+(def-jsfn > ["a" "b"] "return a > b;")
+(def-jsfn <= ["a" "b"] "return a <= b;")
+(def-jsfn >= ["a" "b"] "return a >= b;")
+(def-jsfn == ["a" "b"] "return a === b;")
+(def-jsfn not== ["a" "b"] "return a !== b;")
+(def-jsfn not ["x"] "return (x === false || x == null);")
+(def-jsfn bit-or ["a" "b"] "return a | b;")
+(def-jsfn bit-and ["a" "b"] "return a & b;")
+(def-jsfn bit-xor ["a" "b"] "return a ^ b;")
+(def-jsfn bit-not ["x"] "return ~x;")
+(def-jsfn >> ["x" "n"] "return x >> n")
+(def-jsfn >>> ["x" "n"] "return x >>> n")
+(def-jsfn <<  ["x" "n"] "return x << n")
+(def-jsfn new ["klass" "...args"] "return new klass(...args)")
+(def-jsfn instance? ["obj" "type"] "return obj instanceof type")
+(def-jsfn typeof ["obj"] "return typeof obj")
+(def-jsfn in-object? ["key" "obj"] "return key in obj")
+(def-jsfn apply 
+  ["f" "...args"]
+  "const last = args.pop();
+  return f(...args, ...last)")
 
-    (def (array : xs) xs)
-    (def (array? x) (instance? x js::Array))
-    (def (string? x) (== (typeof x) "string"))
-    (def (number? x) (== (typeof x) "number"))
-    (def (bool? x) (== (typeof x) "boolean"))
-    (def (fn? x) (== (typeof x) "function"))
-    (def (nil? x) (== x #nil))
-    (def (void? x) (== x #void))
-    (def (true? x) (== x #t))
-    (def (false? x) (== x #f))
+(def (array : xs) xs)
+(def (array? x) (instance? x js::Array))
+(def (string? x) (== (typeof x) "string"))
+(def (number? x) (== (typeof x) "number"))
+(def (bool? x) (== (typeof x) "boolean"))
+(def (fn? x) (== (typeof x) "function"))
+(def (nil? x) (== x #nil))
+(def (void? x) (== x #void))
+(def (true? x) (== x #t))
+(def (false? x) (== x #f))
 
-    ;; define symbol constructor and predicate
-    (def (sym name)
-      (assert! (string? name) "symbol name must be a string")
-      (if-not (instance? js::this sym)
-        (new sym name)
-        (do
-          (set! js::this.name name)
-          this)))
+;; define symbol constructor and predicate
+(def (sym name)
+  (assert! (string? name) "sym name must be a string")
+  (if-not (instance? js::this sym)
+    (new sym name)
+    (do
+      (set! js::this.name name)
+      this)))
 
-    (def (sym? x) (instance? x sym))
+(def (sym? x) 
+  (instance? x sym))
 
-    ;; define keyword constructor and predicate
-    (def -keyword-interns (js::Object))
-    (def (keyword name)
-      (assert! (string? name) "keyword name must be a string")
-      (cond
-        (in-object? name -keyword-interns)
-        (. -keyword-interns name)
+(def -keyword-interns 
+  (js::Object))
+
+(def (keyword name)
+  (assert! (string? name) "keyword name must be a string")
+  (cond
+    (in-object? name -keyword-interns)
+    (. -keyword-interns name)
         
-        (not (instance? js::this keyword))
-        (new keyword name)
+    (not (instance? js::this keyword))
+    (new keyword name)
         
-        #t
-        (do
-          (set! (. -keyword-interns name) js::this)
-          (set! (. js::this "name") name)
-          js::this)))
+    #t
+    (do
+      (set! (. -keyword-interns name) js::this)
+      (set! (. js::this "name") name)
+      js::this)))
 
-    (def (keyword? x) (instance? x keyword))
+(def (keyword? x) (instance? x keyword))
+(def -record-symbol (js::Symbol "poet-record"))
+(def -object-symbol (js::Symbol "poet-object"))
 
-    (def -record-symbol (js::Symbol "poet-record"))
-    (def -object-symbol (js::Symbol "poet-object"))
+;; records are frozen objects with a record-tag {:foo "bar"}
+(def (record : kvs)
+  (def out (js::Object))
+  (set! (. out -record-symbol) #t)
+  (def i 0)
+  (while (< i kvs.length)
+    (let [k (->name* (. kvs i))
+          v (. kvs (inc i))]
+      (set! i (+ i 2))
+      (set! (. out k) v)))
+  (js::Object.freeze out)
+  out)
 
-    (def (record : kvs)
-      (def out (js::Object))
-      (set! (. out -record-symbol) #t)
-      (def i 0)
-      (while (< i kvs.length)
-        (let [k (->name* (. kvs i))
-              v (. kvs (inc i))]
-          (set! i (+ i 2))
-          (set! (. out k) v)))
-      (js::Object.freeze out)
-      out)
+;; objects are mutable objects with a poet-tag #{:foo "bar"}
+(def (object : kvs)
+  (def out (js::Object))
+  (set! (. out -object-symbol) #t)
+  (def i 0)
+  (while (< i kvs.length)
+    (let [k (->name* (. kvs i))
+          v (. kvs (inc i))]
+      (set! i (+ i 2))
+      (set! (. out k) v)))
+  out) 
 
-    (def (object : kvs)
-      (def out (js::Object))
-      (set! (. out -object-symbol) #t)
-      (def i 0)
-      (while (< i kvs.length)
-        (let [k (->name* (. kvs i))
-              v (. kvs (inc i))]
-          (set! i (+ i 2))
-          (set! (. out k) v)))
-      out) 
+(def (object? x)
+  (and (instance? x js::Object) (in-object? -object-symbol x)))
 
-    (def js-object object)
+(def (record? x)
+  (and (instance? x js::Object) (in-object? -record-symbol x)))
 
-    (def (object? x)
-      (and (instance? x js::Object) (in-object? -object-symbol x)))
-
-    (def (record? x)
-      (and (instance? x js::Object) (in-object? -record-symbol x)))
-
-     ;; iteration helper
-    (def (range start end step)
-      (def len js::arguments.length)
-      (cond 
-        (== len 0) 
-        (panic "range takes at least 1 argument but got 0")
+;; iteration helper
+(def (range start end step)
+  (def len js::arguments.length)
+  (cond 
+    (== len 0) 
+    (panic "range takes at least 1 argument but got 0")
       
-        (== len 1) 
-        (range* 0 start 1)
+    (== len 1) 
+    (range* 0 start 1)
       
-        (== len 2)
-        (range* start end (if (<= start end) 1 -1))
+    (== len 2)
+    (range* start end (if (<= start end) 1 -1))
       
-        (== len 3)
-        (range* start end step)
+    (== len 3)
+    (range* start end step)
       
-        #t (panic "range takes 1 to 3 arguments but got more than 3")))
+    #t (panic "range takes 1 to 3 arguments but got more than 3")))
 
-    (def (range* start end step)
-      (if (<= start end)
-        (assert! (> step 0) "start is lower than end but called with step zero or negative step")
-        (assert! (< step 0) "start is greater than end but called with positive or zero step"))
-      (def out (js::Object))
-      (set! 
-        (. out js::Symbol.iterator)
-        (fn []
-          (def cur start)
-          {
-            :next (fn []
-                   (def done? (if (> step 0) (>= cur end) (<= cur end)))
-                   (if done?
-                     { :value #void :done #t}
-                     (do
-                       (def value cur)
-                       (set! cur (+ cur step))
-                       { :value value :done #f})))}))
-      out)
+(def (range* start end step)
+  (if (<= start end)
+    (assert! (> step 0) "start is lower than end but called with step zero or negative step")
+    (assert! (< step 0) "start is greater than end but called with positive or zero step"))
+  (def out (js::Object))
+  (set! 
+    (. out js::Symbol.iterator)
+    (fn []
+      (def cur start)
+      {
+        :next (fn []
+               (def done? (if (> step 0) (>= cur end) (<= cur end)))
+               (if done?
+                 { :value #void :done #t}
+                 (do
+                   (def value cur)
+                   (set! cur (+ cur step))
+                   { :value value :done #f})))}))
+  out)
 
-    (def (->name* x)
-      (cond
-        (string? x)
-        x
+(def (->name* x)
+  (cond
+    (string? x)
+    x
       
-        (keyword? x)
-        x.name
+    (keyword? x)
+    x.name
       
-        #t
-        (panic! "expected string or keyword but got ")))
+    #t
+    (panic! "expected string or keyword but got ")))
 
-    (def generic-default-symbol (js::Symbol "gfn-default"))
-    (def generic-void-symbol (js::Symbol "gfn-void"))
-    (def generic-nil-symbol (js::Symbol "gfn-nil"))
-    (def generic-unique-symbol (js::Symbol "gfn-unique"))
-    (def generic-alias-symbol (js::Symbol "gfn-alias"))
+(def generic-default-symbol (js::Symbol "gfn-default"))
+(def generic-void-symbol (js::Symbol "gfn-void"))
+(def generic-nil-symbol (js::Symbol "gfn-nil"))
+(def generic-unique-symbol (js::Symbol "gfn-unique"))
+(def generic-alias-symbol (js::Symbol "gfn-alias"))
 
-    (def (make-generic-fn* name maybe-default)
-      (def unique-symbol (js::Symbol name))
-      (def gfn (fn [arg : args]
-                (def default 
-                  (. gfn generic-default-symbol))
+(def (make-generic-fn* name maybe-default)
+  (def unique-symbol (js::Symbol name))
+  (def gfn (fn [arg : args]
+            (def default 
+              (. gfn generic-default-symbol))
       
-                (def impl
-                  (cond
-                    (void? arg) 
-                    (or (. gfn generic-void-symbol) default)
+            (def impl
+              (cond
+                (void? arg) 
+                (or (. gfn generic-void-symbol) default)
           
-                    (nil? arg)  
-                    (or (. gfn generic-nil-symbol) default)
+                (nil? arg)  
+                (or (. gfn generic-nil-symbol) default)
           
-                    #t
-                    (or (. arg.constructor unique-symbol) default)))
+                #t
+                (or (. arg.constructor unique-symbol) default)))
 
-                (when-not impl
-                  (panic! (-str "no implementation found for generic function: " name)))
+            (when-not impl
+              (panic! (-str "no implementation found for generic function: " name)))
 
-                (apply impl arg args)))
-      (set! (. gfn generic-default-symbol) maybe-default)
-      (set! (. gfn generic-unique-symbol) unique-symbol)
-      gfn)
+            (apply impl arg args)))
+  (set! (. gfn generic-default-symbol) maybe-default)
+  (set! (. gfn generic-unique-symbol) unique-symbol)
+  gfn)
 
-    (def (extend-generic-fn* gfn type impl)
-      (cond
-        (void? type) 
-        (set! (. gfn generic-void-symbol) impl) 
+(def (extend-generic-fn* gfn type impl)
+  (cond
+    (void? type) 
+    (set! (. gfn generic-void-symbol) impl) 
       
-        (nil? type)
-        (set! (. gfn generic-nil-symbol) impl)
+    (nil? type)
+    (set! (. gfn generic-nil-symbol) impl)
 
-        (in-object? generic-alias-symbol type)
-        (extend-generic-fn* gfn (. type generic-alias-symbol) impl)
+    (in-object? generic-alias-symbol type)
+    (extend-generic-fn* gfn (. type generic-alias-symbol) impl)
 
-        :else
-        (set! (. type (. gfn generic-unique-symbol)) impl))
-      #nil)
+    :else
+    (set! (. type (. gfn generic-unique-symbol)) impl))
+  #nil)
 
-    (def (set-generic-alias f type)
-      (set! (. f generic-alias-symbol) type))
+(def (set-generic-alias f type)
+  (set! (. f generic-alias-symbol) type))
 
-    (def (set-generic-default! gfn f)
-      (set! (. gfn generic-default-symbol) f))
+(def (set-generic-default! gfn f)
+  (set! (. gfn generic-default-symbol) f))
 
-    (def (make-struct-constructor name fields)
-      (def params (for [field fields] field.name))
-      (def args (for [i (range fields.length)] (-str "field_" (inc i))))
-      (def assignments (for [i (range params.length)]
-                        (-str "this[\"" (. params i) "\"] = " (. args i) ";")))
-      (def src 
-        (-str 
-          "const Struct = function ("
-          (.join args ",")
-          ") {\n"
-          "if (!(this instanceof Struct)) { return new Struct(" (.join args ",") ") }\n"
-          (.join assignments "\n")
-          "}\nreturn Struct;"))
-      (def factory (new js::Function src))
-      (def ctor (factory))
-      (set! (. ctor struct-fields-symbol) fields)
+(def (make-struct-constructor name fields)
+  (def params (for [field fields] field.name))
+  (def args (for [i (range fields.length)] (-str "field_" (inc i))))
+  (def assignments (for [i (range params.length)]
+                    (-str "this[\"" (. params i) "\"] = " (. args i) ";")))
+  (def src 
+    (-str 
+      "const Struct = function ("
+      (.join args ",")
+      ") {\n"
+      "if (!(this instanceof Struct)) { return new Struct(" (.join args ",") ") }\n"
+      (.join assignments "\n")
+      "}\nreturn Struct;"))
+  (def factory (new js::Function src))
+  (def ctor (factory))
+  (set! (. ctor struct-fields-symbol) fields)
 
-      ;; dup impl
-      (extend-generic 
-        dup 
-        ctor 
-        (fn [x]
-         (apply ctor (for [p params] (. x p)))))
+  ;; dup impl
+  (extend-generic 
+    dup 
+    ctor 
+    (fn [x]
+     (apply ctor (for [p params] (. x p)))))
 
-      ;; stringify impl
-      (extend-generic 
-       stringify 
-       ctor 
-       (fn [x seen]
-        (set! seen (or seen (new js::Set)))
-        (.add seen x)
-        (def out 
-          (-str "#<" name.name " " 
-            (.join (for [p params] (stringify (. x p) seen)) " ")
-            ">"))
-        (.delete seen x)
-        out))
+  ;; stringify impl
+  (extend-generic 
+   stringify 
+   ctor 
+   (fn [x seen]
+    (set! seen (or seen (new js::Set)))
+    (.add seen x)
+    (def out 
+      (-str "#<" name.name " " 
+        (.join (for [p params] (stringify (. x p) seen)) " ")
+        ">"))
+    (.delete seen x)
+    out))
 
-      ;; = impl
-      (extend-generic 
-       = 
-       ctor 
-       (fn [a b seen]
-        (set! seen (or seen []))
-        (cond 
-          (not (instance? b ctor)) 
-          #f
+  ;; = impl
+  (extend-generic 
+   = 
+   ctor 
+    (fn [a b seen]
+     (set! seen (or seen []))
+     (cond 
+       (not (instance? b ctor)) 
+       #f
         
-          (-has-pair? a b seen)         
-          #t
+       (-has-pair? a b seen)         
+       #t
         
-          #t
-          (do 
-            (.push seen [a b])
-            (def a-fields (for [p params] (. a p)))
-            (def b-fields (for [p params] (. b p)))
-            (def res (-iterable-compare a-fields b-fields seen))
-            (.pop seen)
-            res))))
-      ctor)
+       :else
+       (do 
+         (.push seen [a b])
+         (def a-fields (for [p params] (. a p)))
+         (def b-fields (for [p params] (. b p)))
+         (def res (-iterable-compare a-fields b-fields seen))
+         (.pop seen)
+         res))))
+  ctor)
 
-     ;; core generic functions 
-     ;; these must be defined before any use of defstruct
-    (defgeneric ->name)
-    (defgeneric empty?)
-    (defgeneric dup)
-    (defgeneric len)
-    (defgeneric first)
-    (defgeneric rest)
-    (defgeneric stringify (fn [x] (js::JSON.stringify x)))
-    (defgeneric = (fn [a b _] (== a b)))
-    (def (not= a b) (not (= a b)))
+ ;; core generic functions 
+ ;; these must be defined before any use of defstruct
+(defgeneric ->name)
+(defgeneric empty?)
+(defgeneric dup)
+(defgeneric len)
+(defgeneric first)
+(defgeneric rest)
+(defgeneric stringify (fn [x] (js::JSON.stringify x)))
+(defgeneric = (fn [a b _] (== a b)))
+(def (not= a b) (not (= a b)))
 
-     ;; list implementation
-    (defstruct List [size nodes])
-    (defstruct ListNode [head tail])
-    (def (cons x lst)
-      (List (inc lst.size) (ListNode x lst.nodes)))
+ ;; list implementation
+(defstruct List [size nodes])
+(defstruct ListNode [head tail])
+(def (cons x lst)
+  (List (inc lst.size) (ListNode x lst.nodes)))
 
-    (set! (. List.prototype js::Symbol.iterator) 
-      (fn []
-       (def cur js::this.nodes)
-       {
-         :next (fn []
-                (if (nil? cur)
-                  { :done #t}
-                  (let [val cur.head]
-                    (set! cur cur.tail)
-                    { :value val :done #f})))}))
+(set! (. List.prototype js::Symbol.iterator) 
+  (fn []
+    (def cur js::this.nodes)
+    {
+      :next (fn []
+             (if (nil? cur)
+               { :done #t}
+               (let [val cur.head]
+                 (set! cur cur.tail)
+                 { :value val :done #f})))}))
 
-    (def (array->list arr)
-      (def out (List 0 #nil))
-      (def i (dec arr.length))
-      (while (>= i 0)
-        (set! out (cons (. arr i) out))
-        (dec! i))
-      out)
+(def (array->list arr)
+  (def out (List 0 #nil))
+  (def i (dec arr.length))
+  (while (>= i 0)
+    (set! out (cons (. arr i) out))
+    (dec! i))
+  out)
 
-    (def (list : xs) (array->list xs))
-    (def (list? x) (instance? x List))
-    (set-generic-alias list List)
+(def (list : xs) (array->list xs))
+(def (list? x) (instance? x List))
+(set-generic-alias list List)
 
-    (def (array : xs) xs)
-    (def (array? xs) (js::Array.isArray xs))
+(def (array : xs) xs)
+(def (array? xs) (js::Array.isArray xs))
 
-     ;; in order of simplest to implement to most complicated
-    (extend-generic dup
-      js::Array  (fn [x] (.slice x))
-      js::Map    (fn [x] (new js::Map (js::Array.from x)))
-      js::Set    (fn [x] (new js::Set (js::Array.from x)))
-      js::Object (fn [x] (js::Object.assign (js::Object) x)))
+ ;; in order of simplest to implement to most complicated
+(extend-generic dup
+  js::Array  (fn [x] (.slice x))
+  js::Map    (fn [x] (new js::Map (js::Array.from x)))
+  js::Set    (fn [x] (new js::Set (js::Array.from x)))
+  js::Object (fn [x] (js::Object.assign (js::Object) x)))
 
-    (extend-generic ->name
-      js::String (fn [x] x)
-      sym        (fn [x] x.name)
-      keyword    (fn [x] x.name))
+(extend-generic ->name
+  js::String (fn [x] x)
+  sym        (fn [x] x.name)
+  keyword    (fn [x] x.name))
 
-    (extend-generic empty?
-      #nil       (fn [_] #t)
-      #void      (fn [_] #t)
-      js::String (fn [x] (== x ""))
-      js::Array  (fn [x] (== x.length 0))
-      List       (fn [x] (== x.size 0))
-      js::Map    (fn [x] (== x.size 0))
-      js::Set    (fn [x] (== x.size 0))
-      js::Object (fn [x] (== (. (js::Object.keys x) "length") 0)))
+(extend-generic empty?
+  #nil       (fn [_] #t)
+  #void      (fn [_] #t)
+  js::String (fn [x] (== x ""))
+  js::Array  (fn [x] (== x.length 0))
+  List       (fn [x] (== x.size 0))
+  js::Map    (fn [x] (== x.size 0))
+  js::Set    (fn [x] (== x.size 0))
+  js::Object (fn [x] (== (. (js::Object.keys x) "length") 0)))
 
-    (extend-generic len
-      js::String (fn [x] x.length)
-      js::Array  (fn [x] x.length)
-      List       (fn [x] x.size)
-      js::Map    (fn [x] x.size)
-      js::Set    (fn [x] x.size)
-      js::Object (fn [x] (. (js::Object.keys x) "length")))
+(extend-generic len
+  js::String (fn [x] x.length)
+  js::Array  (fn [x] x.length)
+  List       (fn [x] x.size)
+  js::Map    (fn [x] x.size)
+  js::Set    (fn [x] x.size)
+  js::Object (fn [x] (. (js::Object.keys x) "length")))
 
-     ;; default implementations will coerce to iterator and create a lazy array view?
-     ;; not sure how that plays with predicates and type dispatch
+ ;; default implementations will coerce to iterator and create a lazy array view?
+ ;; not sure how that plays with predicates and type dispatch
 
-    (extend-generic first
-      js::String (fn [x] x.0)
-      js::Array  (fn [x] x.0)
-      List       (fn [x] (and x.nodes x.nodes.head)))
+(extend-generic first
+  js::String (fn [x] x.0)
+  js::Array  (fn [x] x.0)
+  List       (fn [x] (and x.nodes x.nodes.head)))
 
-    (extend-generic rest
-      js::String (fn [x] (.substring x 1))
-      js::Array  (fn [x] (.slice x 1))
-      List       (fn [x] (if (= 0 x.size) x (List (dec x.size) x.nodes.tail))))
+(extend-generic rest
+  js::String (fn [x] (.substring x 1))
+  js::Array  (fn [x] (.slice x 1))
+  List       (fn [x] (if (= 0 x.size) x (List (dec x.size) x.nodes.tail))))
 
-    (def circular-stringify-token "<circular>")
+(def circular-stringify-token "<circular>")
 
-    (def (-stringifier f)
-      (fn [x seen]
-        (set! seen (or seen (new js::Set)))
-        (if (.has seen x)
-          circular-stringify-token
-          (do
-            (.add seen x)
-            (def res (f x seen))
-            (.delete seen x)
-            res))))
-
-    (def -stringify-object
-      (-stringifier (fn [obj seen]
-                     (def pairs (for [k (js::Object.keys obj)]
-                                     (-str ":" k " " (stringify (. obj k) seen))))
-                     (-str "{" (.join pairs " ") "}"))))
-
-    (def --current-default (. stringify generic-default-symbol))
-  
-    (set-generic-default! 
-      stringify 
-      (fn [x seen] 
-        (if (instance? x js::Object) 
-          (-stringify-object x seen) 
-          (js::JSON.stringify x))))
-
-    (extend-generic stringify
-      #nil        (fn [x _] "#nil")
-      #void       (fn [x _] "#void")
-      js::Boolean (fn [x _] (if x "#t" "#f"))
-      js::Number  (fn [x _] (.toString x))
-      js::Symbol  (fn [x _] (str "#<js::Symbol " (.toString x)))
-      sym         (fn [x _] x.name)
-      keyword     (fn [x _] (str ":" x.name))
-      js::String  (fn [x _] (js::JSON.stringify x))
-      js::Array   
-      (-stringifier (fn [xs seen] 
-                     (-str "[" (.join (for [x xs] (stringify x seen)) " ") "]")))
-      List        (-stringifier (fn [xs seen] (-str "(" (.join (for [x xs] (stringify x seen)) " ") ")")))
-      js::Map     (-stringifier (fn [xs seen] (-str "#<js::Map " (.join (for [x (.entries xs)] (stringify x seen)) " ") ">")))
-      js::Set     (-stringifier (fn [xs seen] (-str "#<js::Set " (.join (for [x (.values xs)] (stringify x seen)) " ") ">"))))
-
-    (def (str : xs)
-      (.join (for [x xs] (if (string? x) x (stringify x))) ""))
-
-    (def (pr : xs)
-      (*out* (.join (for [x xs] (stringify x)) " ")))
-
-    (def (prn : xs)
-      (apply pr xs)
-      (*out* "\n"))
-
-    (def (print : xs)
-      (*out* (apply str xs)))
-
-    (def (println : xs)
-      (apply print xs)
-      (*out* "\n"))
-
-    (def (pr-str : xs)
-       (with-out-string (fn [] (apply pr xs))))
-
-    (def (with-out-string thunk)
-      (def old-out *out*)
-      (def buf [])
-      (set! *out* (fn [x] (.push buf x)))
-      (try (thunk) 
-        :catch e
-          (do 
-            (throw! e)) 
-        :finally 
-          (do 
-            (set! *out* old-out)))
-      (.join buf ""))
-
-    (def (-has-pair? a b seen)
-      (def found #f)
-      (for [pair seen]
-        (if (and (== pair.0 a) (== pair.1 b))
-            (set! found #t)
-            #nil))
-      found)
-
-    (def (-iterable-compare a b seen)
+(def (-stringifier f)
+  (fn [x seen]
+    (set! seen (or seen (new js::Set)))
+    (if (.has seen x)
+      circular-stringify-token
       (do
-        (set! seen (or seen []))
-        (.push seen [a b])
-        (def iter-a (. a js::Symbol.iterator []))
-        (def iter-b (. b js::Symbol.iterator []))
-        (def step-a (.next iter-a))
-        (def step-b (.next iter-b))
-        (def eqv #t)
+        (.add seen x)
+        (def res (f x seen))
+        (.delete seen x)
+        res))))
+
+(def -stringify-object
+  (-stringifier (fn [obj seen]
+                 (def pairs (for [k (js::Object.keys obj)]
+                                 (-str ":" k " " (stringify (. obj k) seen))))
+                 (-str "{" (.join pairs " ") "}"))))
+  
+(set-generic-default! 
+  stringify 
+  (fn [x seen] 
+    (if (instance? x js::Object) 
+      (-stringify-object x seen) 
+      (js::JSON.stringify x))))
+
+(extend-generic stringify
+  #nil        (fn [x _] "#nil")
+  #void       (fn [x _] "#void")
+  js::Boolean (fn [x _] (if x "#t" "#f"))
+  js::Number  (fn [x _] (.toString x))
+  js::Symbol  (fn [x _] (str "#<js::Symbol " (.toString x)))
+  sym         (fn [x _] x.name)
+  keyword     (fn [x _] (str ":" x.name))
+  js::String  (fn [x _] (js::JSON.stringify x))
+  js::Array   
+  (-stringifier (fn [xs seen] 
+                 (-str "[" (.join (for [x xs] (stringify x seen)) " ") "]")))
+  List        (-stringifier (fn [xs seen] (-str "(" (.join (for [x xs] (stringify x seen)) " ") ")")))
+  js::Map     (-stringifier (fn [xs seen] (-str "#<js::Map " (.join (for [x (.entries xs)] (stringify x seen)) " ") ">")))
+  js::Set     (-stringifier (fn [xs seen] (-str "#<js::Set " (.join (for [x (.values xs)] (stringify x seen)) " ") ">"))))
+
+(def (str : xs)
+  (.join (for [x xs] (if (string? x) x (stringify x))) ""))
+
+(def (pr : xs)
+  (*out* (.join (for [x xs] (stringify x)) " ")))
+
+(def (prn : xs)
+  (apply pr xs)
+  (*out* "\n"))
+
+(def (print : xs)
+  (*out* (apply str xs)))
+
+(def (println : xs)
+  (apply print xs)
+  (*out* "\n"))
+
+(def (pr-str : xs)
+   (with-out-string (fn [] (apply pr xs))))
+
+(def (with-out-string thunk)
+  (def old-out *out*)
+  (def buf [])
+  (set! *out* (fn [x] (.push buf x)))
+  (try (thunk) 
+    :catch e
+      (do 
+        (throw! e)) 
+    :finally 
+      (do 
+        (set! *out* old-out)))
+  (.join buf ""))
+
+(def (-has-pair? a b seen)
+  (def found #f)
+  (for [pair seen]
+    (if (and (== pair.0 a) (== pair.1 b))
+        (set! found #t)
+        #nil))
+  found)
+
+(def (-iterable-compare a b seen)
+  (do
+    (set! seen (or seen []))
+    (.push seen [a b])
+    (def iter-a (. a js::Symbol.iterator []))
+    (def iter-b (. b js::Symbol.iterator []))
+    (def step-a (.next iter-a))
+    (def step-b (.next iter-b))
+    (def eqv #t)
       
-        (while (and eqv (= step-a.done #f) (= step-b.done #f))
-          (set! eqv (= step-a.value step-b.value seen))
-          (set! step-a (.next iter-a))
-          (set! step-b (.next iter-b))
-         (.pop seen))
-        (and eqv (= step-a.done #t) (= step-b.done #t))))
+    (while (and eqv (= step-a.done #f) (= step-b.done #f))
+      (set! eqv (= step-a.value step-b.value seen))
+      (set! step-a (.next iter-a))
+      (set! step-b (.next iter-b))
+     (.pop seen))
+    (and eqv (= step-a.done #t) (= step-b.done #t))))
 
-    (extend-generic =
-      sym
-      (fn [a b] (and (instance? b sym) (== a.name b.name)))
+(extend-generic =
+  sym
+  (fn [a b] 
+    (and (instance? b sym) 
+         (== a.name b.name)))
 
-      js::Array
-      (fn [a b seen]
-        (set! seen (or seen []))
-        (cond
-          (not (array? b))          #f
-          (not= (a.length) (b.length)) #f
-          (-has-pair? a b seen) #t
-          :else 
-          (-iterable-compare a b seen)))
+  js::Array
+  (fn [a b seen]
+    (set! seen (or seen []))
+    (cond
+      (not (array? b))          
+      #f
+      
+      (not= a.length b.length) 
+      #f
+      
+      (-has-pair? a b seen) 
+      #t
+      
+      :else
+      (-iterable-compare a b seen)))
 
-      List
-      (fn [a b seen]
-        (set! seen (or seen []))
-        (cond
-          (not  (list? b))            #f
-          (not= (a.size) (b.size))  #f 
-          (-has-pair? a b seen) #t
-          :else
-          (-iterable-compare a b seen))))
+  List
+  (fn [a b seen]
+    (set! seen (or seen []))
+    (cond
+      (not  (list? b))            
+      #f
+      
+      (not= a.size b.size)  
+      #f 
+      
+      (-has-pair? a b seen) 
+      #t
+      
+      :else
+      (-iterable-compare a b seen))))
 
-     ;; miscellaneous sequence fns
-    (def (interleave xs ys)
-      (def out [])
-      (def max (js::Math.max (len xs) (len ys)))
-      (def iter-x (. xs js::Symbol.iterator []))
-      (def iter-y (. ys js::Symbol.iterator []))
-      (def val-x (. (.next iter-x) "value"))
-      (def val-y (. (.next iter-y) "value"))
-      (for [i (range 0 max)]
-        (.push out val-x)
-        (.push out val-y)
-        (set! val-x (. (.next iter-x) "value"))
-        (set! val-y (. (.next iter-y) "value")))
-      out)
-     ;; tie the knot
+ ;; miscellaneous sequence fns
+(def (interleave xs ys)
+  (def out [])
+  (def max (js::Math.max (len xs) (len ys)))
+  (def iter-x (. xs js::Symbol.iterator []))
+  (def iter-y (. ys js::Symbol.iterator []))
+  (def val-x (. (.next iter-x) "value"))
+  (def val-y (. (.next iter-y) "value"))
+  (for [i (range 0 max)]
+    (.push out val-x)
+    (.push out val-y)
+    (set! val-x (. (.next iter-x) "value"))
+    (set! val-y (. (.next iter-y) "value")))
+  out)
+ ;; tie the knot
 
-    (def (macroexpand form modulename)
-       (def prev-mod js::RT.__current_module)
-       (js::RT.__set_current_module (or modulename prev-mod))
-       (try
-         (do
-           (def env (poet/expander/env::make-lexical-env-from-module js::RT.__current_module))
-           (poet/expander::expand form env))
-         :catch e
-         (throw! e)
-         :finally
-         (js::RT.__set_current_module prev-mod)))
+(def (macroexpand form modulename)
+   (def prev-mod js::RT.__current_module)
+   (js::RT.__set_current_module (or modulename prev-mod))
+   (try
+     (do
+       (def env (poet/expander/env::make-lexical-env-from-module js::RT.__current_module))
+       (poet/expander::expand form env))
+     :catch e
+     (throw! e)
+     :finally
+     (js::RT.__set_current_module prev-mod)))
 
-       ;; init runtime
-    (set!
-      js::RT.__retrieve_module
-      (fn [name]
-        (def module (. js::RT.__modules name))
-        (when (or (not module) (and (not module.loading) (not module.ready)))
-          (.__load_module js::RT name))
-        (. js::RT.__modules name))
+   ;; init runtime
+(set!
+  js::RT.__retrieve_module
+  (fn [name]
+    (def module (. js::RT.__modules name))
+    (when (or (not module) (and (not module.loading) (not module.ready)))
+      (.__load_module js::RT name))
+    (. js::RT.__modules name))
     
-      js::RT.__import
-      (or js::RT.__import (fn [name importee prefix]
-                           (js::RT.__ensure_module name)
-                           (.set (.. js::RT.__modules name "imports") importee {
-                                                                                :name importee
-                                                                                :prefix prefix})))
+  js::RT.__import
+  (or js::RT.__import (fn [name importee prefix]
+                       (js::RT.__ensure_module name)
+                       (.set (.. js::RT.__modules name "imports") importee {
+                                                                            :name importee
+                                                                            :prefix prefix})))
 
-      js::RT.__load_resource 
-      (or js::RT.__load_resource (fn [] (panic! "platform harness must set load_resource")))
+  js::RT.__load_resource 
+  (or js::RT.__load_resource (fn [] (panic! "platform harness must set load_resource")))
     
-      js::RT.__load_poet_file 
-      (or js::RT.__load_poet_file (fn [] (panic! "platform harness must set load_poet_file")))
+  js::RT.__load_poet_file 
+  (or js::RT.__load_poet_file (fn [] (panic! "platform harness must set load_poet_file")))
 
-      js::RT.__load_path 
-      (or js::RT.__load_path [])
+  js::RT.__load_path 
+  (or js::RT.__load_path [])
 
-      js::RT.__add_load_path
-      (fn [path]
-        (when (= (.indexOf js::RT.__load_path path) -1)
-          (.push js::RT.__load_path path)))
+  js::RT.__add_load_path
+  (fn [path]
+    (when (= (.indexOf js::RT.__load_path path) -1)
+      (.push js::RT.__load_path path)))
         
-      js::RT.__set_current_module
-      (fn [name]
-         (assert! (string? name) "__current_module must be a string")
-         (set! js::RT.__current_module name))
+  js::RT.__set_current_module
+  (fn [name]
+     (assert! (string? name) "__current_module must be a string")
+     (set! js::RT.__current_module name))
 
-      js::RT.__load_module
-      (fn [name]
-        (try 
-          (do
-            (def entry (js::RT.__ensure_module name))
-            (set! entry.loading #t)
-            (def src (.__load_poet_file js::RT name))
-            (def rdr (poet/reader::make-reader src (str name ".poet")))
-            (def header (poet/reader::read-form rdr))
-            (js::RT.__process_module_header header name)
-            (js::RT.__set_current_module name)
-            ;; forward referencing default compilation modules
-            ;; non-dynamic fully-AoT builds should never call this function
-            (poet/compiler::compile-and-eval (poet/reader::read-all* rdr) name js::RT)
-            (set! entry.ready #t))
-          :catch e
-          (throw! e)
-          :finally (set! (.. js::RT.__modules name "loading") #f))) 
+  js::RT.__load_module
+  (fn [name]
+    (try 
+      (do
+        (def entry (js::RT.__ensure_module name))
+        (set! entry.loading #t)
+        (def src (.__load_poet_file js::RT name))
+        (def rdr (poet/reader::make-reader src (str name ".poet")))
+        (def header (poet/reader::read-form rdr))
+        (js::RT.__process_module_header header name)
+        (js::RT.__set_current_module name)
+        ;; forward referencing default compilation modules
+        ;; non-dynamic fully-AoT builds should never call this function
+        (poet/compiler::compile-and-eval (poet/reader::read-all* rdr) name js::RT)
+        (set! entry.ready #t))
+      :catch e
+      (throw! e)
+      :finally (set! (.. js::RT.__modules name "loading") #f))) 
        
-      js::RT.__process_module_header
-      (fn [header name]
-        (def provided-name (first (rest header)))
-        (when (not= name provided-name.name)
-          (panic! (str "expected " name ".poet to define " name " but found " provided-name)))
-        (def m (js::RT.__ensure_module name))
-        (def clauses (rest (rest header)))
-        (for [clause clauses]
-          (def arr (apply array clause))
-          (case arr.0
-            :use
-            (let [importee arr.1.name]
-              (js::RT.__retrieve_module importee)
-              (def entry
-                (if (= arr.2 :prefix)
-                  { :name importee :prefix arr.3.name}
-                  { :name importee :prefix #nil}))
-              (.set m.imports importee entry))
-            ; default
-            (panic! (str "unsupported module header clause: " clause))))
-        m)
+  js::RT.__process_module_header
+  (fn [header name]
+    (def provided-name (first (rest header)))
+    (when (not= name provided-name.name)
+      (panic! (str "expected " name ".poet to define " name " but found " provided-name)))
+    (def m (js::RT.__ensure_module name))
+    (def clauses (rest (rest header)))
+    (for [clause clauses]
+      (def arr (apply array clause))
+      (case arr.0
+        :use
+        (let [importee arr.1.name]
+          (js::RT.__retrieve_module importee)
+          (def entry
+            (if (= arr.2 :prefix)
+              { :name importee :prefix arr.3.name}
+              { :name importee :prefix #nil}))
+          (.set m.imports importee entry))
+        ; default
+        (panic! (str "unsupported module header clause: " clause))))
+    m)
         
-      js::RT.__bootstrapped 
-      #t)))
+  js::RT.__bootstrapped 
+  #t)

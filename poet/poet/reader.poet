@@ -68,7 +68,7 @@
    :v (read-or-die "void" #void) 
    :p apply-log-macro
    :/ read-regex
-   "{" read-object})
+   "{" (fn [rdr] (read-object rdr))})
 
 
 (def (make-reader input origin)
