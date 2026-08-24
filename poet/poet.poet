@@ -120,9 +120,18 @@
   (let [?var ?val ?more ...] ?body ...)
   ($$let [?var ?val] (let [?more ...] ?body ...)))
 
-;; (fn [x : xs] )
-
 (defsyntax fn
+  (fn [: ?rest:sym?] ?body ...)
+  ($$fn [] ?rest ?body ...)
+
+  (fn [?xs:sym? ... : ?rest:sym?] ?body ...)
+  ($$fn [?xs ...] ?rest ?body ...)
+
+  (fn [?xs:sym? ...] ?body ...)
+  ($$fn [?xs ...] #nil ?body ...))
+
+;; adding alias, fn will produce pattern matching fns
+(defsyntax fn*
   (fn [: ?rest:sym?] ?body ...)
   ($$fn [] ?rest ?body ...)
 
@@ -138,16 +147,19 @@
 
 (defsyntax def     
   (def (?name:sym? ?params:sym? ...) ?body ...)
-  ($$def ?name (fn [?params ...] ?body ...))
+  ($$def ?name (fn* [?params ...] ?body ...))
 
   (def (?name:sym? : ?restparam:sym?) ?body ...)
-  ($$def ?name (fn [: ?restparam] ?body ...))
+  ($$def ?name (fn* [: ?restparam] ?body ...))
 
   (def (?name:sym? ?params:sym? ... : ?restparam:sym?) ?body ...)
-  ($$def ?name (fn [?params ... : ?restparam] ?body ...))
+  ($$def ?name (fn* [?params ... : ?restparam] ?body ...))
 
   (def ?name:sym? ?val)
-  ($$def ?name ?val))
+  ($$def ?name ?val)
+
+  (def ?name:sym?)
+  ($$def ?name #void))
 
 (defsyntax .
   (. ?obj ?prop)
@@ -595,8 +607,16 @@ return args.reduce((a, b) => a / b);
 (def (set-generic-default! gfn f)
   (set! (. gfn generic-default-symbol) f))
 
- ;; core generic functions 
- ;; these must be defined before any use of defstruct
+;; stubbing out generic functions for export
+;; (def ->name)
+;; (def empty?)
+;; (def dup)
+;; (def len)
+;; (def first)
+;; (def rest)
+;; (def stringify)
+;; (def =)
+
 (defgeneric ->name)
 (defgeneric empty?)
 (defgeneric dup)

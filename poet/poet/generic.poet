@@ -1,0 +1,2 @@
+(defmodule poet/generic
+  (:use poet))

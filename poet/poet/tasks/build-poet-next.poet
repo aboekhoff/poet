@@ -10,10 +10,13 @@
 
 (def compiler-targets 
   '[poet
+    poet/metadata
+    poet/generic
     poet/reader
     poet/expander
     poet/expander/env
     poet/expander/syntax
+    poet/match
     poet/compiler
     poet/compiler/linearizer
     poet/compiler/emitter])

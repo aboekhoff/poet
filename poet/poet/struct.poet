@@ -1,0 +1,2 @@
+(defmodule poet/struct
+  (:use poet))

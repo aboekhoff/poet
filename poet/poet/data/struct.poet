@@ -1,0 +1,3 @@
+(defmodule poet/data/struct
+  (:use poet))
+

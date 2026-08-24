@@ -1,81 +1,18 @@
 (defmodule poet/data
-  (:use poet))
+  (:use poet)
+  (:use poet/generic))
 
-(defgeneric serialize)
-(defgeneric deserialize)
-(defgeneric dehydrate)
-(defgeneric hydrate)
+(def -constructor-registry (new js::Set))
 
-;; this should be a macro
-(defsyntax defstruct
-  (defstruct ?name:sym? [?fields:sym? ...])
-  (do 
-    (def ?name (make-struct-constructor '?name '[?fields ...]))
-    ?name)
-  
-  (defstruct ?name:sym? [?fields:sym? ...] :predicate ?predicate-name:sym?)
-  (do
-    (def ?name (make-struct-constructor '?name '[?fields ...]))
-    (def ?predicate-name (fn [x] (instance? x ?name)))
-    ?name))
+(def (register-constructor name)
+  (.add -constructor-registry name))
 
-(def (make-struct-constructor name fields)
-  (def params (for [field fields] field.name))
-  (def args (for [i (range fields.length)] (-str "field_" (inc i))))
-  (def assignments (for [i (range params.length)]
-                    (-str "this[\"" (. params i) "\"] = " (. args i) ";")))
-  (def src 
-    (-str 
-      "const Struct = function ("
-      (.join args ",")
-      ") {\n"
-      "if (!(this instanceof Struct)) { return new Struct(" (.join args ",") ") }\n"
-      (.join assignments "\n")
-      "}\nreturn Struct;"))
-  (def factory (new js::Function src))
-  (def ctor (factory))
-  (set! (. ctor struct-fields-symbol) fields)
+;; basic idea is registered constructors 
+;; should be able to emit a list of
+;; (qualified-ctor-name ... serialized args)
 
-  ;; dup impl
-  (extend-generic 
-    dup 
-    ctor 
-    (fn [x]
-     (apply ctor (for [p params] (. x p)))))
+;; deserialization inverts this without evaluating any expressions.
+;; after reading data any lists starting with registered constructor
+;; names 
 
-  ;; stringify impl
-  (extend-generic 
-   stringify 
-   ctor 
-   (fn [x seen]
-    (set! seen (or seen (new js::Set)))
-    (.add seen x)
-    (def out 
-      (-str "#<" name.name " " 
-        (.join (for [p params] (stringify (. x p) seen)) " ")
-        ">"))
-    (.delete seen x)
-    out))
-
-  ;; = impl
-  (extend-generic 
-   = 
-   ctor 
-    (fn [a b seen]
-     (set! seen (or seen []))
-     (cond 
-       (not (instance? b ctor)) 
-       #f
-        
-       (-has-pair? a b seen)         
-       #t
-        
-       :else
-       (do 
-         (.push seen [a b])
-         (def a-fields (for [p params] (. a p)))
-         (def b-fields (for [p params] (. b p)))
-         (def res (-iterable-compare a-fields b-fields seen))
-         (.pop seen)
-         res))))
-  ctor)
+(def (serialize obj))

@@ -1,38 +1,57 @@
 (defmodule poet/specs/match
   (:use poet)
   (:use poet/test)
-  (:use poet/match)
-  (:use poet/compiler/linearizer)
-  (:use poet/compiler/emitter)
-  (:use poet/compiler))
+  (:use poet/match))
 
 (def (run config) 
-  (set! *log-emitted-js* #t)
-  (match-scratch))
+  (run-all-tests))
 
-(def (match-scratch)
-  (def arr1 [3 4 5])
-  #p(match arr1 
-      [a b c] := (* a b c))
+(deftest "pattern matching"
+  (are
+    (= (match [3 4 5] 
+        [a b c] := (* a b c)) 
+      60)
+    "basic array matching"
+    
+    (= #p(match [3 4 5]
+          [a b c] :where (> a b) := (* a b c)
+          [a b c] := (+ a b c))
+       12)
+    "basic array matching with where clauses"
+    
+    (= 
+      (match [1 2 3 4] [x : xs] := [x xs])
+      [1 [2 3 4]])
+    "array rest matching"
+    
+    (=
+      (match 'foo
+        x:number? := :number
+        x:sym?    := :sym)
+      :sym)
+    "inline predicate matching"
+    
+    (=
+      (match {:a 1 :b 2 :c 3}
+        (:props a b :c d) := (+ a b d))
+      6)
+    "loose props matching"))
   
-  #p(match [3 4 5]
-     [a b c] :where (> a b) := (* a b c)
-     [a b c] := (+ a b c))
+(deftest "pattern fns"
+  (defn how-many?
+    []      := :zero
+    [_]     := :one
+    [_ : _] := :many)
   
-  #p(match [5 4 3]
-      [a b c] :where (> a b) := (* a b c)
-      [a b c] := (+ a b c))
-
-  #p(match [1 2 3 4] 
-      [x : xs] := [x xs])
-  
-  #p(match 'foo
-      x:number? := :number
-      x:sym? := :sym)
-
-  (def obj1 {:a 1 :b 2 :c 3})
-  #p(match obj1 (:props a b c) := (+ a b c))
-  
-  (def obj2 {:a 1 :b [2 3 4]})
-  #p(match obj2 (:props a :b [b c d]) := [a b c d]))
+  (are
+    (= (how-many?) :zero)
+    "case 0 args"
+    
+    (= (how-many? 1) :one)
+    "case 1 arg"
+    
+    (= (how-many? 1 1) :many)
+    "case many")
+  #([x] := (* x x)))
+    
   
