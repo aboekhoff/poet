@@ -1,8 +1,8 @@
 (defmodule poet/reader  
   (:use poet))
 
-(defstruct Position [origin line column])
-(defstruct Reader [input offset position])
+(def (make-reader input origin)
+  #{:input input :offset 0 :position #{:line 0 :column 0 :origin origin}})
 
 (def whitespace-regex #/\s/)
 (def int-regex #/^(\+|\-)?\d+$/)
@@ -69,10 +69,6 @@
    :p apply-log-macro
    :/ read-regex
    "{" (fn [rdr] (read-object rdr))})
-
-
-(def (make-reader input origin)
-  (Reader input 0 (Position origin 0 0)))
 
 (def (peek-char rdr)
   (. rdr.input rdr.offset))

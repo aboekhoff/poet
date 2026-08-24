@@ -137,6 +137,9 @@
     'poet::$$defsyntax
     (expand-defsyntax head arr env)
 
+    'poet::$$defmacro
+    (expand-defmacro head arr env)
+
     'poet::$$set!
     (let [loc (expand arr.0 env)]
       (if (and (list? loc) (= (first loc) 'poet::$$get-property))
@@ -228,11 +231,10 @@
   
   (def id (resolve arr.0 env))
   (def expr arr.1)
-  (list
-    (list 'poet::$$get-property 'js::RT "__defmacro")
-    id.name
-    (list 'poet::$$fn [] #nil
-      ((expand expr env) env.name))))
+  `((poet::$$get-property js::RT "__defmacro")
+    ,id.name
+    (poet::$$fn [] #nil
+      (,(expand expr env) ,env.name))))
   
 (def (expand-try head arr env)
   (def env2 (extend env))

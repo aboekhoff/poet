@@ -1,19 +1,20 @@
 (defmodule poet/match
-  (:use poet))
-
-;; (:as xs [a b c]) :where (iterable? xs) :=> blah  
-;; (:iterable? xs)
-;; (:sym? x)
-;; (:number? x)
-;; (:)
+  (:use poet)
+  (:use poet/expander/env :prefix env))
 
 (def -next-gensym-id 1)
 
-(def (gensym)
-  (sym (str "g" (inc! -next-gensym-id))))
+(def (-gensym prefix)
+  (sym (str prefix "__g" (inc! -next-gensym-id))))
+
+(def (acat : arrs)
+  (.apply js::Array.prototype.concat [] arrs))
 
 (def (variadic? xs)
   (= (. xs (- (len xs) 2)) :))
+
+(def (variadic-array? xs)
+  (and (array? xs) (variadic? xs)))
 
 (def (predicated-sym? x)
   (when (sym? x)
@@ -22,7 +23,32 @@
  
 (def (split-predicated-sym x)
   (def segs (.split x.name ":"))
-  [(sym segs.0) (sym segs.1)])
+  [(env/apply-tag (sym segs.0) tag) 
+   (env/apply-tag (sym segs.1) tag)])
+
+(def target-var
+  (sym "target"))
+
+(def success-var 
+  (sym "success"))
+
+(def result-var
+  (sym "result"))
+
+(def (wrap-success expr)
+  `(do
+     (set! ,success-var #t)
+     (set! ,result-var ,expr)))
+
+(def (wrap-clause clause)
+  `(when-not ,success-var ,clause))
+
+(def (wrap-clauses target clauses)
+  `(let [,success-var #f
+         ,result-var #nil
+         ,target-var ,target]
+      ,@(for [clause clauses] (wrap-clause clause))
+      ,result-var))
 
 (def (lit? x)
   (or (keyword? x) 
@@ -32,46 +58,164 @@
       (nil? x)
       (void? x)))
 
-(def (make-matcher pat val ok fail)
+(def (compile-pattern pat path tag target)
   (cond
     (lit? pat)
-    `(if (= ,pat ,val) ,ok ,fail)
+    [{:type :test= :value :pat :target target :path path}]
     
     (predicated-sym? pat)
-    (let [pair (split-predicated-sym pat)]
-      `(if (,pair.1 ,val) ,(make-matcher pair.0 val ok fail) ,fail))
-    
+    (let [pair (split-predicated-sym pat tag)]
+      (acat [{:type :predicate :sym pair.1 :target target :path path}]
+            (compile-pattern pair.0 path tag)))
+
     (sym? pat)
-    `(let [,pat ,val] ,ok)
+    [{:type :bind :sym pat :target target :path path}]
+    
+    (variadic-array? pat)
+    (compile-variadic-array pat path tag target)
     
     (array? pat)
-    (make-array-matcher pat val ok fail)
-
-    (list? pat)
-    (make-list-matcher pat val ok fail)
+    (compile-fixed-length-array pat path tag target)
     
+    (list? pat)
+    (compile-list-pattern pat path tag target)
+
     :else
-    (panic! (str "fall through in make-matcher on form: " pat))))
+    (panic! (str "fallthrough in compile-pattern on " pat)))) 
 
-(def (make-array-matcher pat val ok fail)
-  (if (variadic? pat)
-    (make-variadic-array-matcher pat val ok fail)
-    (make-fixed-length-array-matcher pat val ok fail)))
+(def (compile-list-pattern pat path tag target)
+  (cond
+    (sym? (first pat))
+    (compile-constructor-pattern pat path tag target)
+    
+    (= :props (first pat))
+    (compile-props-pattern (apply array (rest pat)) path tag target)
+  
+    :else 
+    (panic! (str "unrecognized match operator " (first pat)))))
 
-(def (make-fixed-length-array-matcher pat val ok fail)
-  `(if (and (array? ,val)
-            (= ,(len pat) (len ,val)))
-       ,(make-array-matcher* pat val ok fail 0 (len pat))
-       ,fail))
-       
-(def (make-array-matcher* pat val ok fail cur end)
-  #p [:make-array-matcher* pat val cur end]
-  (if (>= cur end)
-    ok
-    (let [ok* (make-array-matcher* pat val ok fail (inc cur) end)
-          tmp (gensym)]
-      `(let [,tmp (. ,val ,cur)]
-          ,(make-matcher (. pat cur) tmp ok* fail)))))
+(def (compile-props-pattern pat path tag target)
+  (def i 0)
+  (def out [])
+  (while (< i (len pat))
+    (def a (. pat i))
+    (def b (. pat (inc i)))
+    (cond 
+      (sym? a)
+      (do
+        (.push out (compile-pattern a `[,@path ,a.name] tag target))
+        (inc! i))
+      
+      (keyword? a)
+      (do
+        (.push out (compile-pattern b `[,@path ,a.name] tag target))
+        (set! i (+ i 2)))
+      
+      (string? a)
+      (do
+        (.push out (compile-pattern b `[,@path ,a] tag target))
+        (set! i (+ i 2)))
+      
+      :else
+      (panic! (str "invalid :props arguments " pat))))
+  (apply acat out))
+      
 
-(def (match-variadic-array pat val ok fail)
-  (panic! "not yet"))
+(def (compile-variadic-array pat path tag target)
+  (def total-n (len pat))
+  (def n (- total-n 2))
+  
+  (def type-check
+    {:type :check-type :value 'js::Array :target target :path path})
+
+  (def length-check
+    {:type :check>= :value n :target target :path `[,@path :length]})
+  
+  (def subchecks
+    (for [i (range n)]
+      (compile-pattern (. pat i) `[,@path ,i] tag target)))
+
+  (def restvar (-gensym "slice"))  
+  (def restbind [{:type :bind-slice :sym restvar :index n :target target :path path}]) 
+  (def restcheck
+    (compile-pattern (. pat (dec total-n)) [] tag restvar))
+  
+  (def subchecks* `[,@subchecks ,restbind ,@restcheck])
+
+  `[,type-check
+    ,length-check
+    ,@(apply acat subchecks*)])
+
+(def (compile-fixed-length-array pat path tag target)
+  (def n (len pat))
+  
+  (def type-check 
+    {:type :check-type :value 'js::Array :target target :path path})
+  
+  (def length-check
+    {:type :check= :value n :target target :path `[,@path :length]})
+  
+  (def subchecks
+    (for [i (range n)]
+      (compile-pattern (. pat i) `[,@path ,i] tag target)))
+  
+  `[,type-check 
+    ,length-check 
+    ,@(apply acat subchecks)]) 
+
+(def (project root path)
+  (if (empty? path)
+    root
+    `(.. ,root ,@(for [seg path] (if (keyword? seg) seg.name seg)))))
+
+(defmacro* match [arg tag _]
+  (def target (first (rest arg)))
+  (def forms (apply array (rest (rest arg))))
+  (def clauses [])
+  (def i 0)
+  (while (< i forms.length)
+    (def pat (. forms i))
+    (def delim (. forms (+ i 1)))
+    (def expr1 (. forms (+ i 2)))
+    (def delim2 (. forms (+ i 3)))
+    (def expr2 (. forms (+ i 4)))
+    (cond
+      (= delim :=)
+      (do 
+        (set! i (+ i 3))
+        (.push 
+          clauses 
+          {:pattern (acat (compile-pattern pat [] tag target-var)) :success expr1}))
+
+      (and (= delim :where) (= delim2 :=))
+      (do
+        (set! i (+ i 5))
+        (.push 
+          clauses 
+          {:pattern (acat (compile-pattern pat [] tag target-var) {:type :where :expr expr1}) :success expr2}))
+      
+      :else
+      (panic! (str "unable to parse match clauses " forms))))
+
+  (def syntax-clauses 
+    (for [clause clauses]
+      (nodes->syntax clause.pattern (wrap-success clause.success))))
+  
+  (wrap-clauses target syntax-clauses))
+      
+(def (nodes->syntax nodes success)
+  (if (empty? nodes) 
+    success
+    (let [node (first nodes)
+          ok (nodes->syntax (rest nodes) success)]
+      (case node.type
+        :bind       `(let [,node.sym ,(project node.target node.path)] ,ok)
+        :bind-slice `(let [,node.sym (.slice ,(project node.target node.path) ,node.index)] ,ok)
+        :check=     `(when (= ,(project node.target node.path) ,node.value) ,ok)
+        :check>=    `(when (>= ,(project node.target node.path) ,node.value) ,ok)
+        :check-type `(when (instance? ,(project node.target node.path) ,node.value) ,ok)
+        :predicate  `(when (,node.sym ,(project node.target node.path)) ,ok)
+        :where      `(when ,node.expr ,ok)
+        ;; default
+        (panic! (str "fallthrough in nodes->syntax on node " node))))))
+  

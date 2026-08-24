@@ -4,6 +4,8 @@
   (:use poet/compiler/linearizer :prefix "l")
   (:use poet/compiler/emitter :prefix "e"))
 
+(def *log-emitted-js* #f)
+
 (def (macroexpand* sexp expansion-env)
   (poet/expander::expand sexp (poet/expander/env::make-lexical-env-from-module js::RT.__current_module)))
   
@@ -19,10 +21,14 @@
            (fn [] 
              (e/emit-block block prelude))))
   (def wrapped (str "function init(RT) " js))
+  (when *log-emitted-js*
+    (println wrapped))
   wrapped)
 
 (def (compile-and-eval sexps expansion-env runtime)
   (def js (compile-top-level sexps expansion-env))
+  (when *log-emitted-js*
+    (println js))
   (def factory (new js::Function (str "return " js)))
   (def payload (factory))
   (payload runtime))

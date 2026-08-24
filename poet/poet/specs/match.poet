@@ -1,10 +1,38 @@
 (defmodule poet/specs/match
   (:use poet)
   (:use poet/test)
-  (:use poet/match))
+  (:use poet/match)
+  (:use poet/compiler/linearizer)
+  (:use poet/compiler/emitter)
+  (:use poet/compiler))
 
-(def (run config) (match-scratch))
+(def (run config) 
+  (set! *log-emitted-js* #t)
+  (match-scratch))
 
 (def (match-scratch)
-  (prn (make-matcher 'foo 'x '(prn foo) #f))
-  (prn (make-matcher '[foo bar baz] 'my-arr '(+ foo bar baz) #f)))
+  (def arr1 [3 4 5])
+  #p(match arr1 
+      [a b c] := (* a b c))
+  
+  #p(match [3 4 5]
+     [a b c] :where (> a b) := (* a b c)
+     [a b c] := (+ a b c))
+  
+  #p(match [5 4 3]
+      [a b c] :where (> a b) := (* a b c)
+      [a b c] := (+ a b c))
+
+  #p(match [1 2 3 4] 
+      [x : xs] := [x xs])
+  
+  #p(match 'foo
+      x:number? := :number
+      x:sym? := :sym)
+
+  (def obj1 {:a 1 :b 2 :c 3})
+  #p(match obj1 (:props a b c) := (+ a b c))
+  
+  (def obj2 {:a 1 :b [2 3 4]})
+  #p(match obj2 (:props a :b [b c d]) := [a b c d]))
+  

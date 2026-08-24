@@ -6,11 +6,12 @@
 (def *assert-count* 0)
 (def *failure-count* 0)
 
-(defstruct TestCase [name run])
+(def (test-case name run)
+    {:name name :run run})
 
 (defsyntax deftest
   (deftest ?name ?body ...)
-  (.push *tests* (TestCase ?name (fn [] ?body ...))))
+  (.push *tests* (test-case ?name (fn [] ?body ...))))
 
 (defsyntax panics
   (panics ?expr ?msg)
