@@ -215,6 +215,7 @@
     (panic! (str "no opcode matched in hydrate-template: " tmp.0))))
 
 (def (hydrate-seq-template tmp bindings index env)
+  #p tmp bindings index env
   (def out [])
   (for [pat tmp]
     (if (= pat.0 :many)

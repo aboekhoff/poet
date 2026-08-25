@@ -9,7 +9,7 @@
 (def s1 "#doc \"foo is foo\" foo")
 (def (rd s)
   (def rdr (make-reader s "scratch"))
-  (read-macro2 rdr))
+  (read-macro rdr))
 
 #p (rd s1)
 #p (rd "#t")
@@ -19,3 +19,21 @@
 
 (def s2 `(poet::record :foo "bar"))
 #p (deserialize s2)
+
+#p (macroexpand  
+    '(defn sanity-check          
+      [a]          := a
+      [a b]        := (+ a b)
+      [a b c]      := (* a b c)
+      [a b c : ds] := `[a b c ,@ds]))
+
+(defn sanity-check
+  [a]          := a
+  [a b]        := (+ a b)
+  [a b c]      := (* a b c)
+  [a b c : ds] := `[,a ,b ,c ,@ds])  
+
+#p (sanity-check 1)
+#p (sanity-check 1 2)
+#p (sanity-check 1 2 3)
+#p (sanity-check 1 2 3 4)

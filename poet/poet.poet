@@ -161,6 +161,19 @@
   (def ?name:sym?)
   ($$def ?name #void))
 
+(defsyntax defn
+  (defn ?name ?pats ...)
+  (def ?name (fn [: args] (poet/match::match args ?pats ...))))
+
+;; useful in cases where reloading a module should never overwrite an existing definition
+;; eg. reloading core and bootstrapping
+(defsyntax defonce
+  (defonce (?name ?args ...) body ...)
+  (if ?name #nil (def (?name ?args ...) body ...))
+
+  (defonce ?name ?val)
+  (if ?name #nil (def ?name ?val)))
+
 (defsyntax .
   (. ?obj ?prop)
   ($$get-property ?obj ?prop)

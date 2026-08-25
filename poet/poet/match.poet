@@ -202,10 +202,6 @@
       (nodes->syntax clause.pattern (wrap-success clause.success))))
   
   (wrap-clauses target syntax-clauses))
-      
-(defsyntax defn
-  (defn ?name ?pats ...)
-  (def ?name (fn [: args] (match args ?pats ...))))
 
 (def (nodes->syntax nodes success)
   (if (empty? nodes) 

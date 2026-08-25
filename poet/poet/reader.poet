@@ -15,18 +15,6 @@
 (def (terminal? c)
   (.has terminal-set c))
 
-(def (read-or-die target value)
-  (fn [rdr]
-    (def chars (.substring rdr.input rdr.offset (+ rdr.offset target.length)))
-    (when-not (= chars target)
-      (panic! (str "expected to read " target " but found " chars " at " rdr.position)))
-    (let [terminal-idx (+ rdr.offset target.length)]
-      (when-not (or (>= terminal-idx rdr.input.length)
-                    (terminal? (.. rdr.input terminal-idx)))
-        (panic! (str "expected to read " target " but found " (.substring rdr.input rdr.offset (+ rdr.offset (inc target.length)))))))
-    (set! rdr.offset (+ rdr.offset target.length))
-    value))
-
 (def (read-regex rdr)
   (def pos (dup rdr.position))
   (def buf [])

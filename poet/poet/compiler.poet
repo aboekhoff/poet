@@ -18,7 +18,7 @@
     (for [statement linearized]
       (.push block statement)))
   (def js (with-out-string 
-           (fn [] 
+           (fn* [] 
              (e/emit-block block prelude))))
   (def wrapped (str "function init(RT) " js))
   (when *log-emitted-js*
