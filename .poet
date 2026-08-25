@@ -2,7 +2,9 @@
   :name poet 
   :version "0.0.0"
   :commands 
-  {;; tests
+  {;; scratch
+    :scratch scratch::run
+    ;; tests
    :test poet/specs/all::run
    :test-poet poet/specs/poet::run
    :test-reader poet/specs/reader::run

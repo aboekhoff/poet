@@ -4,8 +4,19 @@
 
 (def -constructor-registry (new js::Set))
 
-(def (register-constructor name)
-  (.add -constructor-registry name))
+(def (register-constructor sym)
+  (.add -constructor-registry sym.name))
+
+(def (constructor? obj)
+  (and (sym? obj)
+       (.has -constructor-registry obj.name)))
+
+(def (quote? obj)
+  (and (list? obj)
+       (= poet::$$quote (first obj))))
+
+(def (apply-constructor obj args)
+  (apply (. js::RT obj.name) args))
 
 ;; basic idea is registered constructors 
 ;; should be able to emit a list of
@@ -14,5 +25,29 @@
 ;; deserialization inverts this without evaluating any expressions.
 ;; after reading data any lists starting with registered constructor
 ;; names 
+
+(register-constructor 'poet::object)
+(register-constructor 'poet::record)
+
+;; recursively traverse a data structure applying only registered
+;; constructor functions.
+
+(def (deserialize obj)
+  (cond
+    ;; leave quoted items untouched
+    (quote? obj)
+    obj 
+
+    (and (list? obj) (constructor? (first obj)))
+    (apply-constructor (first obj) (for [x (rest obj)] (deserialize x)))
+    
+    (list? obj)
+    (apply list (for [x obj] (deserialize x)))
+     
+    (array? obj)
+    (for [x obj] (deserialize x))
+    
+    :else
+    obj))
 
 (def (serialize obj))

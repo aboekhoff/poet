@@ -51,7 +51,5 @@
     "case 1 arg"
     
     (= (how-many? 1 1) :many)
-    "case many")
-  #([x] := (* x x)))
-    
+    "case many"))
   

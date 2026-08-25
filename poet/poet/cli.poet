@@ -1,6 +1,7 @@
 (defmodule poet/cli
   (:use poet)
   (:use poet/reader :prefix reader)
+  (:use poet/data :prefix data)
   (:use poet/cli/colors))
 
 (def fs (js::require "fs"))
@@ -31,22 +32,15 @@
   (for [command (js::Object.keys (or config.commands (js::Object)))]
     (println colors.FG_CYAN (str ":" command) colors.RESET)))
 
-(def (handle-ambiguous-object obj-or-list)
-  (if (list? obj-or-list)
-    (apply js-object (rest obj-or-list))
-    (js::Object.assign (js::Object) obj-or-list)))
-
 (def (load-dot-poet start-path)
   (def dir (find-dot-poet-dir start-path))
   (when dir
     (def file (path.join dir ".poet"))
     (let [src   (fs.readFileSync file "utf8")
           sexps (reader/read-all src "dot-poet")
-          cfg (handle-ambiguous-object (. sexps 0))]
-      (when cfg.commands
-        (set! cfg.commands (handle-ambiguous-object cfg.commands)))
-      (set! cfg.project-root-dir dir)
-      cfg)))
+          config   (js::Object.assign #{} (data/deserialize (. sexps 0)))]
+      (set! config.project-root-dir dir)
+      config)))
 
 (def (find-dot-poet-dir start-path)
   (def current-dir (path.resolve start-path))
@@ -68,7 +62,6 @@
     (set! current-dir (path.dirname current-dir)))
   dot-poet-dir)
 
-;; unevaluated faux object literals are unpleasant to handle
 (def (run-command command config argv)
   (def name (.substring command 1)) ;; comes in with colon prefix but hasn't been parsed
   (def sym (.. config.commands name))

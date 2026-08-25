@@ -1,0 +1,21 @@
+(defmodule scratch
+  (:use poet)
+  (:use poet/data)
+  (:use poet/reader))
+
+(def (run config)
+  #p config)
+
+(def s1 "#doc \"foo is foo\" foo")
+(def (rd s)
+  (def rdr (make-reader s "scratch"))
+  (read-macro2 rdr))
+
+#p (rd s1)
+#p (rd "#t")
+#p (rd "#f")
+#p (rd "#nil")
+#p (rd "#void")
+
+(def s2 `(poet::record :foo "bar"))
+#p (deserialize s2)

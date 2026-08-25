@@ -53,31 +53,48 @@
       (.push buf c)))
   (list 'js::RegExp (.join buf ""))) 
 
-(def (apply-log-macro rdr) 
-  ((read-or-die "p" #nil) rdr)
+(def (apply-log-macro rdr)
   (def next (read-form rdr))
   (list 'poet::inspect-form next))
 
-;; change this to read until a terminal is encountered
-;; no need to restrict reader macros to single characters
-(def dispatch-macros 
-  {
-   :t (read-or-die "t" #t)
-   :f (read-or-die "f" #f)
-   :n (read-or-die "nil" #nil)
-   :v (read-or-die "void" #void) 
-   :p apply-log-macro
-   :/ read-regex
-   "{" (fn [rdr] (read-object rdr))})
+(def reader-macros
+  { "t"    (fn [] #t)
+    "f"    (fn [] #f)
+    "nil"  (fn [] #nil)
+    "void" (fn [] #void)
+    "doc"  
+    (fn [rdr] 
+      (let [doc  (read-form rdr)
+            form (read-form rdr)] 
+        (list 'poet::set-meta! :doc form doc)))
+    "p" apply-log-macro
+    "/" (fn* [rdr] (unget-char rdr) (read-regex rdr))
+    "{" (fn* [rdr] (unget-char rdr) (read-object rdr))})
+
+(def (-build-macro-trie)
+  (def root (object))
+  (for [s (js::Object.keys reader-macros)]
+    (def cur root)
+    (for [c s]
+      (set! (. cur c) (or (. cur c) (object)))
+      (set! cur (. cur c)))
+    (set! cur.key s))
+  root)
+
+(def -macro-trie 
+  (-build-macro-trie reader-macros))
 
 (def (peek-char rdr)
   (. rdr.input rdr.offset))
 
+(def (unget-char rdr)
+  (dec! rdr.offset))
+
 (def (get-char rdr)
-  (let [c (peek-char rdr)]
-    (inc! rdr.offset)
-    (update-position rdr c)
-    c))
+ (let [c (peek-char rdr)]
+   (inc! rdr.offset)
+   (update-position rdr c)
+   c))
 
 (def (update-position rdr c)
   (if (= c "\n")
@@ -148,10 +165,27 @@
       "}"  (mismatched-delimiter-error "}" pos)
       (read-atom rdr))))
 
+;; moving to a more robust reader macro dispatch mechanism
 (def (read-macro rdr)
+  (def pos (dup rdr.position))
   (get-char rdr)
-  (def dispatch-fn (.. dispatch-macros (peek-char rdr)))
-  (dispatch-fn rdr))
+  (def s "")
+  (def trie -macro-trie)
+  (def searching #t)
+  (while searching
+    (def c (peek-char rdr))
+    (if (. trie c)
+      (do 
+        (get-char rdr)
+        (set! s (str s c))
+        (set! trie (. trie c)))
+      (set! searching #f)))
+  (when-not trie.key
+    (panic! (str "no reader macro found for string " s " " pos)))
+  (def f (. reader-macros s))
+  (when-not f
+    (panic! (str "no reader macro found for string " s " " pos)))
+  (f rdr))
 
 (def (escape-string-char c rdr)
   (case c
