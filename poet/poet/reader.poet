@@ -238,11 +238,11 @@
 
 (def (read-record rdr)
   (def kvs (read-sequence rdr "{" "}"))
-  (apply record kvs))
+  `(poet::record ,@kvs))
 
 (def (read-object rdr)
   (def kvs (read-sequence rdr "{" "}"))
-  (apply object kvs))
+  `(poet::object ,@kvs))
 
 (def (read-sequence rdr start end)
   (def pos (dup rdr.position))

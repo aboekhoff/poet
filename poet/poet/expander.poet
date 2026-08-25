@@ -39,12 +39,6 @@
     (sym? form)
     (expand-symbol form env)
     
-    (poet::record? form)
-    (expand-record form env)
-
-    (poet::object? form)
-    (expand-object form env)
-
     :else
     form))
 
