@@ -64,22 +64,50 @@
               return this.value;
             }
           };
+          return RT.__macros[qname];
         }
       }
   ")) js::RT))
    (js::RT.__ensure_module "poet")
    ($$set-property! js::RT.__modules.poet "ready" #t)))
 
+;; defining *metadata* in this awkward way
+;; in order to have doc strings available immediately
+;; keywords aren't even defined yet during bootstrap
+($$def set-meta! ((js::Function "
+return function(RT) {
+  const M = 'poet::*metadata*';
+  return function(key, obj, data) {
+    if (!RT[M]) {
+      RT[M] = new Map();
+    }
+    const _key = (typeof key === 'string') ? key : key.name;
+    if (!RT[M].has(_key)) {
+      RT[M].set(_key, new WeakMap());
+    }
+    const store = RT[M].get(_key);
+    store.set(obj, data);
+  }
+  return obj;
+}
+") js::RT))
+
 ($$defsyntax defsyntax
+  (defsyntax ?name ?doc:string? ?forms ...)
+  (set-meta! "doc" (defsyntax ?forms ...) (gen-doc-string ?name ?doc ?forms :every-other))
+
   (defsyntax ?forms ...)
   ($$defsyntax ?forms ...))
-    
+        
 (defsyntax defmacro*
+  (defmacro* ?name:sym? ?doc:string? ?params ?body ...)
+  (set-meta! "doc" (defmacro ?name ?params ?body ...) (gen-doc-string ?name ?doc ?params :none))
+
   (defmacro* ?name:sym? [?form:sym? ?hygiene-tag:sym? ?calling-env:sym?] ?body ...)
   ($$defmacro ?name
-    (fn [macro-module-name]
-      (def transformer (fn [?form ?hygiene-tag ?calling-env] ?body ...))
-      (fn [raw calling-env]
+    (fn* [macro-module-name]
+      (def transformer (fn* [?form ?hygiene-tag ?calling-env] ?body ...))
+      (fn* [raw calling-env]
         (def env (poet/expander/env::make-lexical-env-from-module macro-module-name))
         (def tag (poet/expander/env::make-tag env))
         (def tagged (poet/expander/env::apply-tag raw tag))
@@ -88,18 +116,24 @@
         retagged))))
 
 (defsyntax defmacro
-  (defmacro ?name:sym? [?forms ...] ?body ...)
-  (defmacro* ?name [raw-forms _tag _env]
-    (def transformer 
-      (fn [?forms ...] ?body ...))
-    (apply transformer (rest raw-forms))))
+  (defmacro ?name:sym? doc?:string? ?params ?body ...)
+  (set-meta! "doc" (defmacro ?name ?params ?body ...) (gen-doc-string ?name ?doc ?params :none))
+   
+  (defmacro ?name:sym? [?forms ...] ?body ...
+    (defmacro* ?name [raw-forms _tag _env]
+      (def transformer 
+        (fn* [?forms ...] ?body ...))
+      (apply transformer (rest raw-forms)))))
                   
 (defsyntax quote
   (quote ?x) ($$quote ?x))
 
 (defsyntax if
   (if ?test ?then ?else) 
-  ($$if ?test ?then ?else))
+  ($$if ?test ?then ?else)
+  
+  (if ?test ?then)
+  ($$if ?test ?then #void))
 
 (defsyntax if-not
   (if-not ?test ?then ?else) 
@@ -120,32 +154,30 @@
   (let [?var ?val ?more ...] ?body ...)
   ($$let [?var ?val] (let [?more ...] ?body ...)))
 
-(defsyntax fn
-  (fn [: ?rest:sym?] ?body ...)
-  ($$fn [] ?rest ?body ...)
-
-  (fn [?xs:sym? ... : ?rest:sym?] ?body ...)
-  ($$fn [?xs ...] ?rest ?body ...)
-
-  (fn [?xs:sym? ...] ?body ...)
-  ($$fn [?xs ...] #nil ?body ...))
-
 ;; adding alias, fn will produce pattern matching fns
+
 (defsyntax fn*
-  (fn [: ?rest:sym?] ?body ...)
+  (fn* [: ?rest:sym?] ?body ...)
   ($$fn [] ?rest ?body ...)
 
-  (fn [?xs:sym? ... : ?rest:sym?] ?body ...)
+  (fn* [?xs:sym? ... : ?rest:sym?] ?body ...)
   ($$fn [?xs ...] ?rest ?body ...)
 
-  (fn [?xs:sym? ...] ?body ...)
+  (fn* [?xs:sym? ...] ?body ...)
   ($$fn [?xs ...] #nil ?body ...))
+
+(defsyntax fn
+  (fn ?pats ...)
+  ($$fn [: target] (poet/match::match ?pats ...)))
 
 (defsyntax while
   (while ?test ?body ...)
   ($$while ?test ?body ...))
 
 (defsyntax def     
+  (def (?name:sym? ?params ...) ?doc:string? ?body1 ?bodyn ...)
+  (set-meta! "doc" (def (?name /params ...) ?body1 ?bodyn ...) (gen-doc-string ?name ?doc [?params ...])) 
+
   (def (?name:sym? ?params:sym? ...) ?body ...)
   ($$def ?name (fn* [?params ...] ?body ...))
 
@@ -163,7 +195,7 @@
 
 (defsyntax defn
   (defn ?name ?pats ...)
-  (def ?name (fn [: args] (poet/match::match args ?pats ...))))
+  (def ?name (fn* [: args] (poet/match::match args ?pats ...))))
 
 ;; useful in cases where reloading a module should never overwrite an existing definition
 ;; eg. reloading core and bootstrapping
@@ -268,7 +300,6 @@
   (when (not ?test) ?body ...))
 
 (def (inc x) (+ x 1))
-
 (def (dec x) (- x 1))
 
 (defsyntax inc!
@@ -519,6 +550,9 @@ return args.reduce((a, b) => a / b);
 (def (record? x)
   (and (instance? x js::Object) (in-object? -record-symbol x)))
 
+(def (->array xs)
+  (for [x xs] x))
+
 ;; iteration helper
 (def (range start end step)
   (def len js::arguments.length)
@@ -544,10 +578,10 @@ return args.reduce((a, b) => a / b);
   (def out (js::Object))
   (set! 
     (. out js::Symbol.iterator)
-    (fn []
+    (fn* []
       (def cur start)
       {
-        :next (fn []
+        :next (fn* []
                (def done? (if (> step 0) (>= cur end) (<= cur end)))
                (if done?
                  { :value #void :done #t}
@@ -576,7 +610,7 @@ return args.reduce((a, b) => a / b);
 
 (def (make-generic-fn* name maybe-default)
   (def unique-symbol (js::Symbol name))
-  (def gfn (fn [arg : args]
+  (def gfn (fn* [arg : args]
             (def default 
               (. gfn generic-default-symbol))
       
@@ -636,8 +670,8 @@ return args.reduce((a, b) => a / b);
 (defgeneric len)
 (defgeneric first)
 (defgeneric rest)
-(defgeneric stringify (fn [x] (js::JSON.stringify x)))
-(defgeneric = (fn [a b _] (== a b)))
+(defgeneric stringify (fn* [x] (js::JSON.stringify x)))
+(defgeneric = (fn* [a b _] (== a b)))
 (def (not= a b) (not (= a b)))
 
 (def (List size nodes)
@@ -662,10 +696,10 @@ return args.reduce((a, b) => a / b);
   (List (inc lst.size) (ListNode x lst.nodes)))
 
 (set! (. List.prototype js::Symbol.iterator) 
-  (fn []
+  (fn* []
     (def cur js::this.nodes)
     {
-      :next (fn []
+      :next (fn* []
              (if (nil? cur)
                { :done #t}
                (let [val cur.head]
@@ -689,51 +723,51 @@ return args.reduce((a, b) => a / b);
 
  ;; in order of simplest to implement to most complicated
 (extend-generic dup
-  js::Array  (fn [x] (.slice x))
-  js::Map    (fn [x] (new js::Map (js::Array.from x)))
-  js::Set    (fn [x] (new js::Set (js::Array.from x)))
-  js::Object (fn [x] (js::Object.assign (js::Object) x)))
+  js::Array  (fn* [x] (.slice x))
+  js::Map    (fn* [x] (new js::Map (js::Array.from x)))
+  js::Set    (fn* [x] (new js::Set (js::Array.from x)))
+  js::Object (fn* [x] (js::Object.assign (js::Object) x)))
 
 (extend-generic ->name
-  js::String (fn [x] x)
-  sym        (fn [x] x.name)
-  keyword    (fn [x] x.name))
+  js::String (fn* [x] x)
+  sym        (fn* [x] x.name)
+  keyword    (fn* [x] x.name))
 
 (extend-generic empty?
-  #nil       (fn [_] #t)
-  #void      (fn [_] #t)
-  js::String (fn [x] (== x ""))
-  js::Array  (fn [x] (== x.length 0))
-  List       (fn [x] (== x.size 0))
-  js::Map    (fn [x] (== x.size 0))
-  js::Set    (fn [x] (== x.size 0))
-  js::Object (fn [x] (== (. (js::Object.keys x) "length") 0)))
+  #nil       (fn* [_] #t)
+  #void      (fn* [_] #t)
+  js::String (fn* [x] (== x ""))
+  js::Array  (fn* [x] (== x.length 0))
+  List       (fn* [x] (== x.size 0))
+  js::Map    (fn* [x] (== x.size 0))
+  js::Set    (fn* [x] (== x.size 0))
+  js::Object (fn* [x] (== (. (js::Object.keys x) "length") 0)))
 
 (extend-generic len
-  js::String (fn [x] x.length)
-  js::Array  (fn [x] x.length)
-  List       (fn [x] x.size)
-  js::Map    (fn [x] x.size)
-  js::Set    (fn [x] x.size)
-  js::Object (fn [x] (. (js::Object.keys x) "length")))
+  js::String (fn* [x] x.length)
+  js::Array  (fn* [x] x.length)
+  List       (fn* [x] x.size)
+  js::Map    (fn* [x] x.size)
+  js::Set    (fn* [x] x.size)
+  js::Object (fn* [x] (. (js::Object.keys x) "length")))
 
  ;; default implementations will coerce to iterator and create a lazy array view?
  ;; not sure how that plays with predicates and type dispatch
 
 (extend-generic first
-  js::String (fn [x] x.0)
-  js::Array  (fn [x] x.0)
-  List       (fn [x] (and x.nodes x.nodes.head)))
+  js::String (fn* [x] x.0)
+  js::Array  (fn* [x] x.0)
+  List       (fn* [x] (and x.nodes x.nodes.head)))
 
 (extend-generic rest
-  js::String (fn [x] (.substring x 1))
-  js::Array  (fn [x] (.slice x 1))
-  List       (fn [x] (if (= 0 x.size) x (List (dec x.size) x.nodes.tail))))
+  js::String (fn* [x] (.substring x 1))
+  js::Array  (fn* [x] (.slice x 1))
+  List       (fn* [x] (if (= 0 x.size) x (List (dec x.size) x.nodes.tail))))
 
 (def circular-stringify-token "<circular>")
 
 (def (-stringifier f)
-  (fn [x seen]
+  (fn* [x seen]
     (set! seen (or seen (new js::Set)))
     (if (.has seen x)
       circular-stringify-token
@@ -744,33 +778,33 @@ return args.reduce((a, b) => a / b);
         res))))
 
 (def -stringify-object
-  (-stringifier (fn [obj seen]
+  (-stringifier (fn* [obj seen]
                  (def pairs (for [k (js::Object.keys obj)]
                                  (-str ":" k " " (stringify (. obj k) seen))))
                  (-str "{" (.join pairs " ") "}"))))
   
 (set-generic-default! 
   stringify 
-  (fn [x seen] 
+  (fn* [x seen] 
     (if (instance? x js::Object) 
       (-stringify-object x seen) 
       (js::JSON.stringify x))))
 
 (extend-generic stringify
-  #nil        (fn [x _] "#nil")
-  #void       (fn [x _] "#void")
-  js::Boolean (fn [x _] (if x "#t" "#f"))
-  js::Number  (fn [x _] (.toString x))
-  js::Symbol  (fn [x _] (str "#<js::Symbol " (.toString x)))
-  sym         (fn [x _] x.name)
-  keyword     (fn [x _] (str ":" x.name))
-  js::String  (fn [x _] (js::JSON.stringify x))
+  #nil        (fn* [x _] "#nil")
+  #void       (fn* [x _] "#void")
+  js::Boolean (fn* [x _] (if x "#t" "#f"))
+  js::Number  (fn* [x _] (.toString x))
+  js::Symbol  (fn* [x _] (str "#<js::Symbol " (.toString x)))
+  sym         (fn* [x _] x.name)
+  keyword     (fn* [x _] (str ":" x.name))
+  js::String  (fn* [x _] (js::JSON.stringify x))
   js::Array   
-  (-stringifier (fn [xs seen] 
+  (-stringifier (fn* [xs seen] 
                  (-str "[" (.join (for [x xs] (stringify x seen)) " ") "]")))
-  List        (-stringifier (fn [xs seen] (-str "(" (.join (for [x xs] (stringify x seen)) " ") ")")))
-  js::Map     (-stringifier (fn [xs seen] (-str "#<js::Map " (.join (for [x (.entries xs)] (stringify x seen)) " ") ">")))
-  js::Set     (-stringifier (fn [xs seen] (-str "#<js::Set " (.join (for [x (.values xs)] (stringify x seen)) " ") ">"))))
+  List        (-stringifier (fn* [xs seen] (-str "(" (.join (for [x xs] (stringify x seen)) " ") ")")))
+  js::Map     (-stringifier (fn* [xs seen] (-str "#<js::Map " (.join (for [x (.entries xs)] (stringify x seen)) " ") ">")))
+  js::Set     (-stringifier (fn* [xs seen] (-str "#<js::Set " (.join (for [x (.values xs)] (stringify x seen)) " ") ">"))))
 
 (def (str : xs)
   (.join (for [x xs] (if (string? x) x (stringify x))) ""))
@@ -790,12 +824,12 @@ return args.reduce((a, b) => a / b);
   (*out* "\n"))
 
 (def (pr-str : xs)
-   (with-out-string (fn [] (apply pr xs))))
+   (with-out-string (fn* [] (apply pr xs))))
 
 (def (with-out-string thunk)
   (def old-out *out*)
   (def buf [])
-  (set! *out* (fn [x] (.push buf x)))
+  (set! *out* (fn* [x] (.push buf x)))
   (try (thunk) 
     :catch e
       (do 
@@ -832,12 +866,12 @@ return args.reduce((a, b) => a / b);
 
 (extend-generic =
   sym
-  (fn [a b] 
+  (fn* [a b] 
     (and (instance? b sym) 
          (== a.name b.name)))
 
   js::Array
-  (fn [a b seen]
+  (fn* [a b seen]
     (set! seen (or seen []))
     (cond
       (not (array? b))          
@@ -853,7 +887,7 @@ return args.reduce((a, b) => a / b);
       (-iterable-compare a b seen)))
 
   List
-  (fn [a b seen]
+  (fn* [a b seen]
     (set! seen (or seen []))
     (cond
       (not  (list? b))            
@@ -896,43 +930,72 @@ return args.reduce((a, b) => a / b);
      :finally
      (js::RT.__set_current_module prev-mod)))
 
+;; start lifting functions/state on RT out into poet namespace
+
+(defonce *module* "poet")
+(defonce *load-path* [])
+
+(defmacro* gen-doc-string
+  [form tag env]
+  (poet/match::match (->array form)
+    [_ name text params hint] := 
+    (let [qname (poet/expander/env::resolve name env)
+          pstrs (for [plist (or params [])] (pr-str plist))]
+      (.join `[,qname.name ,@pstrs ,text] "\n"))))
+
+(def (-select-doc-params forms hint)
+  (let [_forms (->array forms)]
+    (case hint
+      :none 
+      forms
+    
+      :every-other
+      (for [i (range 0 (len forms) step 2)]
+        (. forms i))
+    
+      :patterns
+      (panic! "patterns not implemented yet")
+    
+      ;; default
+      (panic! (str "fall-through on hint " hint)))))
+
    ;; init runtime
 (set!
   js::RT.__retrieve_module
-  (fn [name]
+  (fn* [name]
     (def module (. js::RT.__modules name))
     (when (or (not module) (and (not module.loading) (not module.ready)))
       (.__load_module js::RT name))
     (. js::RT.__modules name))
     
   js::RT.__import
-  (or js::RT.__import (fn [name importee prefix]
+  (or js::RT.__import (fn* [name importee prefix]
                        (js::RT.__ensure_module name)
                        (.set (.. js::RT.__modules name "imports") importee {
                                                                             :name importee
                                                                             :prefix prefix})))
 
   js::RT.__load_resource 
-  (or js::RT.__load_resource (fn [] (panic! "platform harness must set load_resource")))
+  (or js::RT.__load_resource (fn* [] (panic! "platform harness must set load_resource")))
     
   js::RT.__load_poet_file 
-  (or js::RT.__load_poet_file (fn [] (panic! "platform harness must set load_poet_file")))
+  (or js::RT.__load_poet_file (fn* [] (panic! "platform harness must set load_poet_file")))
 
   js::RT.__load_path 
   (or js::RT.__load_path [])
 
   js::RT.__add_load_path
-  (fn [path]
+  (fn* [path]
     (when (= (.indexOf js::RT.__load_path path) -1)
       (.push js::RT.__load_path path)))
         
   js::RT.__set_current_module
-  (fn [name]
+  (fn* [name]
      (assert! (string? name) "__current_module must be a string")
      (set! js::RT.__current_module name))
 
   js::RT.__load_module
-  (fn [name]
+  (fn* [name]
     (try 
       (do
         (def entry (js::RT.__ensure_module name))
@@ -951,7 +1014,7 @@ return args.reduce((a, b) => a / b);
       :finally (set! (.. js::RT.__modules name "loading") #f))) 
        
   js::RT.__process_module_header
-  (fn [header name]
+  (fn* [header name]
     (def provided-name (first (rest header)))
     (when (not= name provided-name.name)
       (panic! (str "expected " name ".poet to define " name " but found " provided-name)))

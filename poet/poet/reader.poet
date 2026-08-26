@@ -46,18 +46,20 @@
   (list 'poet::inspect-form next))
 
 (def reader-macros
-  { "t"    (fn [] #t)
-    "f"    (fn [] #f)
-    "nil"  (fn [] #nil)
-    "void" (fn [] #void)
-    "doc"  
-    (fn [rdr] 
-      (let [doc  (read-form rdr)
-            form (read-form rdr)] 
-        (list 'poet::set-meta! :doc form doc)))
+  { "t"    (fn* [] #t)
+    "f"    (fn* [] #f)
+    "nil"  (fn* [] #nil)
+    "void" (fn* [] #void)
+    "doc"  (fn* [rdr] (-read-doc-macro rdr))  
     "p" apply-log-macro
     "/" (fn* [rdr] (unget-char rdr) (read-regex rdr))
     "{" (fn* [rdr] (unget-char rdr) (read-object rdr))})
+
+(def (-read-doc-macro rdr)
+  (let [doc  (read-form rdr)
+        form (read-form rdr)] 
+    #p [doc form]
+    (list 'poet::set-meta! "doc" form (.trim doc))))
 
 (def (-build-macro-trie)
   (def root (object))

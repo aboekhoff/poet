@@ -11,7 +11,7 @@
 
 (defsyntax deftest
   (deftest ?name ?body ...)
-  (.push *tests* (test-case ?name (fn [] ?body ...))))
+  (.push *tests* (test-case ?name (fn* [] ?body ...))))
 
 (defsyntax panics
   (panics ?expr ?msg)
@@ -65,7 +65,7 @@
         (println "TAP version 13")
         (set! *assert-count* 0
               *failure-count* 0))
-        (.forEach *tests* (fn [test] (println (str "# Group: " test.name)) (test.run)))
+        (.forEach *tests* (fn* [test] (println (str "# Group: " test.name)) (test.run)))
         (println "1.." *assert-count*)
         (if (> *failure-count* 0)
             (println "# TESTING FAILED WITH" *failure-count* "ERRORS")

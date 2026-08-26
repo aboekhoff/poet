@@ -54,13 +54,13 @@
     (resolve sym env.parent)))
 
 (def (make-var-tracer var)
-  (fn [x] [:set var x]))
+  (fn* [x] [:set var x]))
 
 (def (make-def-tracer var)
-  (fn [x] [:def var x]))
+  (fn* [x] [:def var x]))
 
 (def (make-prop-tracer obj prop)
-  (fn [x] [:set [:prop obj prop] x]))
+  (fn* [x] [:set [:prop obj prop] x]))
 
 (def (return-tracer x) [:return x])
 
@@ -114,7 +114,7 @@
     (sym? expr) (resolve expr env)
     (keyword? expr) [:call [:global "poet::keyword"] [[:lit expr.name]]]
     (lit? expr) [:lit expr]
-    (array? expr) [:array (.map expr (fn [x] (linearize-expr x block env)))]
+    (array? expr) [:array (.map expr (fn* [x] (linearize-expr x block env)))]
     (list? expr)  (linearize-expr-list expr block env)
     :else (panic! (str "fallthrough in linearize-expr on " expr))))
 
@@ -157,14 +157,14 @@
     'poet::$$quote (linearize-quote-expr arr.1 block env)
     'poet::$$try (linearize-name expr block env)
     'poet::$$get-property 
-    (let [exprs (.map (.slice arr 1) (fn [x] (linearize-expr x block env)))]
+    (let [exprs (.map (.slice arr 1) (fn* [x] (linearize-expr x block env)))]
       [:prop exprs.0 exprs.1])
     'poet::$$invoke
     (let
-      [exprs (.map (.slice arr 1) (fn [x] (linearize-expr x block env)))]
+      [exprs (.map (.slice arr 1) (fn* [x] (linearize-expr x block env)))]
       [:call [:prop exprs.0 exprs.1] (.slice exprs 2)])
     ;; default call
-    (let [exprs (.map arr (fn [x] (linearize-expr x block env)))]
+    (let [exprs (.map arr (fn* [x] (linearize-expr x block env)))]
       [:call exprs.0 (.slice exprs 1)])))
 
 (def (linearize-name expr block env)
@@ -233,7 +233,7 @@
   (linearize-body body block tracer env*))
 
 (def (linearize-body exprs block tracer env)
-  (.forEach exprs (fn [expr i]
+  (.forEach exprs (fn* [expr i]
                    (def tracer* 
                      (if (= i (dec exprs.length))
                        tracer
@@ -268,7 +268,7 @@
   (def restarg expr.2)
   (def body (.slice expr 3))
   (def block* [])
-  (def args* (.map args (fn [arg] (bind-local arg #nil env* #f))))
+  (def args* (.map args (fn* [arg] (bind-local arg #nil env* #f))))
   (def restarg* (if restarg (bind-local restarg #nil env* #f) #nil))
 
   (linearize-body body block* return-tracer env*)

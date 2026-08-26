@@ -2,7 +2,7 @@
   (:use poet))
 
 (def (emit-string forms)
-  (with-out-string (fn [] (emit-block forms))))
+  (with-out-string (fn* [] (emit-block forms))))
 
 (def (reset-indention!)
   (set! *indention* 0))
@@ -38,7 +38,7 @@
   (start-block)
   (when prelude
     (print prelude))
-  (.forEach block (fn [form]
+  (.forEach block (fn* [form]
                    (println)
                    (tab)
                    (emit form)
@@ -46,7 +46,7 @@
   (end-block))
 
 (def (emit-params params)
-  (.forEach params (fn [p i]
+  (.forEach params (fn* [p i]
                     (emit p)
                     (when (< i (dec params.length))
                       (print ", ")))))

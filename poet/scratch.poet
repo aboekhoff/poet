@@ -37,3 +37,6 @@
 #p (sanity-check 1 2)
 #p (sanity-check 1 2 3)
 #p (sanity-check 1 2 3 4)
+
+(println (gen-doc-string poet::defsyntax "extended syntax-rules" [(defsyntax name ?doc:string? forms ...) (defsyntax name forms ...)]))
+          

@@ -8,7 +8,7 @@
 (def (cmp sexp)
   (def exp (macroexpand sexp))
   (def lin (l/linearize exp))
-  (def js (with-out-string (fn [] (e/emit lin.0))))
+  (def js (with-out-string (fn* [] (e/emit lin.0))))
   (def factory-code (str "return function(RT) { return " js "}"))
   (def factory (new js::Function factory-code))
   (prn (.toString factory))
@@ -19,7 +19,7 @@
   final)
 
 ; (cmp '(prn "foo"))
-; (cmp '(fn [x] (* x x)))
-(def compiled-sqr (cmp '(fn [x] (* x x))))
+; (cmp '(fn* [x] (* x x)))
+(def compiled-sqr (cmp '(fn* [x] (* x x))))
 (prn (.toString compiled-sqr))
 (prn (compiled-sqr 42))

@@ -18,7 +18,7 @@
   (.listen server port hostname))
    
 (def (wrap-poet-dev-main main next-handler)
-  (fn [req res]
+  (fn* [req res]
     (if (= req.url "/poet-dev/main")
       (do
         (.writeHeader res 200 { :Content-Type "text/plain"})
@@ -27,7 +27,7 @@
       (next-handler req res))))
 
 (def (wrap-poet-core-assets next-handler)
-  (fn [req res]
+  (fn* [req res]
     (cond
       (= req.url "/js/libpoet.js")
       (do
@@ -44,7 +44,7 @@
 
 ;; never ever use this outside of a development context
 (def (wrap-poet-load-path next-handler)
-  (fn [req res]
+  (fn* [req res]
     (if (= (path.extname req.url) ".poet")
       (let [load-paths js::RT.__load_path
             target #nil
@@ -66,7 +66,7 @@
 
 ;; uses synchronous i/o, also not suitable for production
 (def (make-static-handler public-dir)
-  (fn [req res]
+  (fn* [req res]
     (let [url-path req.url
           target   (path.join public-dir (if (= url-path "/") "index.html" url-path))
           ext      (path.extname target)]

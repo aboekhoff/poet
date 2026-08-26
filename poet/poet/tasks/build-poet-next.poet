@@ -10,7 +10,6 @@
 
 (def compiler-targets 
   '[poet
-    poet/metadata
     poet/generic
     poet/reader
     poet/expander

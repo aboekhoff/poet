@@ -50,7 +50,7 @@
     (resolve s env)
 
     ;; if a symbol contains any repeated dots don't try to split 
-    (.some segs (fn [x] (= x "")))
+    (.some segs (fn* [x] (= x "")))
     (resolve s env)
 
     :else ;; we have a properly dotted symbol

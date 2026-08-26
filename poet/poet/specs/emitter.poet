@@ -4,7 +4,7 @@
   (:use poet/emitter))
 
 (def (em form)
-  (with-out-string (fn [] (emit form))))
+  (with-out-string (fn* [] (emit form))))
 
 (defsyntax defstring
   (defstring ?name ?s)

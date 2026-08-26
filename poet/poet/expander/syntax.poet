@@ -26,7 +26,7 @@
 (def (make-syntax-rules-macro module-name sexps)
   (def env-for-resolving-helpers (make-lexical-env-from-module module-name js::RT))
   (def transformer (make-syntax-rules-transformer sexps env-for-resolving-helpers))
-  (fn [sexp _]
+  (fn* [sexp _]
     (def macro-env (make-lexical-env-from-module module-name js::RT))
     (def tag (make-tag macro-env))
     (def tagged (apply-tag sexp tag))
@@ -65,7 +65,7 @@
       (hydrate-template (. compiled-templates i) bindings 0 env)
       (transform* sexp bindings (inc i))))
 
-  (fn [sexp] (transform* sexp (new js::Map) 0)))
+  (fn* [sexp] (transform* sexp (new js::Map) 0)))
 
 (def (compile-top-level-pattern pat env)
   (def bindings (new js::Map))
@@ -215,7 +215,6 @@
     (panic! (str "no opcode matched in hydrate-template: " tmp.0))))
 
 (def (hydrate-seq-template tmp bindings index env)
-  #p tmp bindings index env
   (def out [])
   (for [pat tmp]
     (if (= pat.0 :many)

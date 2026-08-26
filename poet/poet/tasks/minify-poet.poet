@@ -8,5 +8,5 @@
 (def (main config)
   (def mindest (path.join config.project-root-dir "dist" "libpoet.next.min.js")
     (.then (esbuild.transform libpoet { :minify #t})
-           (fn [minpoet] 
+           (fn* [minpoet] 
               (fs.writeFileSync mindest minpoet.code)))))

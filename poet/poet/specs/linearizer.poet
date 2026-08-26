@@ -24,7 +24,7 @@
 
 (def problem (macroexpand problem0))
 
-(def exp1 (macroexpand '(fn [x : xs] (prn x) (prn xs))))
+(def exp1 (macroexpand '(fn* [x : xs] (prn x) (prn xs))))
 
 (deftest "environments"
   (reset!)
