@@ -561,10 +561,12 @@ return args.reduce((a, b) => a / b);
       (set! (. js::this "name") name)
       js::this)))
 
+(set! keyword.prototype.toString (fn* [] js::this.name))
 (def (keyword? x) (instance? x keyword))
 (def (not-keyword? x) (not (keyword? x)))
 (def -record-symbol (js::Symbol "poet-record"))
 (def -object-symbol (js::Symbol "poet-object"))
+
 
 ;; records are frozen objects with a record-tag {:foo "bar"}
 (def (record : kvs)

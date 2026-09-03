@@ -133,6 +133,11 @@
     (= [0 1 2 3 4] (for [x (range 5)] x))
     "simple range for iterates across output and collects in an array"))
 
+(deftest "keywords as object keys"
+  (def obj #{})
+  (set! obj.foo "bar")
+  (is (= (. obj :foo) "bar") 
+      "keywords resolve to their names when used as values in object property lookups"))
 
 (def forty-two 42)
 (def nums [67 69 42])

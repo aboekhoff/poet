@@ -349,6 +349,9 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
       };
     };
   });
+  RT["poet::keyword"]["prototype"]["toString"] = function() {
+    return this["name"];
+  };
   RT.__def("poet::keyword?", function(x_66) {
     return RT["poet::instance?"](x_66, RT["poet::keyword"]);
   });
