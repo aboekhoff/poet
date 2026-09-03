@@ -1,0 +1,192 @@
+(defmodule poet/interpreter
+  (:use poet)
+  (:use poet/match))
+
+(def special-names) 
+["poet::$$quote"
+ "poet::$$do"
+ "poet::$$def"
+ "poet::$$fn"
+ "poet::$$set!"
+ "poet::$$if"
+ "poet::$$let"
+ "poet::$$while"
+ "poet::$$invoke"
+ "poet::$$get-property"
+ "poet::$$set-property!"
+ "poet::$$throw"
+ "poet::$$try"]
+
+(def (make-env)
+  #{:bindings #nil
+    :parent #nil})
+
+(def (extend-env env)
+  #{:bindings #{}
+    :parent env})
+
+(def (make-vm expr)
+  #{:halted #f
+    :env (make-env)
+    :state :eval
+    :stack []
+    :acc #nil
+    :op #nil
+    :fn #nil
+    :expr expr})
+
+(def (make-frame form op operands args)
+  {:form form
+   :op op
+   :operands operands
+   :args args
+   :fn #nil
+   :pc 0
+   :args args})
+
+(def (set-expr! vm expr)
+  (if (or (sym? expr) (list? expr) (array? expr))
+    (do
+      (set! vm.state :eval)
+      (set! vm.expr expr))
+    (do
+      (set! vm.state :return)
+      (set! vm.acc expr)
+      (set! vm.expr #nil)))
+  vm)
+
+(def (vm-step vm)
+  (cond
+    vm.halted
+    #nil
+
+    (= vm.state :eval)
+    (vm-step-eval vm)
+
+    (= vm.state :return)
+    (vm-step-return vm)
+
+    :else
+    (panic! "curtains")))
+    
+(def (vm-step-return vm)
+  #p :wtf
+  (if (empty? vm.stack)
+    (set! vm.halted #t)
+    (vm-step-return* vm)))
+
+(def (vm-step-return* vm)
+  (def frame (.pop vm.stack))
+  (case frame.op
+    'poet::$$if
+    (set-expr! vm (if vm.acc frame.operands.1 frame.operands.2))
+    
+    'poet::$$def
+    (do
+      (if (top-level? vm.env)
+        (js::RT.__def vm.operands.0.name vm.acc)
+        (bind vm.env operands.0.name vm.acc)))
+    ;; fall through
+
+    'poet::$$set!
+    (set! (. js::RT vm.operands.0) vm.acc)
+    ;; fall through
+
+    'poet::$$get-property
+    (case frame.pc
+      0 (do (inc! frame.pc) (.push frame.args vm.acc) (set! vm.expr frame.operands.1) (.push vm.stack frame))
+      1 (do (set! vm.acc (. frame.args.0 vm.acc))))
+
+    'poet::$$set-property!
+    (case frame.pc
+      0 (do (inc! frame.pc) (.push frame.args vm.acc) (set! vm.expr frame.operands.1) (.push vm.stack frame))
+      1 (do (inc! frame.pc) (.push frame.args vm.acc) (set! vm.expr frame.operands.2) (.push vm.stack frame))
+      2 (set! (. frame.args.0 frame.args.1) frame.args.2))
+    ;; fall through
+
+    'poet::$$do
+    (do
+      (if (frame.pc >= frame.operands.length)
+        #nil
+        (do
+          (set-expr! vm (. frame.operands frame.pc))
+          (inc! frame.pc)
+          (.push vm.stack frame))))
+
+    'poet::$$while
+    (case frame.pc
+      0 (when vm.acc 
+          (inc! frame.pc) 
+          (.push vm.stack frame) 
+          (set-expr! vm frame.operands.1))
+      1 (do 
+          (set! frame.pc 0) 
+          (.push vm.stack frame) 
+          (set-expr! vm frame.operands.0)))
+ 
+    'poet::$$throw
+    (poet::$$throw acc)
+
+    'poet::$$let
+    (let [env* (extend-env vm.env)]
+      (bind env* frame.operands.0 acc)
+      (set-expr! vm frame.operands.1))
+
+    'call
+    (do
+      (if (= frame.pc 0)
+        (set! frame.fn acc)
+        (.push frames.args acc))
+
+      (cond
+        (< frame.pc frame.operands.length)
+        (do 
+          (inc! frame.pc)
+          (.push vm.stack frame)
+          (set-expr! vm (. frame.operands frame.pc)))
+        
+        (interpretable? frame.fn)
+        (vm-funcall vm frame)
+        
+        :else
+        (set! acc (apply f args))))))
+    
+(def (vm-return vm val)
+  (set! vm.acc val)
+  (set! vm.expr #nil)
+  (set! vm.state :return))
+
+(def (vm-step-eval vm)
+  (def expr vm.expr)
+  (set! vm.expr #nil)
+  
+  (cond
+    (list? expr)
+    (vm-eval-list vm expr)
+    
+    (array? expr)
+    (do 
+      (.push 
+        vm.stack   
+        #{:op 'call
+          :fn 'poet::array
+          :operands expr
+          :env vm.env
+          :args []
+          :pc 0}))
+      
+    (sym? expr)
+    (vm-return (get-binding vm.env expr))
+    
+    :else
+    (vm-return vm expr)))
+
+(def (vm-step-eval-array vm))
+
+(def (vm-step-eval-list vm)
+  (def arr (->array vm.expr))
+  (def op arr.0)
+  (def operands (.slice arr 1))
+  
+  (case op))
+    

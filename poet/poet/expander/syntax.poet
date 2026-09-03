@@ -167,19 +167,19 @@
       (try-seq-pattern pat input bindings depth (inc i) (inc j)))))
 
 ;; need to initialize free variable arrays here
-(def (try-many-pattern pat+free input bindings depth j)
+(def (try-many-pattern pat+free input bindings depth i j)
   (def pat pat+free.1)
   (def free pat+free.2)
   (for [var free]
     (.set bindings var []))
-  (try-many-pattern* pat input bindings depth j))
+  (try-many-pattern* pat input bindings depth i j))
 
-(def (try-many-pattern* pat input bindings depth j)
+(def (try-many-pattern* pat input bindings depth i j)
   (if 
     (and 
       (< j input.length) 
       (try-pattern pat (. input j) bindings (inc depth)))
-    (try-many-pattern* pat input bindings depth (inc j))
+    (try-many-pattern* pat input bindings depth i (inc j))
     j))
 
 (def (hydrate-template tmp bindings index env)

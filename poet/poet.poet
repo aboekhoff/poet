@@ -74,7 +74,10 @@
 ;; defining *metadata* in this awkward way
 ;; in order to have doc strings available immediately
 ;; keywords aren't even defined yet during bootstrap
-($$def set-meta! ((js::Function "
+
+(def *metadata* #nil)
+
+($$def set-meta! (((js::Function "
 return function(RT) {
   const M = 'poet::*metadata*';
   return function(key, obj, data) {
@@ -87,19 +90,20 @@ return function(RT) {
     }
     const store = RT[M].get(_key);
     store.set(obj, data);
+    return obj;
   }
-  return obj;
 }
-") js::RT))
+")) js::RT))
 
 ($$defsyntax defsyntax
   (defsyntax ?name ?doc:string? ?forms ...)
-  (set-meta! "doc" (defsyntax ?forms ...) (gen-doc-string ?name ?doc ?forms :every-other))
+  (set-meta! "doc" (defsyntax ?name ?forms ...) (gen-doc-string ?name ?doc ?forms :every-other))  
 
   (defsyntax ?forms ...)
   ($$defsyntax ?forms ...))
         
 (defsyntax defmacro*
+  "low-level macro definition. takes a params list of [original form, the hygiene tag, and the macro body]"
   (defmacro* ?name:sym? ?doc:string? ?params ?body ...)
   (set-meta! "doc" (defmacro ?name ?params ?body ...) (gen-doc-string ?name ?doc ?params :none))
 
@@ -168,7 +172,7 @@ return function(RT) {
 
 (defsyntax fn
   (fn ?pats ...)
-  ($$fn [: target] (poet/match::match ?pats ...)))
+  ($$fn [] ?args (poet/match::match ?args ?pats ...)))
 
 (defsyntax while
   (while ?test ?body ...)
@@ -194,8 +198,11 @@ return function(RT) {
   ($$def ?name #void))
 
 (defsyntax defn
+  (defn ?name ?doc:string? ?pat:not-keyword? ?more ...)
+  (set-meta! :doc (defn ?name ?pat ?more ...) (gen-doc-string ?name ?doc [?pat ?more ...] :none))
+
   (defn ?name ?pats ...)
-  (def ?name (fn* [: args] (poet/match::match args ?pats ...))))
+  (def ?name ($$fn [] ?args (poet/match::match ?args ?pats ...))))
 
 ;; useful in cases where reloading a module should never overwrite an existing definition
 ;; eg. reloading core and bootstrapping
@@ -429,6 +436,45 @@ return function(RT) {
 (def (unquote-splicing? x)
   (= x 'poet::unquote-splicing))
 
+(defsyntax doto
+  (doto ?x)
+  x
+  
+  (doto ?x (?y ?ys ...) more ...)
+  (do
+    (?y ?x ?ys ...)
+    (doto ?x more ...))
+
+  (doto ?x ?y ?more ...)
+  (do
+    (?y ?x) ?more ...
+    (doto ?x ?more ...)))
+
+(defsyntax ->
+  (-> ?x)
+  ?x
+  
+  (-> ?x (?y ?ys ...) ?more ...)
+  (let [tmp (?y ?x ?ys ...)] 
+    (-> tmp ?more ...))
+
+  (-> ?x ?y ?more ...)
+  (let [tmp (?y ?x)]
+    (-> tmp ?more ...)))
+
+(defsyntax ->>
+  (->> ?x)
+  ?x
+  
+  (->> ?x (?ys ...) ?more ...)
+  (let [tmp (?ys ... ?x)]
+    (->> tmp ?more ...))
+  
+  (->> ?x ?y ?more ...)
+  (let [tmp (?y ?x)]
+    (->> tmp ?more ...)))
+  
+
 ;; define low level functions
 (def-jsfn + ["...args"] "
 return args.reduce((a, b) => a + b, 0);
@@ -516,6 +562,7 @@ return args.reduce((a, b) => a / b);
       js::this)))
 
 (def (keyword? x) (instance? x keyword))
+(def (not-keyword? x) (not (keyword? x)))
 (def -record-symbol (js::Symbol "poet-record"))
 (def -object-symbol (js::Symbol "poet-object"))
 
@@ -558,7 +605,7 @@ return args.reduce((a, b) => a / b);
   (def len js::arguments.length)
   (cond 
     (== len 0) 
-    (panic "range takes at least 1 argument but got 0")
+    (panic! "range takes at least 1 argument but got 0")
       
     (== len 1) 
     (range* 0 start 1)
@@ -622,7 +669,7 @@ return args.reduce((a, b) => a / b);
                 (nil? arg)  
                 (or (. gfn generic-nil-symbol) default)
           
-                #t
+                arg.constructor
                 (or (. arg.constructor unique-symbol) default)))
 
             (when-not impl
@@ -654,16 +701,6 @@ return args.reduce((a, b) => a / b);
 (def (set-generic-default! gfn f)
   (set! (. gfn generic-default-symbol) f))
 
-;; stubbing out generic functions for export
-;; (def ->name)
-;; (def empty?)
-;; (def dup)
-;; (def len)
-;; (def first)
-;; (def rest)
-;; (def stringify)
-;; (def =)
-
 (defgeneric ->name)
 (defgeneric empty?)
 (defgeneric dup)
@@ -675,6 +712,8 @@ return args.reduce((a, b) => a / b);
 (def (not= a b) (not (= a b)))
 
 (def (List size nodes)
+  (assert! (number? size) "size must be a number")
+  (assert! (or (nil? nodes) (instance? nodes ListNode)) "nodes must be #nil or ListNode")
   (if-not (instance? js::this List)
     (new List size nodes)
     (do
@@ -918,6 +957,17 @@ return args.reduce((a, b) => a / b);
   out)
  ;; tie the knot
 
+(def (-get-meta-store key)
+  (cond
+    (string? key)  (.get *metadata* key)
+    (keyword? key) (.get *metadata* key.name)
+    :else          (panic! "meta store key must be a string or keyword")))
+
+(def (get-meta key obj)
+  (def store (-get-meta-store key))
+  (when store
+    (.get store obj)))
+
 (def (macroexpand form modulename)
    (def prev-mod js::RT.__current_module)
    (js::RT.__set_current_module (or modulename prev-mod))
@@ -940,7 +990,7 @@ return args.reduce((a, b) => a / b);
   (poet/match::match (->array form)
     [_ name text params hint] := 
     (let [qname (poet/expander/env::resolve name env)
-          pstrs (for [plist (or params [])] (pr-str plist))]
+          pstrs (for [plist (-select-doc-params (or params []) hint)] (pr-str plist))]
       (.join `[,qname.name ,@pstrs ,text] "\n"))))
 
 (def (-select-doc-params forms hint)
@@ -950,7 +1000,7 @@ return args.reduce((a, b) => a / b);
       forms
     
       :every-other
-      (for [i (range 0 (len forms) step 2)]
+      (for [i (range 0 (len forms) 2)]
         (. forms i))
     
       :patterns

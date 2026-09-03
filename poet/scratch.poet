@@ -1,42 +1,58 @@
 (defmodule scratch
   (:use poet)
   (:use poet/data)
-  (:use poet/reader))
+  (:use poet/reader)
+  (:use poet/interpreter))
 
 (def (run config)
-  #p config)
+  (println (get-meta :doc my-match-fn))
+  (println (get-meta :doc js::RT.__macros.scratch::does-nothing))
+  
+  (interpreter-check))
 
-(def s1 "#doc \"foo is foo\" foo")
-(def (rd s)
-  (def rdr (make-reader s "scratch"))
-  (read-macro rdr))
+;; (def s1 "#doc \"foo is foo\" foo")
+;; (def (rd s)
+;;   (def rdr (make-reader s "scratch"))
+;;   (read-macro rdr))
 
-#p (rd s1)
-#p (rd "#t")
-#p (rd "#f")
-#p (rd "#nil")
-#p (rd "#void")
+;; #p (rd s1)
+;; #p (rd "#t")
+;; #p (rd "#f")
+;; #p (rd "#nil")
+;; #p (rd "#void")
 
-(def s2 `(poet::record :foo "bar"))
-#p (deserialize s2)
+;; (def s2 `(poet::record :foo "bar"))
+;; #p (deserialize s2)
 
-#p (macroexpand  
-    '(defn sanity-check          
-      [a]          := a
-      [a b]        := (+ a b)
-      [a b c]      := (* a b c)
-      [a b c : ds] := `[a b c ,@ds]))
+;; #p (macroexpand  
+;;     '(defn sanity-check          
+;;       [a]          := a
+;;       [a b]        := (+ a b)
+;;       [a b c]      := (* a b c)
+;;       [a b c : ds] := `[a b c ,@ds]))
 
-(defn sanity-check
-  [a]          := a
-  [a b]        := (+ a b)
-  [a b c]      := (* a b c)
-  [a b c : ds] := `[,a ,b ,c ,@ds])  
+;; (defn sanity-check
+;;   [a]          := a
+;;   [a b]        := (+ a b)
+;;   [a b c]      := (* a b c)
+;;   [a b c : ds] := `[,a ,b ,c ,@ds])  
 
-#p (sanity-check 1)
-#p (sanity-check 1 2)
-#p (sanity-check 1 2 3)
-#p (sanity-check 1 2 3 4)
+;; #p (sanity-check 1)
+;; #p (sanity-check 1 2)
+;; #p (sanity-check 1 2 3)
+;; #p (sanity-check 1 2 3 4)
 
-(println (gen-doc-string poet::defsyntax "extended syntax-rules" [(defsyntax name ?doc:string? forms ...) (defsyntax name forms ...)]))
-          
+(defsyntax does-nothing "read the name"
+  (does-nothing x) x)
+
+(defn my-match-fn
+  "testing doc strings in match fns"
+  x := x)
+
+(def (interpreter-check)
+  (def vm (make-vm 42))
+  (js::console.log vm)
+  (vm-step vm)
+  (js::console.log vm)
+  (vm-step vm)
+  (js::console.log vm))

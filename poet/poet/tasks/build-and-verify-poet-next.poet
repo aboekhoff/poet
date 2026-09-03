@@ -32,12 +32,16 @@
       #p [lines1.length lines2.length]
       (def equal #t)
 
+      (def print-count 0)
+      (def print-max 10)
       (for [i (range lines1.length)]
         (when (not= (. lines1 i) (. lines2 i))
           (set! equal #f)
-          (println "mismatch at line" i)
-          (println (. lines1 i))
-          (println (. lines2 i))))
+          (when (< print-count print-max)
+            (println "mismatch at line" i)
+            (println (. lines1 i))
+            (println (. lines2 i)))
+          (inc! print-count)))
 
       (if equal
         (do (println "outputs are identical") 

@@ -138,6 +138,13 @@
   out)
 
 (def (read-form rdr)
+  (let [pos (dup rdr.position)
+        form (read-form* rdr)]
+    (when (or (list? form) (sym? form) (array? form))
+      (set-meta! :poet/reader::source form pos))
+    form))
+
+(def (read-form* rdr)
   (skip-whitespace rdr)
   (let [pos (dup rdr.position)]
     (case (peek-char rdr)

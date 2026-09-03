@@ -52,6 +52,7 @@
         (while (and (not target) (< i load-paths.length))
           (let [load-path (. load-paths i)
                 candidate (path.join load-path req.url)]
+            (println "trying to load " candidate)
             (inc! i)
             (when (fs.existsSync candidate)
               (set! target candidate)))) 
@@ -61,7 +62,7 @@
             (.pipe (.createReadStream fs target) res))
           (do
             (set! res.statusCode 404)
-            (.res end (str url " not found in load path"))))) 
+            (.end res (str url " not found in load path"))))) 
       (next-handler req res))))
 
 ;; uses synchronous i/o, also not suitable for production

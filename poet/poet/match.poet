@@ -21,7 +21,7 @@
     (def segs (.split x.name ":"))
     (= (len segs) 2)))
  
-(def (split-predicated-sym x)
+(def (split-predicated-sym x tag)
   (def segs (.split x.name ":"))
   [(env/apply-tag (sym segs.0) tag) 
    (env/apply-tag (sym segs.1) tag)])
@@ -61,7 +61,7 @@
 (def (compile-pattern pat path tag target)
   (cond
     (lit? pat)
-    [{:type :test= :value :pat :target target :path path}]
+    [{:type :check= :value pat :target target :path path}]
     
     (predicated-sym? pat)
     (let [pair (split-predicated-sym pat tag)]
@@ -197,6 +197,9 @@
       :else
       (panic! (str "unable to parse match clauses " forms))))
 
+  ;; TODO/add a wildcard check before adding this default pattern
+  (.push clauses {:pattern (acat (compile-pattern '_ [] tag target-var)) :success '(panic! "no pattern matched")})
+  
   (def syntax-clauses 
     (for [clause clauses]
       (nodes->syntax clause.pattern (wrap-success clause.success))))

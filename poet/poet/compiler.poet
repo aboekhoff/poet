@@ -4,6 +4,7 @@
   (:use poet/compiler/linearizer :prefix "l")
   (:use poet/compiler/emitter :prefix "e"))
 
+(def strict "'use strict';\n")
 (def *log-emitted-js* #f)
 
 (def (macroexpand* sexp expansion-env)
@@ -26,12 +27,13 @@
   wrapped)
 
 (def (compile-and-eval sexps expansion-env runtime)
-  (def js (compile-top-level sexps expansion-env))
-  (when *log-emitted-js*
-    (println js))
-  (def factory (new js::Function (str "return " js)))
-  (def payload (factory))
-  (payload runtime))
+  (for [sexp sexps]
+    (def js (compile-top-level [sexp] expansion-env))
+    (when *log-emitted-js*
+      (println js))
+    (def factory (new js::Function (str strict "return " js)))
+    (def payload (factory))
+    (payload runtime)))
 
 ;; (def (compile-module name runtime)
 ;;   (def m (.__retrieve_module runtime name))

@@ -40,6 +40,11 @@
           sexps (reader/read-all src "dot-poet")
           config   (js::Object.assign #{} (data/deserialize (. sexps 0)))]
       (set! config.project-root-dir dir)
+      (when config.include
+        (for [include-path config.include]
+          (def abspath (path.join dir include-path "poet"))
+          (js::RT.__add_load_path abspath))
+        (println js::RT.__load_path))
       config)))
 
 (def (find-dot-poet-dir start-path)

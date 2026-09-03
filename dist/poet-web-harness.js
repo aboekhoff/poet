@@ -21,10 +21,10 @@ function writeToConsoleBuffer(data) {
 }
 
 function loadPoetFile(name) {
-  console.log("loadPoetFile: " + name);
+  // console.log("loadPoetFile: " + name);
 
   if (!poetCache.has(name)) {
-    console.log('fetching ' + name + ".poet");
+    // console.log('fetching ' + name + ".poet");
     const promise = fetch("/" + name + ".poet")
       .then(res => res.text())
       .then(txt => poetCache.set(name, txt));
