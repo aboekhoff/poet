@@ -1,0 +1,57 @@
+(defmodule poet/dev/electron
+  (:use poet)
+  (:use poet/dev/server :prefix devserver))
+
+;; project-local command: same dev server as `poet/cli/devserver`, except
+;; once it starts listening it spawns an Electron shell (expected at
+;; <project-root>/electron/main.js, installed via
+;; <project-root>/node_modules/.bin/electron) pointed at the server via the
+;; POET_DEV_URL env var, and shuts the server down when the Electron window
+;; exits.
+;;
+;; never ever use this outside of a development context
+
+(def child-process (js::require "node:child_process"))
+(def path (js::require "node:path"))
+(def fs (js::require "node:fs"))
+(def hostname "127.0.0.1")
+(def port 4567)
+
+(def (main config)
+  (devserver/start-server! 
+    (devserver/make-poet-dev-handler config) 
+    port 
+    (fn* [server-info]
+      (def url (str "http://" server-info.hostname ":" server-info.port))
+      (println "poet devserver (electron mode) running on " url) 
+      (start-electron! config url))))
+
+(def (electron-binary-path project-root)
+  (def win? (= js::process.platform "win32"))
+  (path.join project-root "node_modules" ".bin" (if win? "electron.cmd" "electron")))
+
+(def (start-electron! config url)
+  (def bin (electron-binary-path config.project-root-dir))
+
+  (when-not (fs.existsSync bin)
+    (panic! 
+      (str
+        "electron binary not found at " bin ".\n"
+        "run `npm install` in " config.project-root-dir " first.")))
+
+  ;; {...} literals compile to frozen records, so build the child's env
+  ;; by mutating the live process.env instead of merging into one
+  (set! js::process.env.POET_DEV_URL url)
+  (set! js::process.env.POET_ELECTRON_MAIN (or config.electron-main "electron/main::main"))
+  (set! js::process.env.LIBPOET_PATH (path.join js::RT.__poet_home "dist" "libpoet.js"))
+
+  (def child
+    (child-process.spawn bin ["."]
+      {:cwd config.project-root-dir
+       :stdio "inherit"
+       :shell (= js::process.platform "win32")}))
+
+  (.on child "exit"
+    (fn* [code]
+      (println "electron exited, shutting down devserver")
+      (js::process.exit (or code 0)))))

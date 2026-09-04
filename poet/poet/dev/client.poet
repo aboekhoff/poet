@@ -1,0 +1,12 @@
+(defmodule poet/dev/client
+  (:use poet)
+  (:use poet/dev/urls :prefix urls))
+
+(def *token*)
+
+(def (fetch-token)
+  (if-not *token*
+    (-> (js::fetch urls/dev-token)
+        (.then (fn* [res] (.text res)))
+        (.then (fn* [tok] (set! *token* tok))))
+    (js::Promise.resolve *token*)))

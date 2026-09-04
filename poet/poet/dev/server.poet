@@ -1,0 +1,143 @@
+(defmodule poet/dev/server
+  (:use poet)
+  (:use poet/match)
+  (:use poet/dev/urls :prefix urls))
+
+(def http   (js::require "node:http"))
+(def fs     (js::require "node:fs"))
+(def path   (js::require "node:path"))
+(def crypto (js::require "node:crypto"))
+(def hostname "127.0.0.1")
+(def port 4567)
+
+(def *token* #nil)
+
+(def (get-or-create-token)
+  (when-not *token*
+    (set! *token* (-> (crypto.randomBytes 32) (.toString "hex"))))
+  *token*)
+
+(def (main config)
+  (start-server! (make-poet-dev-handler config) port))
+
+(defn make-poet-dev-handler [config] :=
+  (-> (make-static-handler (path.join config.project-root-dir "public"))
+      wrap-poet-core-assets
+      wrap-poet-load-path
+      (wrap-poet-dev (or config.web-main "app::main"))
+      wrap-check-origin))
+
+(defn wrap-check-origin [next-handler] :=
+  (fn [req res] :=
+    (case req.headers.sec-fetch-site
+      "same-origin" (next-handler req res)
+      "none"        (next-handler req res)
+      ;; else
+      (do
+        #p :check-origin-failed
+        (set! res.statusCode 404)
+        (.end res "not found")))))
+
+(defn require-token [next-handler] :=
+  (fn [req res] :=
+    (next-handler req res)))
+
+(defn write-file [next-handler] :=
+  (fn [req res] :=
+    (next-handler req res)))
+
+(defn start-server!
+  [handler try-port] := 
+  (start-server! handler try-port #nil)
+  
+  [handler try-port callback] :=
+  (do
+    (def server (http.createServer handler))
+    (.on server "error"
+      (fn* [err]
+        (if (= err.code "EADDRINUSE")
+          (do
+            (.close server)
+            (start-server! handler (inc try-port) callback))
+          (throw err))))
+    (.on server "listening"
+      (fn* []
+        (println "poet devserver running on " (str hostname ":" try-port))
+        (when callback
+          (callback {:hostname hostname :port try-port :url (str hostname ":" try-port)}))))
+    (.listen server try-port hostname)))
+   
+(defn wrap-poet-dev [next-handler main] :=
+  (fn [req res] :=
+    (case req.url
+      urls/dev-main
+      (do
+        (.writeHeader res 200 {:Content-Type "text/plain"})
+        (.write res (str main))
+        (.end res))
+      urls/dev-token
+      (do
+        (.writeHeader res 200 {:Content-Type "text/plain"})
+        (.write res (str (get-or-create-token)))
+        (.end res))
+      ;; else 
+      (next-handler req res))))
+
+(defn wrap-poet-core-assets [next-handler] :=
+  (fn [req res] :=
+    (case req.url
+       urls/dev-libpoet
+      (do
+        (.writeHeader res 200 { :Content-Type "application/javascript"})
+        (.pipe (.createReadStream fs (path.join js::RT.__poet_home "dist" "libpoet.js")) res))
+
+      urls/dev-harness
+      (do 
+        (.writeHeader res 200 { :Content-Type "application/javascript"})
+        (.pipe (.createReadStream fs (path.join js::RT.__poet_home "dist" "poet-web-harness.js")) res))
+      
+      ;; else 
+      (next-handler req res))))
+
+;; never ever use this outside of a development context
+(def (wrap-poet-load-path next-handler)
+  (fn [req res] :=
+    (if (= (path.extname req.url) ".poet")
+      (let [load-paths js::RT.__load_path
+            target #nil
+            i 0]
+        (while (and (not target) (< i load-paths.length))
+          (let [load-path (. load-paths i)
+                candidate (path.join load-path req.url)]
+            (println "trying to load " candidate)
+            (inc! i)
+            (when (fs.existsSync candidate)
+              (set! target candidate)))) 
+        (if target
+          (do
+            (.writeHeader res 200 {:Content-Type "text/plain"})
+            (.pipe (.createReadStream fs target) res))
+          (do
+            (set! res.statusCode 404)
+            (.end res (str req.url " not found in load path"))))) 
+      (next-handler req res))))
+
+;; uses synchronous i/o, also not suitable for production
+(def (make-static-handler public-dir)
+  (fn* [req res]
+    (let [url-path req.url
+          target (path.join public-dir (match url-path 
+                                         "/" := "index.html" 
+                                         _ := url-path))
+          ext (path.extname target)]
+      (if (fs.existsSync target)
+        (do
+          (match ext
+            ".html" := (.writeHeader res 200 {:Content-Type "text/html"})
+            ".js"   := (.writeHeader res 200 {:Content-Type "application/javascript"})
+            ".css"  := (.writeHeader res 200 {:Content-Type "text/css"})
+            _       := (.writeHeader res 200 {:Content-Type "application/octet-stream"}))
+          (.pipe (.createReadStream fs target) res))
+        (do
+          (set! res.statusCode 404)
+          (.end res "not found."))))))
