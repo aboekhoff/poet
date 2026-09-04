@@ -25,7 +25,7 @@
       wrap-poet-core-assets
       wrap-poet-load-path
       (wrap-poet-dev (or config.web-main "app::main"))
-      (write-file config)
+      (local-fs config)
       wrap-check-origin))
 
 (defn wrap-check-origin [next-handler] :=
@@ -72,7 +72,7 @@
 ;; module's source text or a PNG from some future sprite editor. always
 ;; drains the body, even for :delete where it's unused, so nothing here
 ;; depends on whether the client happened to send one.
-(def (handle-write-file config req res)
+(def (handle-local-fs-request config req res)
   (def rel-path req.headers.x-poet-path)
   (def action req.headers.x-poet-action)
   (read-body-buffer req
@@ -100,14 +100,14 @@
             :else
             (do (set! res.statusCode 400) (.end res "action must be write or delete"))))))))
 
-;; require-token only gates the write endpoint itself — everything else
-;; still falls through to next-handler untouched. wrap-check-origin is
+;; require-token only gates this endpoint itself — everything else still
+;; falls through to next-handler untouched. wrap-check-origin is
 ;; outermost in make-poet-dev-handler's chain regardless of where
-;; write-file sits in it, so the origin check always runs first.
-(defn write-file [next-handler config] :=
+;; local-fs sits in it, so the origin check always runs first.
+(defn local-fs [next-handler config] :=
   (fn [req res] :=
-    (if (and (= req.method "POST") (= req.url urls/dev-write))
-      ((require-token (fn* [req2 res2] (handle-write-file config req2 res2))) req res)
+    (if (and (= req.method "POST") (= req.url urls/dev-local-fs))
+      ((require-token (fn* [req2 res2] (handle-local-fs-request config req2 res2))) req res)
       (next-handler req res))))
 
 (defn start-server!

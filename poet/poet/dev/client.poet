@@ -18,7 +18,7 @@
 ;; named field instead of enumerated) that trips exactly that
 ;; enumeration with "Cannot convert a Symbol value to a string". a real
 ;; Headers instance sidesteps it entirely.
-(def (make-write-headers path action token)
+(def (make-local-fs-headers path action token)
   (def h (new js::Headers))
   (.set h "X-Poet-Path" path)
   (.set h "X-Poet-Action" action.name)
@@ -31,8 +31,8 @@
 (def (save-file path action payload)
   (-> (fetch-token)
       (.then (fn* [tok]
-        (js::fetch urls/dev-write
+        (js::fetch urls/dev-local-fs
           {:method "POST"
-           :headers (make-write-headers path action tok)
+           :headers (make-local-fs-headers path action tok)
            :body (if (= action.name "delete") #nil payload)})))
       (.then (fn* [res] (.text res)))))

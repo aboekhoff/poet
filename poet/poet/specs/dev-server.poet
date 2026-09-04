@@ -83,11 +83,11 @@
     (= res3.statusCode 401)
     "a missing Authorization header gets a 401"))
 
-(deftest "write-file end to end"
+(deftest "local-fs end to end"
   (def tmp-root (fs.mkdtempSync (path.join (os.tmpdir) "poet-dev-server-spec-")))
   (def config {:project-root-dir tmp-root})
   (def token (server/get-or-create-token))
-  (def handler (server/write-file (fn* [req res] #nil) config))
+  (def handler (server/local-fs (fn* [req res] #nil) config))
   (def target-file (path.join tmp-root "levels" "spec_test.poet"))
 
   ;; valid write
@@ -97,7 +97,7 @@
       #{:authorization (str "Bearer " token)
         :x-poet-path "levels/spec_test.poet"
         :x-poet-action "write"}
-      "POST" "/poet-dev/write" "hello")
+      "POST" "/poet-dev/local-fs" "hello")
     res1)
   (are
     (= res1.statusCode 200)
@@ -117,7 +117,7 @@
       #{:authorization "Bearer wrong"
         :x-poet-path "levels/spec_test.poet"
         :x-poet-action "write"}
-      "POST" "/poet-dev/write" "hello")
+      "POST" "/poet-dev/local-fs" "hello")
     res2)
   (are
     (= res2.statusCode 401)
@@ -134,7 +134,7 @@
       #{:authorization (str "Bearer " token)
         :x-poet-path "../poet-dev-server-spec-evil.poet"
         :x-poet-action "write"}
-      "POST" "/poet-dev/write" "evil")
+      "POST" "/poet-dev/local-fs" "evil")
     res3)
   (are
     (= res3.statusCode 400)
@@ -151,7 +151,7 @@
       #{:authorization (str "Bearer " token)
         :x-poet-path "levels/spec_test.poet"
         :x-poet-action "delete"}
-      "POST" "/poet-dev/write" #nil)
+      "POST" "/poet-dev/local-fs" #nil)
     res4)
   (are
     (= res4.statusCode 200)
@@ -162,11 +162,11 @@
 
   ;; a request for an unrelated URL must fall through untouched
   (def fell-through? #f)
-  (def passthrough-handler (server/write-file (fn* [req res] (set! fell-through? #t)) config))
+  (def passthrough-handler (server/local-fs (fn* [req res] (set! fell-through? #t)) config))
   (passthrough-handler (fake-req #{} "GET" "/some/other/url" #nil) (fake-res))
   (are
     fell-through?
-    "requests that don't match POST /poet-dev/write fall through to next-handler untouched")
+    "requests that don't match POST /poet-dev/local-fs fall through to next-handler untouched")
 
   (fs.rmSync tmp-root {:recursive #t :force #t}))
 
