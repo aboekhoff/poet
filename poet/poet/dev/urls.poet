@@ -3,5 +3,6 @@
 
 (def dev-main  "/poet-dev/main")
 (def dev-token "/poet-dev/token")
+(def dev-write "/poet-dev/write")
 (def dev-harness "/js/poet-web-harness.js")
 (def dev-libpoet "/js/libpoet.js")

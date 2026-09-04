@@ -10,3 +10,29 @@
         (.then (fn* [res] (.text res)))
         (.then (fn* [tok] (set! *token* tok))))
     (js::Promise.resolve *token*)))
+
+;; a plain record here (poet's {} or object) won't do — the Fetch spec
+;; fully enumerates whatever's passed as `headers` to build a real
+;; Headers object from it, and every poet record carries a hidden own
+;; Symbol key (used internally, harmless everywhere records are read by
+;; named field instead of enumerated) that trips exactly that
+;; enumeration with "Cannot convert a Symbol value to a string". a real
+;; Headers instance sidesteps it entirely.
+(def (make-write-headers path action token)
+  (def h (new js::Headers))
+  (.set h "X-Poet-Path" path)
+  (.set h "X-Poet-Action" action.name)
+  (.set h "Authorization" (str "Bearer " token))
+  h)
+
+;; action: :write or :delete. payload can be a string, Blob, or
+;; ArrayBuffer for :write (fetch encodes each correctly on its own) —
+;; ignored for :delete.
+(def (save-file path action payload)
+  (-> (fetch-token)
+      (.then (fn* [tok]
+        (js::fetch urls/dev-write
+          {:method "POST"
+           :headers (make-write-headers path action tok)
+           :body (if (= action.name "delete") #nil payload)})))
+      (.then (fn* [res] (.text res)))))

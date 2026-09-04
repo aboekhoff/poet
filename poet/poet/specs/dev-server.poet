@@ -1,0 +1,174 @@
+(defmodule poet/specs/dev-server
+  (:use poet)
+  (:use poet/test)
+  (:use poet/dev/server :prefix server))
+
+;; security-focused coverage only — origin/token gating and path-
+;; traversal prevention. not trying to cover every response code or
+;; content-type here, just the properties that matter if this endpoint
+;; is reachable by anything untrusted.
+
+(def os (js::require "node:os"))
+(def fs (js::require "node:fs"))
+(def path (js::require "node:path"))
+
+;; a minimal fake matching only what the handlers under test actually
+;; touch: headers, method, url, and the data/end EventEmitter shape
+;; read-body-buffer expects. invoking the "data"/"end" callbacks
+;; synchronously at registration time is enough, since nothing here is
+;; actually asynchronous once the body string is already in hand.
+(def (fake-req headers* method url body-str)
+  #{:headers headers*
+    :method method
+    :url url
+    :on (fn* [event cb]
+          (case event
+            "data" (when (and body-str (> (len body-str) 0))
+                     (cb (js::Buffer.from body-str "utf8")))
+            "end" (cb)
+            #nil))})
+
+(def (fake-res)
+  (def res #{:statusCode 200 :body #nil :ended? #f})
+  (set! res.writeHeader (fn* [code hdrs] (set! res.statusCode code)))
+  (set! res.end (fn* [body] (set! res.ended? #t) (set! res.body (or body ""))))
+  res)
+
+(deftest "safe-target-path"
+  (def root (path.join (os.tmpdir) "poet-dev-server-spec-root"))
+
+  (are
+    (not= #nil (server/safe-target-path root "levels/level_1.poet"))
+    "an ordinary nested relative path resolves inside root"
+
+    (= #nil (server/safe-target-path root "../../../../etc/passwd"))
+    "../ segments that resolve outside root are rejected"
+
+    (= #nil (server/safe-target-path root "../poet-dev-server-spec-root-evil/x"))
+    "a sibling directory sharing root's name as a string prefix is rejected — the check has to be separator-aware, not a raw startsWith"
+
+    (not= #nil (server/safe-target-path root "./levels/./level_1.poet"))
+    "redundant ./ segments still resolve inside root"))
+
+(deftest "require-token"
+  (def called? #f)
+  (def next-handler (fn* [req res] (set! called? #t)))
+  (def handler (server/require-token next-handler))
+  (def correct-token (server/get-or-create-token))
+
+  (set! called? #f)
+  (def res1 (fake-res))
+  (handler (fake-req #{:authorization (str "Bearer " correct-token)} "POST" "/x" #nil) res1)
+  (are
+    called?
+    "the correct bearer token reaches next-handler")
+
+  (set! called? #f)
+  (def res2 (fake-res))
+  (handler (fake-req #{:authorization "Bearer not-the-token"} "POST" "/x" #nil) res2)
+  (are
+    (not called?)
+    "a wrong token never reaches next-handler"
+
+    (= res2.statusCode 401)
+    "a wrong token gets a 401")
+
+  (set! called? #f)
+  (def res3 (fake-res))
+  (handler (fake-req #{} "POST" "/x" #nil) res3)
+  (are
+    (not called?)
+    "a missing Authorization header never reaches next-handler"
+
+    (= res3.statusCode 401)
+    "a missing Authorization header gets a 401"))
+
+(deftest "write-file end to end"
+  (def tmp-root (fs.mkdtempSync (path.join (os.tmpdir) "poet-dev-server-spec-")))
+  (def config {:project-root-dir tmp-root})
+  (def token (server/get-or-create-token))
+  (def handler (server/write-file (fn* [req res] #nil) config))
+  (def target-file (path.join tmp-root "levels" "spec_test.poet"))
+
+  ;; valid write
+  (def res1 (fake-res))
+  (handler
+    (fake-req
+      #{:authorization (str "Bearer " token)
+        :x-poet-path "levels/spec_test.poet"
+        :x-poet-action "write"}
+      "POST" "/poet-dev/write" "hello")
+    res1)
+  (are
+    (= res1.statusCode 200)
+    "a valid write with the right token succeeds"
+
+    (fs.existsSync target-file)
+    "the file actually lands on disk"
+
+    (= (.toString (fs.readFileSync target-file) "utf8") "hello")
+    "the file contains exactly what was sent, byte for byte")
+
+  ;; wrong token — must not touch disk
+  (fs.unlinkSync target-file)
+  (def res2 (fake-res))
+  (handler
+    (fake-req
+      #{:authorization "Bearer wrong"
+        :x-poet-path "levels/spec_test.poet"
+        :x-poet-action "write"}
+      "POST" "/poet-dev/write" "hello")
+    res2)
+  (are
+    (= res2.statusCode 401)
+    "a write with the wrong token is rejected"
+
+    (not (fs.existsSync target-file))
+    "a rejected write never touches disk")
+
+  ;; path traversal — must not touch disk, must not escape tmp-root
+  (def evil-file (path.join (path.dirname tmp-root) "poet-dev-server-spec-evil.poet"))
+  (def res3 (fake-res))
+  (handler
+    (fake-req
+      #{:authorization (str "Bearer " token)
+        :x-poet-path "../poet-dev-server-spec-evil.poet"
+        :x-poet-action "write"}
+      "POST" "/poet-dev/write" "evil")
+    res3)
+  (are
+    (= res3.statusCode 400)
+    "a path-traversal write attempt is rejected"
+
+    (not (fs.existsSync evil-file))
+    "a rejected path-traversal write never lands outside root")
+
+  ;; delete
+  (fs.writeFileSync target-file "to be deleted")
+  (def res4 (fake-res))
+  (handler
+    (fake-req
+      #{:authorization (str "Bearer " token)
+        :x-poet-path "levels/spec_test.poet"
+        :x-poet-action "delete"}
+      "POST" "/poet-dev/write" #nil)
+    res4)
+  (are
+    (= res4.statusCode 200)
+    "delete with the right token succeeds"
+
+    (not (fs.existsSync target-file))
+    "delete actually removes the file")
+
+  ;; a request for an unrelated URL must fall through untouched
+  (def fell-through? #f)
+  (def passthrough-handler (server/write-file (fn* [req res] (set! fell-through? #t)) config))
+  (passthrough-handler (fake-req #{} "GET" "/some/other/url" #nil) (fake-res))
+  (are
+    fell-through?
+    "requests that don't match POST /poet-dev/write fall through to next-handler untouched")
+
+  (fs.rmSync tmp-root {:recursive #t :force #t}))
+
+(def (run)
+  (run-all-tests))
