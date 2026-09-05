@@ -66,7 +66,7 @@
     (predicated-sym? pat)
     (let [pair (split-predicated-sym pat tag)]
       (acat [{:type :predicate :sym pair.1 :target target :path path}]
-            (compile-pattern pair.0 path tag)))
+            (compile-pattern pair.0 path tag target)))
 
     (sym? pat)
     [{:type :bind :sym pat :target target :path path}]
