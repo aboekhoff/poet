@@ -4040,7 +4040,7 @@ if (RT.__modules) { RT.__modules['poet/match'].ready = true; }
       if (RT.__truthy(RT["poet/match::predicated-sym?"](x_31))) {
         let x_36;
         x_36 = RT["poet/match::split-predicated-sym"](x_31, x_33);
-        return RT["poet/match::acat"]([RT["poet::record"](RT["poet::keyword"]("type"), RT["poet::keyword"]("predicate"), RT["poet::keyword"]("sym"), x_36[1], RT["poet::keyword"]("target"), x_34, RT["poet::keyword"]("path"), x_32)], RT["poet/match::compile-pattern"](x_36[0], x_32, x_33));
+        return RT["poet/match::acat"]([RT["poet::record"](RT["poet::keyword"]("type"), RT["poet::keyword"]("predicate"), RT["poet::keyword"]("sym"), x_36[1], RT["poet::keyword"]("target"), x_34, RT["poet::keyword"]("path"), x_32)], RT["poet/match::compile-pattern"](x_36[0], x_32, x_33, x_34));
       } else {
         if (RT.__truthy(RT["poet::sym?"](x_31))) {
           let x_37;

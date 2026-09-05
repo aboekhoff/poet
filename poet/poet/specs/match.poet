@@ -35,7 +35,21 @@
       (match {:a 1 :b 2 :c 3}
         (:props a b :c d) := (+ a b d))
       6)
-    "loose props matching"))
+    "loose props matching"
+
+    (=
+      (match [1 2 "x"]
+        [a b c:string?] := c
+        [a b c] := (+ a b c))
+      "x")
+    "predicate on a non-first array element binds correctly when it matches"
+
+    (=
+      (match [1 2 3]
+        [a b c:string?] := c
+        [a b c] := (+ a b c))
+      6)
+    "predicate on a non-first array element falls through correctly when it doesn't match"))
   
 (deftest "pattern fns"
   (defn how-many?
@@ -53,3 +67,22 @@
     (= (how-many? 1 1) :many)
     "case many"))
   
+(deftest "pattern fns with predicates and multiple arities"
+  (defn dwim
+    [x:number?] := (dwim x :number)
+    [x:string?] := (dwim x :string)
+    [x type]    := [type x])
+  
+  #p (dwim 42)
+  #p (dwim "foo")
+  #p (dwim :foo :bar)
+
+  (are
+    (= (dwim 42) [:number 42])
+    "recursive dispatch with number? predicate"
+
+    (= (dwim "foo") [:string "foo"])
+    "recursive dispatch with string? predicate"
+
+    (= (dwim :foo :keyword) [:keyword :foo])
+    "default dispatch"))
