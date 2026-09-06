@@ -86,3 +86,14 @@
 
     (= (dwim :foo :keyword) [:keyword :foo])
     "default dispatch"))
+
+(deftest "match-let"
+  (are
+    (= (match-let [[a b c] [1 2 3]] (+ a b c)) 6)
+    "match-let enables destructuring of arrays"
+  
+    (= (match-let [x 1] (+ 1 1)) 2)
+    "match-let enables standard binding as expected"
+  
+    (= (match-let [x 1 [y z] [1 1]] (+ x y z)) 3)
+    "match-let enables nested expressions with match-binding as expected"))

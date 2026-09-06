@@ -158,6 +158,16 @@ return function(RT) {
   (let [?var ?val ?more ...] ?body ...)
   ($$let [?var ?val] (let [?more ...] ?body ...)))
 
+(defsyntax match-let
+  (match-let [] ? body ...)
+  (do ?body ...)
+  
+  (match-let [?var ?val] ?body ...)
+  (poet/match::match ?val ?var := (do ?body ...))
+  
+  (match-let [?var ?val ?more ...] ?body ...)
+  (poet/match::match ?val ?var := (match-let [?more ...] ?body ...)))
+
 ;; adding alias, fn will produce pattern matching fns
 
 (defsyntax fn*

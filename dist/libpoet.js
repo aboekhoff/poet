@@ -58,200 +58,205 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
   RT["__defmacro"]("poet::let", x_8);
   let x_9;
   x_9 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::keyword"](""), RT["poet::sym"]("?rest:sym?")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$fn"), [], RT["poet::sym"]("?rest"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::sym"]("?xs:sym?"), RT["poet::sym"]("..."), RT["poet::keyword"](""), RT["poet::sym"]("?rest:sym?")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$fn"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")], RT["poet::sym"]("?rest"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::sym"]("?xs:sym?"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$fn"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")], null, RT["poet::sym"]("?body"), RT["poet::sym"]("..."))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("match-let"), [], RT["poet::sym"]("?"), RT["poet::sym"]("body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("match-let"), [RT["poet::sym"]("?var"), RT["poet::sym"]("?val")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("poet/match::match"), RT["poet::sym"]("?val"), RT["poet::sym"]("?var"), RT["poet::keyword"]("="), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::sym"]("?body"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("match-let"), [RT["poet::sym"]("?var"), RT["poet::sym"]("?val"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("poet/match::match"), RT["poet::sym"]("?val"), RT["poet::sym"]("?var"), RT["poet::keyword"]("="), RT["poet::list"](RT["poet::sym"]("match-let"), [RT["poet::sym"]("?more"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::fn*", x_9);
+  RT["__defmacro"]("poet::match-let", x_9);
   let x_10;
   x_10 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("fn"), RT["poet::sym"]("?pats"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$fn"), [], RT["poet::sym"]("?args"), RT["poet::list"](RT["poet::sym"]("poet/match::match"), RT["poet::sym"]("?args"), RT["poet::sym"]("?pats"), RT["poet::sym"]("...")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::keyword"](""), RT["poet::sym"]("?rest:sym?")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$fn"), [], RT["poet::sym"]("?rest"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::sym"]("?xs:sym?"), RT["poet::sym"]("..."), RT["poet::keyword"](""), RT["poet::sym"]("?rest:sym?")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$fn"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")], RT["poet::sym"]("?rest"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::sym"]("?xs:sym?"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$fn"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")], null, RT["poet::sym"]("?body"), RT["poet::sym"]("..."))]);
   };
-  RT["__defmacro"]("poet::fn", x_10);
+  RT["__defmacro"]("poet::fn*", x_10);
   let x_11;
   x_11 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("while"), RT["poet::sym"]("?test"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$while"), RT["poet::sym"]("?test"), RT["poet::sym"]("?body"), RT["poet::sym"]("..."))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("fn"), RT["poet::sym"]("?pats"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$fn"), [], RT["poet::sym"]("?args"), RT["poet::list"](RT["poet::sym"]("poet/match::match"), RT["poet::sym"]("?args"), RT["poet::sym"]("?pats"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::while", x_11);
+  RT["__defmacro"]("poet::fn", x_11);
   let x_12;
   x_12 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?params"), RT["poet::sym"]("...")), RT["poet::sym"]("?doc:string?"), RT["poet::sym"]("?body1"), RT["poet::sym"]("?bodyn"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("set-meta!"), "doc", RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name"), RT["poet::sym"]("/params"), RT["poet::sym"]("...")), RT["poet::sym"]("?body1"), RT["poet::sym"]("?bodyn"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("gen-doc-string"), RT["poet::sym"]("?name"), RT["poet::sym"]("?doc"), [RT["poet::sym"]("?params"), RT["poet::sym"]("...")])), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?params:sym?"), RT["poet::sym"]("...")), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::sym"]("?params"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name:sym?"), RT["poet::keyword"](""), RT["poet::sym"]("?restparam:sym?")), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::keyword"](""), RT["poet::sym"]("?restparam")], RT["poet::sym"]("?body"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?params:sym?"), RT["poet::sym"]("..."), RT["poet::keyword"](""), RT["poet::sym"]("?restparam:sym?")), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::sym"]("?params"), RT["poet::sym"]("..."), RT["poet::keyword"](""), RT["poet::sym"]("?restparam")], RT["poet::sym"]("?body"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name:sym?")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), (void 0))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("while"), RT["poet::sym"]("?test"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$while"), RT["poet::sym"]("?test"), RT["poet::sym"]("?body"), RT["poet::sym"]("..."))]);
   };
-  RT["__defmacro"]("poet::def", x_12);
+  RT["__defmacro"]("poet::while", x_12);
   let x_13;
   x_13 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("defn"), RT["poet::sym"]("?name"), RT["poet::sym"]("?doc:string?"), RT["poet::sym"]("?pat:not-keyword?"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("set-meta!"), RT["poet::keyword"]("doc"), RT["poet::list"](RT["poet::sym"]("defn"), RT["poet::sym"]("?name"), RT["poet::sym"]("?pat"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("gen-doc-string"), RT["poet::sym"]("?name"), RT["poet::sym"]("?doc"), [RT["poet::sym"]("?pat"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")], RT["poet::keyword"]("none"))), RT["poet::list"](RT["poet::sym"]("defn"), RT["poet::sym"]("?name"), RT["poet::sym"]("?pats"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("$$fn"), [], RT["poet::sym"]("?args"), RT["poet::list"](RT["poet::sym"]("poet/match::match"), RT["poet::sym"]("?args"), RT["poet::sym"]("?pats"), RT["poet::sym"]("..."))))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?params"), RT["poet::sym"]("...")), RT["poet::sym"]("?doc:string?"), RT["poet::sym"]("?body1"), RT["poet::sym"]("?bodyn"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("set-meta!"), "doc", RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name"), RT["poet::sym"]("/params"), RT["poet::sym"]("...")), RT["poet::sym"]("?body1"), RT["poet::sym"]("?bodyn"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("gen-doc-string"), RT["poet::sym"]("?name"), RT["poet::sym"]("?doc"), [RT["poet::sym"]("?params"), RT["poet::sym"]("...")])), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?params:sym?"), RT["poet::sym"]("...")), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::sym"]("?params"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name:sym?"), RT["poet::keyword"](""), RT["poet::sym"]("?restparam:sym?")), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::keyword"](""), RT["poet::sym"]("?restparam")], RT["poet::sym"]("?body"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?params:sym?"), RT["poet::sym"]("..."), RT["poet::keyword"](""), RT["poet::sym"]("?restparam:sym?")), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("fn*"), [RT["poet::sym"]("?params"), RT["poet::sym"]("..."), RT["poet::keyword"](""), RT["poet::sym"]("?restparam")], RT["poet::sym"]("?body"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name:sym?")), RT["poet::list"](RT["poet::sym"]("$$def"), RT["poet::sym"]("?name"), (void 0))]);
   };
-  RT["__defmacro"]("poet::defn", x_13);
+  RT["__defmacro"]("poet::def", x_13);
   let x_14;
   x_14 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("defonce"), RT["poet::list"](RT["poet::sym"]("?name"), RT["poet::sym"]("?args"), RT["poet::sym"]("...")), RT["poet::sym"]("body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?name"), null, RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name"), RT["poet::sym"]("?args"), RT["poet::sym"]("...")), RT["poet::sym"]("body"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("defonce"), RT["poet::sym"]("?name"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?name"), null, RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::sym"]("?val")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("defn"), RT["poet::sym"]("?name"), RT["poet::sym"]("?doc:string?"), RT["poet::sym"]("?pat:not-keyword?"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("set-meta!"), RT["poet::keyword"]("doc"), RT["poet::list"](RT["poet::sym"]("defn"), RT["poet::sym"]("?name"), RT["poet::sym"]("?pat"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("gen-doc-string"), RT["poet::sym"]("?name"), RT["poet::sym"]("?doc"), [RT["poet::sym"]("?pat"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")], RT["poet::keyword"]("none"))), RT["poet::list"](RT["poet::sym"]("defn"), RT["poet::sym"]("?name"), RT["poet::sym"]("?pats"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("$$fn"), [], RT["poet::sym"]("?args"), RT["poet::list"](RT["poet::sym"]("poet/match::match"), RT["poet::sym"]("?args"), RT["poet::sym"]("?pats"), RT["poet::sym"]("..."))))]);
   };
-  RT["__defmacro"]("poet::defonce", x_14);
+  RT["__defmacro"]("poet::defn", x_14);
   let x_15;
   x_15 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?prop")), RT["poet::list"](RT["poet::sym"]("$$get-property"), RT["poet::sym"]("?obj"), RT["poet::sym"]("?prop")), RT["poet::list"](RT["poet::sym"]("."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?method"), [RT["poet::sym"]("?args"), RT["poet::sym"]("...")]), RT["poet::list"](RT["poet::sym"]("$$invoke"), RT["poet::sym"]("?obj"), RT["poet::sym"]("?method"), RT["poet::sym"]("?args"), RT["poet::sym"]("..."))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("defonce"), RT["poet::list"](RT["poet::sym"]("?name"), RT["poet::sym"]("?args"), RT["poet::sym"]("...")), RT["poet::sym"]("body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?name"), null, RT["poet::list"](RT["poet::sym"]("def"), RT["poet::list"](RT["poet::sym"]("?name"), RT["poet::sym"]("?args"), RT["poet::sym"]("...")), RT["poet::sym"]("body"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("defonce"), RT["poet::sym"]("?name"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?name"), null, RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::sym"]("?val")))]);
   };
-  RT["__defmacro"]("poet::.", x_15);
+  RT["__defmacro"]("poet::defonce", x_15);
   let x_16;
   x_16 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"](".."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?key")), RT["poet::list"](RT["poet::sym"]("$$get-property"), RT["poet::sym"]("?obj"), RT["poet::sym"]("?key")), RT["poet::list"](RT["poet::sym"](".."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?key"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"](".."), RT["poet::list"](RT["poet::sym"](".."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?key")), RT["poet::sym"]("?more"), RT["poet::sym"]("..."))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?prop")), RT["poet::list"](RT["poet::sym"]("$$get-property"), RT["poet::sym"]("?obj"), RT["poet::sym"]("?prop")), RT["poet::list"](RT["poet::sym"]("."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?method"), [RT["poet::sym"]("?args"), RT["poet::sym"]("...")]), RT["poet::list"](RT["poet::sym"]("$$invoke"), RT["poet::sym"]("?obj"), RT["poet::sym"]("?method"), RT["poet::sym"]("?args"), RT["poet::sym"]("..."))]);
   };
-  RT["__defmacro"]("poet::..", x_16);
+  RT["__defmacro"]("poet::.", x_16);
   let x_17;
   x_17 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("?loc"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("$$set!"), RT["poet::sym"]("?loc"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("?loc"), RT["poet::sym"]("?val"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("?loc"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"](".."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?key")), RT["poet::list"](RT["poet::sym"]("$$get-property"), RT["poet::sym"]("?obj"), RT["poet::sym"]("?key")), RT["poet::list"](RT["poet::sym"](".."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?key"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"](".."), RT["poet::list"](RT["poet::sym"](".."), RT["poet::sym"]("?obj"), RT["poet::sym"]("?key")), RT["poet::sym"]("?more"), RT["poet::sym"]("..."))]);
   };
-  RT["__defmacro"]("poet::set!", x_17);
+  RT["__defmacro"]("poet::..", x_17);
   let x_18;
   x_18 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("try"), RT["poet::sym"]("?expr"), RT["poet::keyword"]("catch"), RT["poet::sym"]("?err"), RT["poet::sym"]("?err-expr")), RT["poet::list"](RT["poet::sym"]("$$try"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?err"), RT["poet::sym"]("?err-expr")), RT["poet::list"](RT["poet::sym"]("try"), RT["poet::sym"]("?expr"), RT["poet::keyword"]("finally"), RT["poet::sym"]("?finally-expr")), RT["poet::list"](RT["poet::sym"]("$$try"), RT["poet::sym"]("?expr"), RT["poet::sym"]("_"), null, RT["poet::sym"]("?finally-expr")), RT["poet::list"](RT["poet::sym"]("try"), RT["poet::sym"]("?expr"), RT["poet::keyword"]("catch"), RT["poet::sym"]("?err"), RT["poet::sym"]("?err-expr"), RT["poet::keyword"]("finally"), RT["poet::sym"]("?finally-expr")), RT["poet::list"](RT["poet::sym"]("$$try"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?err"), RT["poet::sym"]("?err-expr"), RT["poet::sym"]("?finally-expr"))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("?loc"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("$$set!"), RT["poet::sym"]("?loc"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("?loc"), RT["poet::sym"]("?val"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("?loc"), RT["poet::sym"]("?val")), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::try", x_18);
+  RT["__defmacro"]("poet::set!", x_18);
   let x_19;
   x_19 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("throw!"), RT["poet::sym"]("err")), RT["poet::list"](RT["poet::sym"]("$$throw"), RT["poet::sym"]("err"))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("try"), RT["poet::sym"]("?expr"), RT["poet::keyword"]("catch"), RT["poet::sym"]("?err"), RT["poet::sym"]("?err-expr")), RT["poet::list"](RT["poet::sym"]("$$try"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?err"), RT["poet::sym"]("?err-expr")), RT["poet::list"](RT["poet::sym"]("try"), RT["poet::sym"]("?expr"), RT["poet::keyword"]("finally"), RT["poet::sym"]("?finally-expr")), RT["poet::list"](RT["poet::sym"]("$$try"), RT["poet::sym"]("?expr"), RT["poet::sym"]("_"), null, RT["poet::sym"]("?finally-expr")), RT["poet::list"](RT["poet::sym"]("try"), RT["poet::sym"]("?expr"), RT["poet::keyword"]("catch"), RT["poet::sym"]("?err"), RT["poet::sym"]("?err-expr"), RT["poet::keyword"]("finally"), RT["poet::sym"]("?finally-expr")), RT["poet::list"](RT["poet::sym"]("$$try"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?err"), RT["poet::sym"]("?err-expr"), RT["poet::sym"]("?finally-expr"))]);
   };
-  RT["__defmacro"]("poet::throw!", x_19);
+  RT["__defmacro"]("poet::try", x_19);
   let x_20;
   x_20 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("panic!"), RT["poet::sym"]("?msg")), RT["poet::list"](RT["poet::sym"]("$$throw"), RT["poet::list"](RT["poet::sym"]("new"), RT["poet::sym"]("js::Error"), RT["poet::sym"]("?msg")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("throw!"), RT["poet::sym"]("err")), RT["poet::list"](RT["poet::sym"]("$$throw"), RT["poet::sym"]("err"))]);
   };
-  RT["__defmacro"]("poet::panic!", x_20);
+  RT["__defmacro"]("poet::throw!", x_20);
   let x_21;
   x_21 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("cond")), null, RT["poet::list"](RT["poet::sym"]("cond"), RT["poet::keyword"]("else"), RT["poet::sym"]("?expr")), RT["poet::sym"]("?expr"), RT["poet::list"](RT["poet::sym"]("cond"), RT["poet::sym"]("?test"), RT["poet::sym"]("?expr")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?test"), RT["poet::sym"]("?expr"), null), RT["poet::list"](RT["poet::sym"]("cond"), RT["poet::sym"]("?test"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?test"), RT["poet::sym"]("?expr"), RT["poet::list"](RT["poet::sym"]("cond"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("panic!"), RT["poet::sym"]("?msg")), RT["poet::list"](RT["poet::sym"]("$$throw"), RT["poet::list"](RT["poet::sym"]("new"), RT["poet::sym"]("js::Error"), RT["poet::sym"]("?msg")))]);
   };
-  RT["__defmacro"]("poet::cond", x_21);
+  RT["__defmacro"]("poet::panic!", x_21);
   let x_22;
   x_22 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("case"), RT["poet::sym"]("?expr"), RT["poet::sym"]("clauses"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::sym"]("?expr")], RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("tmp"), RT["poet::sym"]("clauses"), RT["poet::sym"]("...")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("cond")), null, RT["poet::list"](RT["poet::sym"]("cond"), RT["poet::keyword"]("else"), RT["poet::sym"]("?expr")), RT["poet::sym"]("?expr"), RT["poet::list"](RT["poet::sym"]("cond"), RT["poet::sym"]("?test"), RT["poet::sym"]("?expr")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?test"), RT["poet::sym"]("?expr"), null), RT["poet::list"](RT["poet::sym"]("cond"), RT["poet::sym"]("?test"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?test"), RT["poet::sym"]("?expr"), RT["poet::list"](RT["poet::sym"]("cond"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::case", x_22);
+  RT["__defmacro"]("poet::cond", x_22);
   let x_23;
   x_23 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("?expr")), null, RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?default")), RT["poet::sym"]("?default"), RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?test"), RT["poet::sym"]("?then"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::list"](RT["poet::sym"]("="), RT["poet::sym"]("?expr"), RT["poet::sym"]("?test")), RT["poet::sym"]("?then"), RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("case"), RT["poet::sym"]("?expr"), RT["poet::sym"]("clauses"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::sym"]("?expr")], RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("tmp"), RT["poet::sym"]("clauses"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::case*", x_23);
+  RT["__defmacro"]("poet::case", x_23);
   let x_24;
   x_24 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("or")), false, RT["poet::list"](RT["poet::sym"]("or"), RT["poet::sym"]("?x")), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("or"), RT["poet::sym"]("?x"), RT["poet::sym"]("?xs"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::sym"]("?x")], RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("tmp"), RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("or"), RT["poet::sym"]("?xs"), RT["poet::sym"]("..."))))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("?expr")), null, RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?default")), RT["poet::sym"]("?default"), RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?test"), RT["poet::sym"]("?then"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::list"](RT["poet::sym"]("="), RT["poet::sym"]("?expr"), RT["poet::sym"]("?test")), RT["poet::sym"]("?then"), RT["poet::list"](RT["poet::sym"]("case*"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::or", x_24);
+  RT["__defmacro"]("poet::case*", x_24);
   let x_25;
   x_25 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("and")), true, RT["poet::list"](RT["poet::sym"]("and"), RT["poet::sym"]("?x")), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("and"), RT["poet::sym"]("?x"), RT["poet::sym"]("?xs"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::sym"]("?x")], RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("and"), RT["poet::sym"]("?xs"), RT["poet::sym"]("...")), RT["poet::sym"]("tmp")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("or")), false, RT["poet::list"](RT["poet::sym"]("or"), RT["poet::sym"]("?x")), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("or"), RT["poet::sym"]("?x"), RT["poet::sym"]("?xs"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::sym"]("?x")], RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("tmp"), RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("or"), RT["poet::sym"]("?xs"), RT["poet::sym"]("..."))))]);
   };
-  RT["__defmacro"]("poet::and", x_25);
+  RT["__defmacro"]("poet::or", x_25);
   let x_26;
   x_26 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("when"), RT["poet::sym"]("?test"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?test"), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), null)]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("and")), true, RT["poet::list"](RT["poet::sym"]("and"), RT["poet::sym"]("?x")), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("and"), RT["poet::sym"]("?x"), RT["poet::sym"]("?xs"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::sym"]("?x")], RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("and"), RT["poet::sym"]("?xs"), RT["poet::sym"]("...")), RT["poet::sym"]("tmp")))]);
   };
-  RT["__defmacro"]("poet::when", x_26);
+  RT["__defmacro"]("poet::and", x_26);
   let x_27;
   x_27 = function() {
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("when"), RT["poet::sym"]("?test"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("?test"), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), null)]);
+  };
+  RT["__defmacro"]("poet::when", x_27);
+  let x_28;
+  x_28 = function() {
     return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("when-not"), RT["poet::sym"]("?test"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("when"), RT["poet::list"](RT["poet::sym"]("not"), RT["poet::sym"]("?test")), RT["poet::sym"]("?body"), RT["poet::sym"]("..."))]);
   };
-  RT["__defmacro"]("poet::when-not", x_27);
-  RT.__def("poet::inc", function(x_28) {
-    return RT["poet::+"](x_28, 1);
+  RT["__defmacro"]("poet::when-not", x_28);
+  RT.__def("poet::inc", function(x_29) {
+    return RT["poet::+"](x_29, 1);
   });
-  RT.__def("poet::dec", function(x_29) {
-    return RT["poet::-"](x_29, 1);
+  RT.__def("poet::dec", function(x_30) {
+    return RT["poet::-"](x_30, 1);
   });
-  let x_30;
-  x_30 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("inc!"), RT["poet::sym"]("x")), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("x"), RT["poet::list"](RT["poet::sym"]("inc"), RT["poet::sym"]("x")))]);
-  };
-  RT["__defmacro"]("poet::inc!", x_30);
   let x_31;
   x_31 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("dec!"), RT["poet::sym"]("x")), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("x"), RT["poet::list"](RT["poet::sym"]("dec"), RT["poet::sym"]("x")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("inc!"), RT["poet::sym"]("x")), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("x"), RT["poet::list"](RT["poet::sym"]("inc"), RT["poet::sym"]("x")))]);
   };
-  RT["__defmacro"]("poet::dec!", x_31);
-  RT.__def("poet::*release-build*", false);
+  RT["__defmacro"]("poet::inc!", x_31);
   let x_32;
   x_32 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("assert"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?msg")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("*release-build*"), null, RT["poet::list"](RT["poet::sym"]("when-not"), RT["poet::sym"]("?expr"), RT["poet::list"](RT["poet::sym"]("panic!"), RT["poet::sym"]("?msg"))))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("dec!"), RT["poet::sym"]("x")), RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("x"), RT["poet::list"](RT["poet::sym"]("dec"), RT["poet::sym"]("x")))]);
   };
-  RT["__defmacro"]("poet::assert!", x_32);
+  RT["__defmacro"]("poet::dec!", x_32);
+  RT.__def("poet::*release-build*", false);
   let x_33;
   x_33 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("for"), [], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("for"), [RT["poet::sym"]("?var"), RT["poet::sym"]("?coll")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("out"), [], RT["poet::sym"]("iter"), RT["poet::list"](RT["poet::sym"]("."), RT["poet::sym"]("?coll"), RT["poet::sym"]("js::Symbol.iterator"), []), RT["poet::sym"]("cur"), RT["poet::list"](RT["poet::sym"](".next"), RT["poet::sym"]("iter"))], RT["poet::list"](RT["poet::sym"]("while"), RT["poet::list"](RT["poet::sym"]("not"), RT["poet::sym"]("cur.done")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("?var"), RT["poet::sym"]("cur.value")], RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("cur"), RT["poet::list"](RT["poet::sym"](".next"), RT["poet::sym"]("iter"))), RT["poet::list"](RT["poet::sym"](".push"), RT["poet::sym"]("out"), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::sym"]("?body"), RT["poet::sym"]("..."))))), RT["poet::sym"]("out")), RT["poet::list"](RT["poet::sym"]("for"), [RT["poet::sym"]("?var"), RT["poet::sym"]("?coll"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("for"), [RT["poet::sym"]("?var"), RT["poet::sym"]("?coll")], RT["poet::list"](RT["poet::sym"]("for"), [RT["poet::sym"]("?more"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("assert"), RT["poet::sym"]("?expr"), RT["poet::sym"]("?msg")), RT["poet::list"](RT["poet::sym"]("if"), RT["poet::sym"]("*release-build*"), null, RT["poet::list"](RT["poet::sym"]("when-not"), RT["poet::sym"]("?expr"), RT["poet::list"](RT["poet::sym"]("panic!"), RT["poet::sym"]("?msg"))))]);
   };
-  RT["__defmacro"]("poet::for", x_33);
+  RT["__defmacro"]("poet::assert!", x_33);
   let x_34;
   x_34 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("inspect-form"), RT["poet::sym"]("?form")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("quoted"), RT["poet::list"](RT["poet::sym"]("quote"), RT["poet::sym"]("?form")), RT["poet::sym"]("value"), RT["poet::sym"]("?form")], RT["poet::list"](RT["poet::sym"]("print"), "[inspect-form] "), RT["poet::list"](RT["poet::sym"]("print"), "\u001b[92m"), RT["poet::list"](RT["poet::sym"]("pr"), RT["poet::sym"]("quoted")), RT["poet::list"](RT["poet::sym"]("println"), "\u001b[93m "), RT["poet::list"](RT["poet::sym"]("prn"), RT["poet::sym"]("value")), RT["poet::list"](RT["poet::sym"]("print"), "\u001b[0m"), RT["poet::sym"]("value"))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("for"), [], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("for"), [RT["poet::sym"]("?var"), RT["poet::sym"]("?coll")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("out"), [], RT["poet::sym"]("iter"), RT["poet::list"](RT["poet::sym"]("."), RT["poet::sym"]("?coll"), RT["poet::sym"]("js::Symbol.iterator"), []), RT["poet::sym"]("cur"), RT["poet::list"](RT["poet::sym"](".next"), RT["poet::sym"]("iter"))], RT["poet::list"](RT["poet::sym"]("while"), RT["poet::list"](RT["poet::sym"]("not"), RT["poet::sym"]("cur.done")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("?var"), RT["poet::sym"]("cur.value")], RT["poet::list"](RT["poet::sym"]("set!"), RT["poet::sym"]("cur"), RT["poet::list"](RT["poet::sym"](".next"), RT["poet::sym"]("iter"))), RT["poet::list"](RT["poet::sym"](".push"), RT["poet::sym"]("out"), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::sym"]("?body"), RT["poet::sym"]("..."))))), RT["poet::sym"]("out")), RT["poet::list"](RT["poet::sym"]("for"), [RT["poet::sym"]("?var"), RT["poet::sym"]("?coll"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("for"), [RT["poet::sym"]("?var"), RT["poet::sym"]("?coll")], RT["poet::list"](RT["poet::sym"]("for"), [RT["poet::sym"]("?more"), RT["poet::sym"]("...")], RT["poet::sym"]("?body"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::inspect-form", x_34);
+  RT["__defmacro"]("poet::for", x_34);
   let x_35;
   x_35 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("defgeneric"), RT["poet::sym"]("?name")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("make-generic-fn*"), RT["poet::list"](RT["poet::sym"]("."), RT["poet::list"](RT["poet::sym"]("poet::$$quote"), RT["poet::sym"]("?name")), "name"), (void 0))), RT["poet::list"](RT["poet::sym"]("defgeneric"), RT["poet::sym"]("?name"), RT["poet::sym"]("?default-impl")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("make-generic-fn*"), RT["poet::list"](RT["poet::sym"]("."), RT["poet::list"](RT["poet::sym"]("poet::$$quote"), RT["poet::sym"]("?name")), "name"), RT["poet::sym"]("?default-impl")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("inspect-form"), RT["poet::sym"]("?form")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("quoted"), RT["poet::list"](RT["poet::sym"]("quote"), RT["poet::sym"]("?form")), RT["poet::sym"]("value"), RT["poet::sym"]("?form")], RT["poet::list"](RT["poet::sym"]("print"), "[inspect-form] "), RT["poet::list"](RT["poet::sym"]("print"), "\u001b[92m"), RT["poet::list"](RT["poet::sym"]("pr"), RT["poet::sym"]("quoted")), RT["poet::list"](RT["poet::sym"]("println"), "\u001b[93m "), RT["poet::list"](RT["poet::sym"]("prn"), RT["poet::sym"]("value")), RT["poet::list"](RT["poet::sym"]("print"), "\u001b[0m"), RT["poet::sym"]("value"))]);
   };
-  RT["__defmacro"]("poet::defgeneric", x_35);
+  RT["__defmacro"]("poet::inspect-form", x_35);
   let x_36;
   x_36 = function() {
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("defgeneric"), RT["poet::sym"]("?name")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("make-generic-fn*"), RT["poet::list"](RT["poet::sym"]("."), RT["poet::list"](RT["poet::sym"]("poet::$$quote"), RT["poet::sym"]("?name")), "name"), (void 0))), RT["poet::list"](RT["poet::sym"]("defgeneric"), RT["poet::sym"]("?name"), RT["poet::sym"]("?default-impl")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("make-generic-fn*"), RT["poet::list"](RT["poet::sym"]("."), RT["poet::list"](RT["poet::sym"]("poet::$$quote"), RT["poet::sym"]("?name")), "name"), RT["poet::sym"]("?default-impl")))]);
+  };
+  RT["__defmacro"]("poet::defgeneric", x_36);
+  let x_37;
+  x_37 = function() {
     return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("extend-generic"), RT["poet::sym"]("gfn"), RT["poet::sym"]("type"), RT["poet::sym"]("impl")), RT["poet::list"](RT["poet::sym"]("extend-generic-fn*"), RT["poet::sym"]("gfn"), RT["poet::sym"]("type"), RT["poet::sym"]("impl")), RT["poet::list"](RT["poet::sym"]("extend-generic"), RT["poet::sym"]("gfn"), RT["poet::sym"]("type"), RT["poet::sym"]("impl"), RT["poet::sym"]("more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::list"](RT["poet::sym"]("extend-generic"), RT["poet::sym"]("gfn"), RT["poet::sym"]("type"), RT["poet::sym"]("impl")), RT["poet::list"](RT["poet::sym"]("extend-generic"), RT["poet::sym"]("gfn"), RT["poet::sym"]("more"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::extend-generic", x_36);
-  RT.__def("poet::-str", function(...x_37) {
-    return x_37["join"]("");
+  RT["__defmacro"]("poet::extend-generic", x_37);
+  RT.__def("poet::-str", function(...x_38) {
+    return x_38["join"]("");
   });
-  RT.__def("poet::jsfn", function(x_38, x_39) {
-    let x_40;
-    x_40 = RT["poet::-str"]("return function(", x_38["join"](", "), ") {", x_39, "}");
+  RT.__def("poet::jsfn", function(x_39, x_40) {
     let x_41;
-    x_41 = Function(x_40);
-    return x_41();
+    x_41 = RT["poet::-str"]("return function(", x_39["join"](", "), ") {", x_40, "}");
+    let x_42;
+    x_42 = Function(x_41);
+    return x_42();
   });
-  let x_42;
-  x_42 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("def-jsfn"), RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?args"), RT["poet::sym"]("?body")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("jsfn"), RT["poet::sym"]("?args"), RT["poet::list"](RT["poet::sym"](".trim"), RT["poet::sym"]("?body"))))]);
-  };
-  RT["__defmacro"]("poet::def-jsfn", x_42);
   let x_43;
   x_43 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("quasiquote"), RT["poet::sym"]("?x")), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), 0, RT["poet::sym"]("?x"))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("def-jsfn"), RT["poet::sym"]("?name:sym?"), RT["poet::sym"]("?args"), RT["poet::sym"]("?body")), RT["poet::list"](RT["poet::sym"]("def"), RT["poet::sym"]("?name"), RT["poet::list"](RT["poet::sym"]("jsfn"), RT["poet::sym"]("?args"), RT["poet::list"](RT["poet::sym"](".trim"), RT["poet::sym"]("?body"))))]);
   };
-  RT["__defmacro"]("poet::quasiquote", x_43);
+  RT["__defmacro"]("poet::def-jsfn", x_43);
   let x_44;
   x_44 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), RT["poet::list"](RT["poet::sym"]("?_:quasiquote?"), RT["poet::sym"]("?x"))), RT["poet::list"](RT["poet::sym"]("list"), RT["poet::list"](RT["poet::sym"]("poet::$$quote"), RT["poet::sym"]("poet::quasiquote")), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n:inc"), RT["poet::sym"]("?x"))), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), 0, RT["poet::list"](RT["poet::sym"]("?_:unquote?"), RT["poet::sym"]("?x"))), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), RT["poet::list"](RT["poet::sym"]("?_:unquote?"), RT["poet::sym"]("?x"))), RT["poet::list"](RT["poet::sym"]("list"), RT["poet::list"](RT["poet::sym"]("poet::$$quote"), RT["poet::sym"]("poet::unquote")), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n:dec"), RT["poet::sym"]("?x"))), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")]), RT["poet::list"](RT["poet::sym"](".apply"), RT["poet::sym"]("js::Array.prototype.concat"), [], RT["poet::list"](RT["poet::sym"]("-quasiquote-seq"), RT["poet::sym"]("?n"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")])), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), RT["poet::list"](RT["poet::sym"]("?xs"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("apply"), RT["poet::sym"]("list"), RT["poet::list"](RT["poet::sym"](".apply"), RT["poet::sym"]("js::Array.prototype.concat"), [], RT["poet::list"](RT["poet::sym"]("-quasiquote-seq"), RT["poet::sym"]("?n"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")]))), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), RT["poet::sym"]("?x:sym?")), RT["poet::list"](RT["poet::sym"]("quote"), RT["poet::sym"]("?x")), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("_"), RT["poet::sym"]("?x")), RT["poet::sym"]("?x")]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("quasiquote"), RT["poet::sym"]("?x")), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), 0, RT["poet::sym"]("?x"))]);
   };
-  RT["__defmacro"]("poet::-quasiquote-lvl", x_44);
+  RT["__defmacro"]("poet::quasiquote", x_44);
   let x_45;
   x_45 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("-quasiquote-seq"), RT["poet::sym"]("?n"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")]), [RT["poet::list"](RT["poet::sym"]("-quasiquote-seq*"), RT["poet::sym"]("?n"), RT["poet::sym"]("?xs")), RT["poet::sym"]("...")]]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), RT["poet::list"](RT["poet::sym"]("?_:quasiquote?"), RT["poet::sym"]("?x"))), RT["poet::list"](RT["poet::sym"]("list"), RT["poet::list"](RT["poet::sym"]("poet::$$quote"), RT["poet::sym"]("poet::quasiquote")), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n:inc"), RT["poet::sym"]("?x"))), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), 0, RT["poet::list"](RT["poet::sym"]("?_:unquote?"), RT["poet::sym"]("?x"))), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), RT["poet::list"](RT["poet::sym"]("?_:unquote?"), RT["poet::sym"]("?x"))), RT["poet::list"](RT["poet::sym"]("list"), RT["poet::list"](RT["poet::sym"]("poet::$$quote"), RT["poet::sym"]("poet::unquote")), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n:dec"), RT["poet::sym"]("?x"))), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")]), RT["poet::list"](RT["poet::sym"](".apply"), RT["poet::sym"]("js::Array.prototype.concat"), [], RT["poet::list"](RT["poet::sym"]("-quasiquote-seq"), RT["poet::sym"]("?n"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")])), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), RT["poet::list"](RT["poet::sym"]("?xs"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("apply"), RT["poet::sym"]("list"), RT["poet::list"](RT["poet::sym"](".apply"), RT["poet::sym"]("js::Array.prototype.concat"), [], RT["poet::list"](RT["poet::sym"]("-quasiquote-seq"), RT["poet::sym"]("?n"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")]))), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), RT["poet::sym"]("?x:sym?")), RT["poet::list"](RT["poet::sym"]("quote"), RT["poet::sym"]("?x")), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("_"), RT["poet::sym"]("?x")), RT["poet::sym"]("?x")]);
   };
-  RT["__defmacro"]("poet::-quasiquote-seq", x_45);
+  RT["__defmacro"]("poet::-quasiquote-lvl", x_45);
   let x_46;
   x_46 = function() {
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("-quasiquote-seq"), RT["poet::sym"]("?n"), [RT["poet::sym"]("?xs"), RT["poet::sym"]("...")]), [RT["poet::list"](RT["poet::sym"]("-quasiquote-seq*"), RT["poet::sym"]("?n"), RT["poet::sym"]("?xs")), RT["poet::sym"]("...")]]);
+  };
+  RT["__defmacro"]("poet::-quasiquote-seq", x_46);
+  let x_47;
+  x_47 = function() {
     return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("-quasiquote-seq*"), 0, RT["poet::list"](RT["poet::sym"]("?_:unquote-splicing?"), RT["poet::sym"]("?x"))), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("-quasiquote-seq*"), RT["poet::sym"]("?n"), RT["poet::list"](RT["poet::sym"]("?_:unquote-splicing?"), RT["poet::sym"]("?x"))), [RT["poet::list"](RT["poet::sym"]("list"), RT["poet::list"](RT["poet::sym"]("poet::$$quote"), RT["poet::sym"]("poet::unquote-splicing")), RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n:dec"), RT["poet::sym"]("?x")))], RT["poet::list"](RT["poet::sym"]("-quasiquote-seq*"), RT["poet::sym"]("?n"), RT["poet::sym"]("?x")), [RT["poet::list"](RT["poet::sym"]("-quasiquote-lvl"), RT["poet::sym"]("?n"), RT["poet::sym"]("?x"))]]);
   };
-  RT["__defmacro"]("poet::-quasiquote-seq*", x_46);
-  RT.__def("poet::quasiquote?", function(x_47) {
-    return RT["poet::="](x_47, RT["poet::sym"]("poet::quasiquote"));
+  RT["__defmacro"]("poet::-quasiquote-seq*", x_47);
+  RT.__def("poet::quasiquote?", function(x_48) {
+    return RT["poet::="](x_48, RT["poet::sym"]("poet::quasiquote"));
   });
-  RT.__def("poet::unquote?", function(x_48) {
-    return RT["poet::="](x_48, RT["poet::sym"]("poet::unquote"));
+  RT.__def("poet::unquote?", function(x_49) {
+    return RT["poet::="](x_49, RT["poet::sym"]("poet::unquote"));
   });
-  RT.__def("poet::unquote-splicing?", function(x_49) {
-    return RT["poet::="](x_49, RT["poet::sym"]("poet::unquote-splicing"));
+  RT.__def("poet::unquote-splicing?", function(x_50) {
+    return RT["poet::="](x_50, RT["poet::sym"]("poet::unquote-splicing"));
   });
-  let x_50;
-  x_50 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x")), RT["poet::sym"]("x"), RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?ys"), RT["poet::sym"]("...")), RT["poet::sym"]("more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?x"), RT["poet::sym"]("?ys"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x"), RT["poet::sym"]("more"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x"), RT["poet::sym"]("?y"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?x")), RT["poet::sym"]("?more"), RT["poet::sym"]("..."), RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
-  };
-  RT["__defmacro"]("poet::doto", x_50);
   let x_51;
   x_51 = function() {
-    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("?x")), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?ys"), RT["poet::sym"]("...")), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?x"), RT["poet::sym"]("?ys"), RT["poet::sym"]("..."))], RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("tmp"), RT["poet::sym"]("?more"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("?x"), RT["poet::sym"]("?y"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?x"))], RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("tmp"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x")), RT["poet::sym"]("x"), RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?ys"), RT["poet::sym"]("...")), RT["poet::sym"]("more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?x"), RT["poet::sym"]("?ys"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x"), RT["poet::sym"]("more"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x"), RT["poet::sym"]("?y"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("do"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?x")), RT["poet::sym"]("?more"), RT["poet::sym"]("..."), RT["poet::list"](RT["poet::sym"]("doto"), RT["poet::sym"]("?x"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::->", x_51);
+  RT["__defmacro"]("poet::doto", x_51);
   let x_52;
   x_52 = function() {
+    return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("?x")), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?ys"), RT["poet::sym"]("...")), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?x"), RT["poet::sym"]("?ys"), RT["poet::sym"]("..."))], RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("tmp"), RT["poet::sym"]("?more"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("?x"), RT["poet::sym"]("?y"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?x"))], RT["poet::list"](RT["poet::sym"]("->"), RT["poet::sym"]("tmp"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
+  };
+  RT["__defmacro"]("poet::->", x_52);
+  let x_53;
+  x_53 = function() {
     return RT["poet/expander/syntax::make-syntax-rules-macro"]("poet", [RT["poet::list"](RT["poet::sym"]("->>"), RT["poet::sym"]("?x")), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("->>"), RT["poet::sym"]("?x"), RT["poet::list"](RT["poet::sym"]("?ys"), RT["poet::sym"]("...")), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("?ys"), RT["poet::sym"]("..."), RT["poet::sym"]("?x"))], RT["poet::list"](RT["poet::sym"]("->>"), RT["poet::sym"]("tmp"), RT["poet::sym"]("?more"), RT["poet::sym"]("..."))), RT["poet::list"](RT["poet::sym"]("->>"), RT["poet::sym"]("?x"), RT["poet::sym"]("?y"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")), RT["poet::list"](RT["poet::sym"]("let"), [RT["poet::sym"]("tmp"), RT["poet::list"](RT["poet::sym"]("?y"), RT["poet::sym"]("?x"))], RT["poet::list"](RT["poet::sym"]("->>"), RT["poet::sym"]("tmp"), RT["poet::sym"]("?more"), RT["poet::sym"]("...")))]);
   };
-  RT["__defmacro"]("poet::->>", x_52);
+  RT["__defmacro"]("poet::->>", x_53);
   RT.__def("poet::+", RT["poet::jsfn"](["...args"], "\r\nreturn args.reduce((a, b) => a + b, 0);\r\n"["trim"]()));
   RT.__def("poet::-", RT["poet::jsfn"](["...args"], "\r\nif (args.length === 0) return 0;\r\nif (args.length === 1) return -args[0];\r\nreturn args.reduce((a, b) => a - b);\r\n"["trim"]()));
   RT.__def("poet::*", RT["poet::jsfn"](["...args"], "\r\nreturn args.reduce((a, b) => a * b, 1);\r\n"["trim"]()));
@@ -276,72 +281,72 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
   RT.__def("poet::typeof", RT["poet::jsfn"](["obj"], "return typeof obj"["trim"]()));
   RT.__def("poet::in-object?", RT["poet::jsfn"](["key", "obj"], "return key in obj"["trim"]()));
   RT.__def("poet::apply", RT["poet::jsfn"](["f", "...args"], "const last = args.pop();\r\n  return f(...args, ...last)"["trim"]()));
-  RT.__def("poet::array", function(...x_53) {
-    return x_53;
+  RT.__def("poet::array", function(...x_54) {
+    return x_54;
   });
-  RT.__def("poet::array?", function(x_54) {
-    return RT["poet::instance?"](x_54, Array);
+  RT.__def("poet::array?", function(x_55) {
+    return RT["poet::instance?"](x_55, Array);
   });
-  RT.__def("poet::string?", function(x_55) {
-    return RT["poet::=="](RT["poet::typeof"](x_55), "string");
+  RT.__def("poet::string?", function(x_56) {
+    return RT["poet::=="](RT["poet::typeof"](x_56), "string");
   });
-  RT.__def("poet::number?", function(x_56) {
-    return RT["poet::=="](RT["poet::typeof"](x_56), "number");
+  RT.__def("poet::number?", function(x_57) {
+    return RT["poet::=="](RT["poet::typeof"](x_57), "number");
   });
-  RT.__def("poet::bool?", function(x_57) {
-    return RT["poet::=="](RT["poet::typeof"](x_57), "boolean");
+  RT.__def("poet::bool?", function(x_58) {
+    return RT["poet::=="](RT["poet::typeof"](x_58), "boolean");
   });
-  RT.__def("poet::fn?", function(x_58) {
-    return RT["poet::=="](RT["poet::typeof"](x_58), "function");
+  RT.__def("poet::fn?", function(x_59) {
+    return RT["poet::=="](RT["poet::typeof"](x_59), "function");
   });
-  RT.__def("poet::nil?", function(x_59) {
-    return RT["poet::=="](x_59, null);
+  RT.__def("poet::nil?", function(x_60) {
+    return RT["poet::=="](x_60, null);
   });
-  RT.__def("poet::void?", function(x_60) {
-    return RT["poet::=="](x_60, (void 0));
+  RT.__def("poet::void?", function(x_61) {
+    return RT["poet::=="](x_61, (void 0));
   });
-  RT.__def("poet::true?", function(x_61) {
-    return RT["poet::=="](x_61, true);
+  RT.__def("poet::true?", function(x_62) {
+    return RT["poet::=="](x_62, true);
   });
-  RT.__def("poet::false?", function(x_62) {
-    return RT["poet::=="](x_62, false);
+  RT.__def("poet::false?", function(x_63) {
+    return RT["poet::=="](x_63, false);
   });
-  RT.__def("poet::sym", function(x_63) {
+  RT.__def("poet::sym", function(x_64) {
     if (RT.__truthy(RT["poet::*release-build*"])) {
     } else {
-      if (RT.__truthy(RT["poet::not"](RT["poet::string?"](x_63)))) {
+      if (RT.__truthy(RT["poet::not"](RT["poet::string?"](x_64)))) {
         throw RT["poet::new"](Error, "sym name must be a string");
       } else {
       };
     };
     if (RT.__truthy(RT["poet::instance?"](this, RT["poet::sym"]))) {
-      this["name"] = x_63;
+      this["name"] = x_64;
       return RT["poet::this"];
     } else {
-      return RT["poet::new"](RT["poet::sym"], x_63);
+      return RT["poet::new"](RT["poet::sym"], x_64);
     };
   });
-  RT.__def("poet::sym?", function(x_64) {
-    return RT["poet::instance?"](x_64, RT["poet::sym"]);
+  RT.__def("poet::sym?", function(x_65) {
+    return RT["poet::instance?"](x_65, RT["poet::sym"]);
   });
   RT.__def("poet::-keyword-interns", Object());
-  RT.__def("poet::keyword", function(x_65) {
+  RT.__def("poet::keyword", function(x_66) {
     if (RT.__truthy(RT["poet::*release-build*"])) {
     } else {
-      if (RT.__truthy(RT["poet::not"](RT["poet::string?"](x_65)))) {
+      if (RT.__truthy(RT["poet::not"](RT["poet::string?"](x_66)))) {
         throw RT["poet::new"](Error, "keyword name must be a string");
       } else {
       };
     };
-    if (RT.__truthy(RT["poet::in-object?"](x_65, RT["poet::-keyword-interns"]))) {
-      return RT["poet::-keyword-interns"][x_65];
+    if (RT.__truthy(RT["poet::in-object?"](x_66, RT["poet::-keyword-interns"]))) {
+      return RT["poet::-keyword-interns"][x_66];
     } else {
       if (RT.__truthy(RT["poet::not"](RT["poet::instance?"](this, RT["poet::keyword"])))) {
-        return RT["poet::new"](RT["poet::keyword"], x_65);
+        return RT["poet::new"](RT["poet::keyword"], x_66);
       } else {
         if (RT.__truthy(true)) {
-          RT["poet::-keyword-interns"][x_65] = this;
-          this["name"] = x_65;
+          RT["poet::-keyword-interns"][x_66] = this;
+          this["name"] = x_66;
           return this;
         } else {
           return null;
@@ -352,126 +357,126 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
   RT["poet::keyword"]["prototype"]["toString"] = function() {
     return this["name"];
   };
-  RT.__def("poet::keyword?", function(x_66) {
-    return RT["poet::instance?"](x_66, RT["poet::keyword"]);
+  RT.__def("poet::keyword?", function(x_67) {
+    return RT["poet::instance?"](x_67, RT["poet::keyword"]);
   });
-  RT.__def("poet::not-keyword?", function(x_67) {
-    return RT["poet::not"](RT["poet::keyword?"](x_67));
+  RT.__def("poet::not-keyword?", function(x_68) {
+    return RT["poet::not"](RT["poet::keyword?"](x_68));
   });
   RT.__def("poet::-record-symbol", Symbol("poet-record"));
   RT.__def("poet::-object-symbol", Symbol("poet-object"));
-  RT.__def("poet::record", function(...x_68) {
-    let x_69;
-    x_69 = Object();
-    x_69[RT["poet::-record-symbol"]] = true;
+  RT.__def("poet::record", function(...x_69) {
     let x_70;
-    x_70 = 0;
+    x_70 = Object();
+    x_70[RT["poet::-record-symbol"]] = true;
     let x_71;
+    x_71 = 0;
+    let x_72;
     for (;;) {
-      let x_72;
-      x_72 = RT["poet::<"](x_70, x_68["length"]);
-      if (RT.__truthy(x_72)) {
-        ;
-      } else {
-        break;
-      };
       let x_73;
-      x_73 = RT["poet::->name*"](x_68[x_70]);
+      x_73 = RT["poet::<"](x_71, x_69["length"]);
+      if (RT.__truthy(x_73)) {
+        ;
+      } else {
+        break;
+      };
       let x_74;
-      x_74 = x_68[RT["poet::inc"](x_70)];
-      x_70 = RT["poet::+"](x_70, 2);
-      x_69[x_73] = x_74;
-      x_71 = x_69[x_73];
+      x_74 = RT["poet::->name*"](x_69[x_71]);
+      let x_75;
+      x_75 = x_69[RT["poet::inc"](x_71)];
+      x_71 = RT["poet::+"](x_71, 2);
+      x_70[x_74] = x_75;
+      x_72 = x_70[x_74];
     };
-    Object["freeze"](x_69);
-    return x_69;
+    Object["freeze"](x_70);
+    return x_70;
   });
-  RT.__def("poet::object", function(...x_75) {
-    let x_76;
-    x_76 = Object();
-    x_76[RT["poet::-object-symbol"]] = true;
+  RT.__def("poet::object", function(...x_76) {
     let x_77;
-    x_77 = 0;
+    x_77 = Object();
+    x_77[RT["poet::-object-symbol"]] = true;
     let x_78;
+    x_78 = 0;
+    let x_79;
     for (;;) {
-      let x_79;
-      x_79 = RT["poet::<"](x_77, x_75["length"]);
-      if (RT.__truthy(x_79)) {
-        ;
-      } else {
-        break;
-      };
       let x_80;
-      x_80 = RT["poet::->name*"](x_75[x_77]);
-      let x_81;
-      x_81 = x_75[RT["poet::inc"](x_77)];
-      x_77 = RT["poet::+"](x_77, 2);
-      x_76[x_80] = x_81;
-      x_78 = x_76[x_80];
-    };
-    return x_76;
-  });
-  RT.__def("poet::object?", function(x_82) {
-    let x_83;
-    x_83 = RT["poet::instance?"](x_82, Object);
-    if (RT.__truthy(x_83)) {
-      return RT["poet::in-object?"](RT["poet::-object-symbol"], x_82);
-    } else {
-      return x_83;
-    };
-  });
-  RT.__def("poet::record?", function(x_84) {
-    let x_85;
-    x_85 = RT["poet::instance?"](x_84, Object);
-    if (RT.__truthy(x_85)) {
-      return RT["poet::in-object?"](RT["poet::-record-symbol"], x_84);
-    } else {
-      return x_85;
-    };
-  });
-  RT.__def("poet::->array", function(x_86) {
-    let x_87;
-    x_87 = [];
-    let x_88;
-    x_88 = x_86[Symbol["iterator"]]();
-    let x_89;
-    x_89 = x_88["next"]();
-    let x_90;
-    for (;;) {
-      let x_91;
-      x_91 = RT["poet::not"](x_89["done"]);
-      if (RT.__truthy(x_91)) {
+      x_80 = RT["poet::<"](x_78, x_76["length"]);
+      if (RT.__truthy(x_80)) {
         ;
       } else {
         break;
       };
-      let x_92;
-      x_92 = x_89["value"];
-      x_89 = x_88["next"]();
-      x_90 = x_87["push"](x_92);
+      let x_81;
+      x_81 = RT["poet::->name*"](x_76[x_78]);
+      let x_82;
+      x_82 = x_76[RT["poet::inc"](x_78)];
+      x_78 = RT["poet::+"](x_78, 2);
+      x_77[x_81] = x_82;
+      x_79 = x_77[x_81];
     };
-    return x_87;
+    return x_77;
   });
-  RT.__def("poet::range", function(x_93, x_94, x_95) {
-    let x_96;
-    x_96 = arguments["length"];
-    if (RT.__truthy(RT["poet::=="](x_96, 0))) {
+  RT.__def("poet::object?", function(x_83) {
+    let x_84;
+    x_84 = RT["poet::instance?"](x_83, Object);
+    if (RT.__truthy(x_84)) {
+      return RT["poet::in-object?"](RT["poet::-object-symbol"], x_83);
+    } else {
+      return x_84;
+    };
+  });
+  RT.__def("poet::record?", function(x_85) {
+    let x_86;
+    x_86 = RT["poet::instance?"](x_85, Object);
+    if (RT.__truthy(x_86)) {
+      return RT["poet::in-object?"](RT["poet::-record-symbol"], x_85);
+    } else {
+      return x_86;
+    };
+  });
+  RT.__def("poet::->array", function(x_87) {
+    let x_88;
+    x_88 = [];
+    let x_89;
+    x_89 = x_87[Symbol["iterator"]]();
+    let x_90;
+    x_90 = x_89["next"]();
+    let x_91;
+    for (;;) {
+      let x_92;
+      x_92 = RT["poet::not"](x_90["done"]);
+      if (RT.__truthy(x_92)) {
+        ;
+      } else {
+        break;
+      };
+      let x_93;
+      x_93 = x_90["value"];
+      x_90 = x_89["next"]();
+      x_91 = x_88["push"](x_93);
+    };
+    return x_88;
+  });
+  RT.__def("poet::range", function(x_94, x_95, x_96) {
+    let x_97;
+    x_97 = arguments["length"];
+    if (RT.__truthy(RT["poet::=="](x_97, 0))) {
       throw RT["poet::new"](Error, "range takes at least 1 argument but got 0");
     } else {
-      if (RT.__truthy(RT["poet::=="](x_96, 1))) {
-        return RT["poet::range*"](0, x_93, 1);
+      if (RT.__truthy(RT["poet::=="](x_97, 1))) {
+        return RT["poet::range*"](0, x_94, 1);
       } else {
-        if (RT.__truthy(RT["poet::=="](x_96, 2))) {
-          let x_97;
-          if (RT.__truthy(RT["poet::<="](x_93, x_94))) {
-            x_97 = 1;
+        if (RT.__truthy(RT["poet::=="](x_97, 2))) {
+          let x_98;
+          if (RT.__truthy(RT["poet::<="](x_94, x_95))) {
+            x_98 = 1;
           } else {
-            x_97 = -1;
+            x_98 = -1;
           };
-          return RT["poet::range*"](x_93, x_94, x_97);
+          return RT["poet::range*"](x_94, x_95, x_98);
         } else {
-          if (RT.__truthy(RT["poet::=="](x_96, 3))) {
-            return RT["poet::range*"](x_93, x_94, x_95);
+          if (RT.__truthy(RT["poet::=="](x_97, 3))) {
+            return RT["poet::range*"](x_94, x_95, x_96);
           } else {
             if (RT.__truthy(true)) {
               return RT["poet::panic"]("range takes 1 to 3 arguments but got more than 3");
@@ -483,11 +488,11 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
       };
     };
   });
-  RT.__def("poet::range*", function(x_98, x_99, x_100) {
-    if (RT.__truthy(RT["poet::<="](x_98, x_99))) {
+  RT.__def("poet::range*", function(x_99, x_100, x_101) {
+    if (RT.__truthy(RT["poet::<="](x_99, x_100))) {
       if (RT.__truthy(RT["poet::*release-build*"])) {
       } else {
-        if (RT.__truthy(RT["poet::not"](RT["poet::>"](x_100, 0)))) {
+        if (RT.__truthy(RT["poet::not"](RT["poet::>"](x_101, 0)))) {
           throw RT["poet::new"](Error, "start is lower than end but called with step zero or negative step");
         } else {
         };
@@ -495,44 +500,44 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
     } else {
       if (RT.__truthy(RT["poet::*release-build*"])) {
       } else {
-        if (RT.__truthy(RT["poet::not"](RT["poet::<"](x_100, 0)))) {
+        if (RT.__truthy(RT["poet::not"](RT["poet::<"](x_101, 0)))) {
           throw RT["poet::new"](Error, "start is greater than end but called with positive or zero step");
         } else {
         };
       };
     };
-    let x_101;
-    x_101 = Object();
-    x_101[Symbol["iterator"]] = function() {
-      let x_102;
-      x_102 = x_98;
+    let x_102;
+    x_102 = Object();
+    x_102[Symbol["iterator"]] = function() {
       let x_103;
-      x_103 = function() {
-        let x_104;
-        if (RT.__truthy(RT["poet::>"](x_100, 0))) {
-          x_104 = RT["poet::>="](x_102, x_99);
+      x_103 = x_99;
+      let x_104;
+      x_104 = function() {
+        let x_105;
+        if (RT.__truthy(RT["poet::>"](x_101, 0))) {
+          x_105 = RT["poet::>="](x_103, x_100);
         } else {
-          x_104 = RT["poet::<="](x_102, x_99);
+          x_105 = RT["poet::<="](x_103, x_100);
         };
-        if (RT.__truthy(x_104)) {
+        if (RT.__truthy(x_105)) {
           return RT["poet::record"](RT["poet::keyword"]("value"), (void 0), RT["poet::keyword"]("done"), true);
         } else {
-          let x_105;
-          x_105 = x_102;
-          x_102 = RT["poet::+"](x_102, x_100);
-          return RT["poet::record"](RT["poet::keyword"]("value"), x_105, RT["poet::keyword"]("done"), false);
+          let x_106;
+          x_106 = x_103;
+          x_103 = RT["poet::+"](x_103, x_101);
+          return RT["poet::record"](RT["poet::keyword"]("value"), x_106, RT["poet::keyword"]("done"), false);
         };
       };
-      return RT["poet::record"](RT["poet::keyword"]("next"), x_103);
+      return RT["poet::record"](RT["poet::keyword"]("next"), x_104);
     };
-    return x_101;
+    return x_102;
   });
-  RT.__def("poet::->name*", function(x_106) {
-    if (RT.__truthy(RT["poet::string?"](x_106))) {
-      return x_106;
+  RT.__def("poet::->name*", function(x_107) {
+    if (RT.__truthy(RT["poet::string?"](x_107))) {
+      return x_107;
     } else {
-      if (RT.__truthy(RT["poet::keyword?"](x_106))) {
-        return x_106["name"];
+      if (RT.__truthy(RT["poet::keyword?"](x_107))) {
+        return x_107["name"];
       } else {
         if (RT.__truthy(true)) {
           throw RT["poet::new"](Error, "expected string or keyword but got ");
@@ -547,78 +552,78 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
   RT.__def("poet::generic-nil-symbol", Symbol("gfn-nil"));
   RT.__def("poet::generic-unique-symbol", Symbol("gfn-unique"));
   RT.__def("poet::generic-alias-symbol", Symbol("gfn-alias"));
-  RT.__def("poet::make-generic-fn*", function(x_107, x_108) {
-    let x_109;
-    x_109 = Symbol(x_107);
+  RT.__def("poet::make-generic-fn*", function(x_108, x_109) {
     let x_110;
-    x_110 = function(x_111, ...x_112) {
-      let x_113;
-      x_113 = x_110[RT["poet::generic-default-symbol"]];
+    x_110 = Symbol(x_108);
+    let x_111;
+    x_111 = function(x_112, ...x_113) {
       let x_114;
-      if (RT.__truthy(RT["poet::void?"](x_111))) {
-        let x_115;
-        x_115 = x_110[RT["poet::generic-void-symbol"]];
-        if (RT.__truthy(x_115)) {
-          x_114 = x_115;
+      x_114 = x_111[RT["poet::generic-default-symbol"]];
+      let x_115;
+      if (RT.__truthy(RT["poet::void?"](x_112))) {
+        let x_116;
+        x_116 = x_111[RT["poet::generic-void-symbol"]];
+        if (RT.__truthy(x_116)) {
+          x_115 = x_116;
         } else {
-          x_114 = x_113;
+          x_115 = x_114;
         };
       } else {
-        if (RT.__truthy(RT["poet::nil?"](x_111))) {
-          let x_116;
-          x_116 = x_110[RT["poet::generic-nil-symbol"]];
-          if (RT.__truthy(x_116)) {
-            x_114 = x_116;
+        if (RT.__truthy(RT["poet::nil?"](x_112))) {
+          let x_117;
+          x_117 = x_111[RT["poet::generic-nil-symbol"]];
+          if (RT.__truthy(x_117)) {
+            x_115 = x_117;
           } else {
-            x_114 = x_113;
+            x_115 = x_114;
           };
         } else {
-          if (RT.__truthy(x_111["constructor"])) {
-            let x_117;
-            x_117 = x_111["constructor"][x_109];
-            if (RT.__truthy(x_117)) {
-              x_114 = x_117;
+          if (RT.__truthy(x_112["constructor"])) {
+            let x_118;
+            x_118 = x_112["constructor"][x_110];
+            if (RT.__truthy(x_118)) {
+              x_115 = x_118;
             } else {
-              x_114 = x_113;
+              x_115 = x_114;
             };
           } else {
-            x_114 = null;
+            x_115 = null;
           };
         };
       };
-      if (RT.__truthy(RT["poet::not"](x_114))) {
-        throw RT["poet::new"](Error, RT["poet::-str"]("no implementation found for generic function: ", x_107));
+      if (RT.__truthy(RT["poet::not"](x_115))) {
+        throw RT["poet::new"](Error, RT["poet::-str"]("no implementation found for generic function: ", x_108));
       } else {
       };
-      return RT["poet::apply"](x_114, x_111, x_112);
+      return RT["poet::apply"](x_115, x_112, x_113);
     };
-    x_110[RT["poet::generic-default-symbol"]] = x_108;
-    x_110[RT["poet::generic-unique-symbol"]] = x_109;
-    return x_110;
+    x_111[RT["poet::generic-default-symbol"]] = x_109;
+    x_111[RT["poet::generic-unique-symbol"]] = x_110;
+    return x_111;
   });
-  RT.__def("poet::extend-generic-fn*", function(x_118, x_119, x_120) {
-    if (RT.__truthy(RT["poet::void?"](x_119))) {
-      x_118[RT["poet::generic-void-symbol"]] = x_120;
+  RT.__def("poet::extend-generic-fn*", function(x_119, x_120, x_121) {
+    if (RT.__truthy(RT["poet::void?"](x_120))) {
+      x_119[RT["poet::generic-void-symbol"]] = x_121;
     } else {
-      if (RT.__truthy(RT["poet::nil?"](x_119))) {
-        x_118[RT["poet::generic-nil-symbol"]] = x_120;
+      if (RT.__truthy(RT["poet::nil?"](x_120))) {
+        x_119[RT["poet::generic-nil-symbol"]] = x_121;
       } else {
-        if (RT.__truthy(RT["poet::in-object?"](RT["poet::generic-alias-symbol"], x_119))) {
-          RT["poet::extend-generic-fn*"](x_118, x_119[RT["poet::generic-alias-symbol"]], x_120);
+        if (RT.__truthy(RT["poet::in-object?"](RT["poet::generic-alias-symbol"], x_120))) {
+          RT["poet::extend-generic-fn*"](x_119, x_120[RT["poet::generic-alias-symbol"]], x_121);
         } else {
-          x_119[x_118[RT["poet::generic-unique-symbol"]]] = x_120;
+          x_120[x_119[RT["poet::generic-unique-symbol"]]] = x_121;
         };
       };
     };
     return null;
   });
-  RT.__def("poet::set-generic-alias", function(x_121, x_122) {
-    x_121[RT["poet::generic-alias-symbol"]] = x_122;
-    return x_121[RT["poet::generic-alias-symbol"]];
+  RT.__def("poet::set-generic-alias", function(x_122, x_123) {
+    x_122[RT["poet::generic-alias-symbol"]] = x_123;
+    return x_122[RT["poet::generic-alias-symbol"]];
   });
-  RT.__def("poet::set-generic-default!", function(x_123, x_124) {
-    x_123[RT["poet::generic-default-symbol"]] = x_124;
-    return x_123[RT["poet::generic-default-symbol"]];
+  RT.__def("poet::set-generic-default!", function(x_124, x_125) {
+    x_124[RT["poet::generic-default-symbol"]] = x_125;
+    return x_124[RT["poet::generic-default-symbol"]];
   });
   RT.__def("poet::->name", RT["poet::make-generic-fn*"](RT["poet::sym"]("->name")["name"], (void 0)));
   RT.__def("poet::empty?", RT["poet::make-generic-fn*"](RT["poet::sym"]("empty?")["name"], (void 0)));
@@ -626,795 +631,795 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
   RT.__def("poet::len", RT["poet::make-generic-fn*"](RT["poet::sym"]("len")["name"], (void 0)));
   RT.__def("poet::first", RT["poet::make-generic-fn*"](RT["poet::sym"]("first")["name"], (void 0)));
   RT.__def("poet::rest", RT["poet::make-generic-fn*"](RT["poet::sym"]("rest")["name"], (void 0)));
-  let x_125;
-  x_125 = function(x_126) {
-    return JSON["stringify"](x_126);
+  let x_126;
+  x_126 = function(x_127) {
+    return JSON["stringify"](x_127);
   };
-  RT.__def("poet::stringify", RT["poet::make-generic-fn*"](RT["poet::sym"]("stringify")["name"], x_125));
-  let x_127;
-  x_127 = function(x_128, x_129, x_130) {
-    return RT["poet::=="](x_128, x_129);
+  RT.__def("poet::stringify", RT["poet::make-generic-fn*"](RT["poet::sym"]("stringify")["name"], x_126));
+  let x_128;
+  x_128 = function(x_129, x_130, x_131) {
+    return RT["poet::=="](x_129, x_130);
   };
-  RT.__def("poet::=", RT["poet::make-generic-fn*"](RT["poet::sym"]("=")["name"], x_127));
-  RT.__def("poet::not=", function(x_131, x_132) {
-    return RT["poet::not"](RT["poet::="](x_131, x_132));
+  RT.__def("poet::=", RT["poet::make-generic-fn*"](RT["poet::sym"]("=")["name"], x_128));
+  RT.__def("poet::not=", function(x_132, x_133) {
+    return RT["poet::not"](RT["poet::="](x_132, x_133));
   });
-  RT.__def("poet::List", function(x_133, x_134) {
+  RT.__def("poet::List", function(x_134, x_135) {
     if (RT.__truthy(RT["poet::*release-build*"])) {
     } else {
-      if (RT.__truthy(RT["poet::not"](RT["poet::number?"](x_133)))) {
+      if (RT.__truthy(RT["poet::not"](RT["poet::number?"](x_134)))) {
         throw RT["poet::new"](Error, "size must be a number");
       } else {
       };
     };
     if (RT.__truthy(RT["poet::*release-build*"])) {
     } else {
-      let x_135;
       let x_136;
-      x_136 = RT["poet::nil?"](x_134);
-      if (RT.__truthy(x_136)) {
-        x_135 = x_136;
+      let x_137;
+      x_137 = RT["poet::nil?"](x_135);
+      if (RT.__truthy(x_137)) {
+        x_136 = x_137;
       } else {
-        x_135 = RT["poet::instance?"](x_134, RT["poet::ListNode"]);
+        x_136 = RT["poet::instance?"](x_135, RT["poet::ListNode"]);
       };
-      if (RT.__truthy(RT["poet::not"](x_135))) {
+      if (RT.__truthy(RT["poet::not"](x_136))) {
         throw RT["poet::new"](Error, "nodes must be #nil or ListNode");
       } else {
       };
     };
     if (RT.__truthy(RT["poet::instance?"](this, RT["poet::List"]))) {
-      this["size"] = x_133;
-      this["nodes"] = x_134;
+      this["size"] = x_134;
+      this["nodes"] = x_135;
       return this;
     } else {
-      return RT["poet::new"](RT["poet::List"], x_133, x_134);
+      return RT["poet::new"](RT["poet::List"], x_134, x_135);
     };
   });
-  RT.__def("poet::ListNode", function(x_137, x_138) {
+  RT.__def("poet::ListNode", function(x_138, x_139) {
     if (RT.__truthy(RT["poet::instance?"](this, RT["poet::ListNode"]))) {
-      this["head"] = x_137;
-      this["tail"] = x_138;
+      this["head"] = x_138;
+      this["tail"] = x_139;
       return this;
     } else {
-      return RT["poet::new"](RT["poet::ListNode"], x_137, x_138);
+      return RT["poet::new"](RT["poet::ListNode"], x_138, x_139);
     };
   });
-  RT.__def("poet::cons", function(x_139, x_140) {
-    return RT["poet::List"](RT["poet::inc"](x_140["size"]), RT["poet::ListNode"](x_139, x_140["nodes"]));
+  RT.__def("poet::cons", function(x_140, x_141) {
+    return RT["poet::List"](RT["poet::inc"](x_141["size"]), RT["poet::ListNode"](x_140, x_141["nodes"]));
   });
   RT["poet::List"]["prototype"][Symbol["iterator"]] = function() {
-    let x_141;
-    x_141 = this["nodes"];
     let x_142;
-    x_142 = function() {
-      if (RT.__truthy(RT["poet::nil?"](x_141))) {
+    x_142 = this["nodes"];
+    let x_143;
+    x_143 = function() {
+      if (RT.__truthy(RT["poet::nil?"](x_142))) {
         return RT["poet::record"](RT["poet::keyword"]("done"), true);
       } else {
-        let x_143;
-        x_143 = x_141["head"];
-        x_141 = x_141["tail"];
-        return RT["poet::record"](RT["poet::keyword"]("value"), x_143, RT["poet::keyword"]("done"), false);
+        let x_144;
+        x_144 = x_142["head"];
+        x_142 = x_142["tail"];
+        return RT["poet::record"](RT["poet::keyword"]("value"), x_144, RT["poet::keyword"]("done"), false);
       };
     };
-    return RT["poet::record"](RT["poet::keyword"]("next"), x_142);
+    return RT["poet::record"](RT["poet::keyword"]("next"), x_143);
   };
-  RT.__def("poet::array->list", function(x_144) {
-    let x_145;
-    x_145 = RT["poet::List"](0, null);
+  RT.__def("poet::array->list", function(x_145) {
     let x_146;
-    x_146 = RT["poet::dec"](x_144["length"]);
+    x_146 = RT["poet::List"](0, null);
     let x_147;
+    x_147 = RT["poet::dec"](x_145["length"]);
+    let x_148;
     for (;;) {
-      let x_148;
-      x_148 = RT["poet::>="](x_146, 0);
-      if (RT.__truthy(x_148)) {
+      let x_149;
+      x_149 = RT["poet::>="](x_147, 0);
+      if (RT.__truthy(x_149)) {
         ;
       } else {
         break;
       };
-      x_145 = RT["poet::cons"](x_144[x_146], x_145);
-      x_146 = RT["poet::dec"](x_146);
-      x_147 = x_146;
+      x_146 = RT["poet::cons"](x_145[x_147], x_146);
+      x_147 = RT["poet::dec"](x_147);
+      x_148 = x_147;
     };
-    return x_145;
+    return x_146;
   });
-  RT.__def("poet::list", function(...x_149) {
-    return RT["poet::array->list"](x_149);
+  RT.__def("poet::list", function(...x_150) {
+    return RT["poet::array->list"](x_150);
   });
-  RT.__def("poet::list?", function(x_150) {
-    return RT["poet::instance?"](x_150, RT["poet::List"]);
+  RT.__def("poet::list?", function(x_151) {
+    return RT["poet::instance?"](x_151, RT["poet::List"]);
   });
   RT["poet::set-generic-alias"](RT["poet::list"], RT["poet::List"]);
-  RT.__def("poet::array", function(...x_151) {
-    return x_151;
+  RT.__def("poet::array", function(...x_152) {
+    return x_152;
   });
-  RT.__def("poet::array?", function(x_152) {
-    return Array["isArray"](x_152);
+  RT.__def("poet::array?", function(x_153) {
+    return Array["isArray"](x_153);
   });
-  let x_153;
-  x_153 = function(x_154) {
-    return x_154["slice"]();
+  let x_154;
+  x_154 = function(x_155) {
+    return x_155["slice"]();
   };
-  RT["poet::extend-generic-fn*"](RT["poet::dup"], Array, x_153);
-  let x_155;
-  x_155 = function(x_156) {
-    return RT["poet::new"](Map, Array["from"](x_156));
+  RT["poet::extend-generic-fn*"](RT["poet::dup"], Array, x_154);
+  let x_156;
+  x_156 = function(x_157) {
+    return RT["poet::new"](Map, Array["from"](x_157));
   };
-  RT["poet::extend-generic-fn*"](RT["poet::dup"], Map, x_155);
-  let x_157;
-  x_157 = function(x_158) {
-    return RT["poet::new"](Set, Array["from"](x_158));
+  RT["poet::extend-generic-fn*"](RT["poet::dup"], Map, x_156);
+  let x_158;
+  x_158 = function(x_159) {
+    return RT["poet::new"](Set, Array["from"](x_159));
   };
-  RT["poet::extend-generic-fn*"](RT["poet::dup"], Set, x_157);
-  let x_159;
-  x_159 = function(x_160) {
-    return Object["assign"](Object(), x_160);
+  RT["poet::extend-generic-fn*"](RT["poet::dup"], Set, x_158);
+  let x_160;
+  x_160 = function(x_161) {
+    return Object["assign"](Object(), x_161);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::dup"], Object, x_159);
-  let x_161;
-  x_161 = function(x_162) {
-    return x_162;
+  RT["poet::extend-generic-fn*"](RT["poet::dup"], Object, x_160);
+  let x_162;
+  x_162 = function(x_163) {
+    return x_163;
   };
-  RT["poet::extend-generic-fn*"](RT["poet::->name"], String, x_161);
-  let x_163;
-  x_163 = function(x_164) {
-    return x_164["name"];
+  RT["poet::extend-generic-fn*"](RT["poet::->name"], String, x_162);
+  let x_164;
+  x_164 = function(x_165) {
+    return x_165["name"];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::->name"], RT["poet::sym"], x_163);
-  let x_165;
-  x_165 = function(x_166) {
-    return x_166["name"];
+  RT["poet::extend-generic-fn*"](RT["poet::->name"], RT["poet::sym"], x_164);
+  let x_166;
+  x_166 = function(x_167) {
+    return x_167["name"];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::->name"], RT["poet::keyword"], x_165);
-  let x_167;
-  x_167 = function(x_168) {
+  RT["poet::extend-generic-fn*"](RT["poet::->name"], RT["poet::keyword"], x_166);
+  let x_168;
+  x_168 = function(x_169) {
     return true;
   };
-  RT["poet::extend-generic-fn*"](RT["poet::empty?"], null, x_167);
-  let x_169;
-  x_169 = function(x_170) {
+  RT["poet::extend-generic-fn*"](RT["poet::empty?"], null, x_168);
+  let x_170;
+  x_170 = function(x_171) {
     return true;
   };
-  RT["poet::extend-generic-fn*"](RT["poet::empty?"], (void 0), x_169);
-  let x_171;
-  x_171 = function(x_172) {
-    return RT["poet::=="](x_172, "");
+  RT["poet::extend-generic-fn*"](RT["poet::empty?"], (void 0), x_170);
+  let x_172;
+  x_172 = function(x_173) {
+    return RT["poet::=="](x_173, "");
   };
-  RT["poet::extend-generic-fn*"](RT["poet::empty?"], String, x_171);
-  let x_173;
-  x_173 = function(x_174) {
-    return RT["poet::=="](x_174["length"], 0);
+  RT["poet::extend-generic-fn*"](RT["poet::empty?"], String, x_172);
+  let x_174;
+  x_174 = function(x_175) {
+    return RT["poet::=="](x_175["length"], 0);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::empty?"], Array, x_173);
-  let x_175;
-  x_175 = function(x_176) {
-    return RT["poet::=="](x_176["size"], 0);
+  RT["poet::extend-generic-fn*"](RT["poet::empty?"], Array, x_174);
+  let x_176;
+  x_176 = function(x_177) {
+    return RT["poet::=="](x_177["size"], 0);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::empty?"], RT["poet::List"], x_175);
-  let x_177;
-  x_177 = function(x_178) {
-    return RT["poet::=="](x_178["size"], 0);
+  RT["poet::extend-generic-fn*"](RT["poet::empty?"], RT["poet::List"], x_176);
+  let x_178;
+  x_178 = function(x_179) {
+    return RT["poet::=="](x_179["size"], 0);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::empty?"], Map, x_177);
-  let x_179;
-  x_179 = function(x_180) {
-    return RT["poet::=="](x_180["size"], 0);
+  RT["poet::extend-generic-fn*"](RT["poet::empty?"], Map, x_178);
+  let x_180;
+  x_180 = function(x_181) {
+    return RT["poet::=="](x_181["size"], 0);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::empty?"], Set, x_179);
-  let x_181;
-  x_181 = function(x_182) {
-    return RT["poet::=="](Object["keys"](x_182)["length"], 0);
+  RT["poet::extend-generic-fn*"](RT["poet::empty?"], Set, x_180);
+  let x_182;
+  x_182 = function(x_183) {
+    return RT["poet::=="](Object["keys"](x_183)["length"], 0);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::empty?"], Object, x_181);
-  let x_183;
-  x_183 = function(x_184) {
-    return x_184["length"];
+  RT["poet::extend-generic-fn*"](RT["poet::empty?"], Object, x_182);
+  let x_184;
+  x_184 = function(x_185) {
+    return x_185["length"];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::len"], String, x_183);
-  let x_185;
-  x_185 = function(x_186) {
-    return x_186["length"];
+  RT["poet::extend-generic-fn*"](RT["poet::len"], String, x_184);
+  let x_186;
+  x_186 = function(x_187) {
+    return x_187["length"];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::len"], Array, x_185);
-  let x_187;
-  x_187 = function(x_188) {
-    return x_188["size"];
+  RT["poet::extend-generic-fn*"](RT["poet::len"], Array, x_186);
+  let x_188;
+  x_188 = function(x_189) {
+    return x_189["size"];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::len"], RT["poet::List"], x_187);
-  let x_189;
-  x_189 = function(x_190) {
-    return x_190["size"];
+  RT["poet::extend-generic-fn*"](RT["poet::len"], RT["poet::List"], x_188);
+  let x_190;
+  x_190 = function(x_191) {
+    return x_191["size"];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::len"], Map, x_189);
-  let x_191;
-  x_191 = function(x_192) {
-    return x_192["size"];
+  RT["poet::extend-generic-fn*"](RT["poet::len"], Map, x_190);
+  let x_192;
+  x_192 = function(x_193) {
+    return x_193["size"];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::len"], Set, x_191);
-  let x_193;
-  x_193 = function(x_194) {
-    return Object["keys"](x_194)["length"];
+  RT["poet::extend-generic-fn*"](RT["poet::len"], Set, x_192);
+  let x_194;
+  x_194 = function(x_195) {
+    return Object["keys"](x_195)["length"];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::len"], Object, x_193);
-  let x_195;
-  x_195 = function(x_196) {
-    return x_196[0];
+  RT["poet::extend-generic-fn*"](RT["poet::len"], Object, x_194);
+  let x_196;
+  x_196 = function(x_197) {
+    return x_197[0];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::first"], String, x_195);
-  let x_197;
-  x_197 = function(x_198) {
-    return x_198[0];
+  RT["poet::extend-generic-fn*"](RT["poet::first"], String, x_196);
+  let x_198;
+  x_198 = function(x_199) {
+    return x_199[0];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::first"], Array, x_197);
-  let x_199;
-  x_199 = function(x_200) {
-    let x_201;
-    x_201 = x_200["nodes"];
-    if (RT.__truthy(x_201)) {
-      return x_200["nodes"]["head"];
+  RT["poet::extend-generic-fn*"](RT["poet::first"], Array, x_198);
+  let x_200;
+  x_200 = function(x_201) {
+    let x_202;
+    x_202 = x_201["nodes"];
+    if (RT.__truthy(x_202)) {
+      return x_201["nodes"]["head"];
     } else {
-      return x_201;
+      return x_202;
     };
   };
-  RT["poet::extend-generic-fn*"](RT["poet::first"], RT["poet::List"], x_199);
-  let x_202;
-  x_202 = function(x_203) {
-    return x_203["substring"](1);
+  RT["poet::extend-generic-fn*"](RT["poet::first"], RT["poet::List"], x_200);
+  let x_203;
+  x_203 = function(x_204) {
+    return x_204["substring"](1);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::rest"], String, x_202);
-  let x_204;
-  x_204 = function(x_205) {
-    return x_205["slice"](1);
+  RT["poet::extend-generic-fn*"](RT["poet::rest"], String, x_203);
+  let x_205;
+  x_205 = function(x_206) {
+    return x_206["slice"](1);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::rest"], Array, x_204);
-  let x_206;
-  x_206 = function(x_207) {
-    if (RT.__truthy(RT["poet::="](0, x_207["size"]))) {
-      return x_207;
+  RT["poet::extend-generic-fn*"](RT["poet::rest"], Array, x_205);
+  let x_207;
+  x_207 = function(x_208) {
+    if (RT.__truthy(RT["poet::="](0, x_208["size"]))) {
+      return x_208;
     } else {
-      return RT["poet::List"](RT["poet::dec"](x_207["size"]), x_207["nodes"]["tail"]);
+      return RT["poet::List"](RT["poet::dec"](x_208["size"]), x_208["nodes"]["tail"]);
     };
   };
-  RT["poet::extend-generic-fn*"](RT["poet::rest"], RT["poet::List"], x_206);
+  RT["poet::extend-generic-fn*"](RT["poet::rest"], RT["poet::List"], x_207);
   RT.__def("poet::circular-stringify-token", "<circular>");
-  RT.__def("poet::-stringifier", function(x_208) {
-    return function(x_209, x_210) {
-      let x_211;
-      x_211 = x_210;
-      if (RT.__truthy(x_211)) {
-        x_210 = x_211;
+  RT.__def("poet::-stringifier", function(x_209) {
+    return function(x_210, x_211) {
+      let x_212;
+      x_212 = x_211;
+      if (RT.__truthy(x_212)) {
+        x_211 = x_212;
       } else {
-        x_210 = RT["poet::new"](Set);
+        x_211 = RT["poet::new"](Set);
       };
-      if (RT.__truthy(x_210["has"](x_209))) {
+      if (RT.__truthy(x_211["has"](x_210))) {
         return RT["poet::circular-stringify-token"];
       } else {
-        x_210["add"](x_209);
-        let x_212;
-        x_212 = x_208(x_209, x_210);
-        x_210["delete"](x_209);
-        return x_212;
+        x_211["add"](x_210);
+        let x_213;
+        x_213 = x_209(x_210, x_211);
+        x_211["delete"](x_210);
+        return x_213;
       };
     };
   });
-  let x_213;
-  x_213 = function(x_214, x_215) {
-    let x_216;
+  let x_214;
+  x_214 = function(x_215, x_216) {
     let x_217;
-    x_217 = [];
     let x_218;
-    x_218 = Object["keys"](x_214)[Symbol["iterator"]]();
+    x_218 = [];
     let x_219;
-    x_219 = x_218["next"]();
+    x_219 = Object["keys"](x_215)[Symbol["iterator"]]();
     let x_220;
+    x_220 = x_219["next"]();
+    let x_221;
     for (;;) {
-      let x_221;
-      x_221 = RT["poet::not"](x_219["done"]);
-      if (RT.__truthy(x_221)) {
+      let x_222;
+      x_222 = RT["poet::not"](x_220["done"]);
+      if (RT.__truthy(x_222)) {
         ;
       } else {
         break;
       };
-      let x_222;
-      x_222 = x_219["value"];
-      x_219 = x_218["next"]();
-      x_220 = x_217["push"](RT["poet::-str"](":", x_222, " ", RT["poet::stringify"](x_214[x_222], x_215)));
+      let x_223;
+      x_223 = x_220["value"];
+      x_220 = x_219["next"]();
+      x_221 = x_218["push"](RT["poet::-str"](":", x_223, " ", RT["poet::stringify"](x_215[x_223], x_216)));
     };
-    x_216 = x_217;
-    return RT["poet::-str"]("{", x_216["join"](" "), "}");
+    x_217 = x_218;
+    return RT["poet::-str"]("{", x_217["join"](" "), "}");
   };
-  RT.__def("poet::-stringify-object", RT["poet::-stringifier"](x_213));
-  let x_223;
-  x_223 = function(x_224, x_225) {
-    if (RT.__truthy(RT["poet::instance?"](x_224, Object))) {
-      return RT["poet::-stringify-object"](x_224, x_225);
+  RT.__def("poet::-stringify-object", RT["poet::-stringifier"](x_214));
+  let x_224;
+  x_224 = function(x_225, x_226) {
+    if (RT.__truthy(RT["poet::instance?"](x_225, Object))) {
+      return RT["poet::-stringify-object"](x_225, x_226);
     } else {
-      return JSON["stringify"](x_224);
+      return JSON["stringify"](x_225);
     };
   };
-  RT["poet::set-generic-default!"](RT["poet::stringify"], x_223);
-  let x_226;
-  x_226 = function(x_227, x_228) {
+  RT["poet::set-generic-default!"](RT["poet::stringify"], x_224);
+  let x_227;
+  x_227 = function(x_228, x_229) {
     return "#nil";
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], null, x_226);
-  let x_229;
-  x_229 = function(x_230, x_231) {
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], null, x_227);
+  let x_230;
+  x_230 = function(x_231, x_232) {
     return "#void";
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], (void 0), x_229);
-  let x_232;
-  x_232 = function(x_233, x_234) {
-    if (RT.__truthy(x_233)) {
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], (void 0), x_230);
+  let x_233;
+  x_233 = function(x_234, x_235) {
+    if (RT.__truthy(x_234)) {
       return "#t";
     } else {
       return "#f";
     };
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Boolean, x_232);
-  let x_235;
-  x_235 = function(x_236, x_237) {
-    return x_236["toString"]();
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Boolean, x_233);
+  let x_236;
+  x_236 = function(x_237, x_238) {
+    return x_237["toString"]();
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Number, x_235);
-  let x_238;
-  x_238 = function(x_239, x_240) {
-    return RT["poet::str"]("#<js::Symbol ", x_239["toString"]());
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Number, x_236);
+  let x_239;
+  x_239 = function(x_240, x_241) {
+    return RT["poet::str"]("#<js::Symbol ", x_240["toString"]());
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Symbol, x_238);
-  let x_241;
-  x_241 = function(x_242, x_243) {
-    return x_242["name"];
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Symbol, x_239);
+  let x_242;
+  x_242 = function(x_243, x_244) {
+    return x_243["name"];
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], RT["poet::sym"], x_241);
-  let x_244;
-  x_244 = function(x_245, x_246) {
-    return RT["poet::str"](":", x_245["name"]);
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], RT["poet::sym"], x_242);
+  let x_245;
+  x_245 = function(x_246, x_247) {
+    return RT["poet::str"](":", x_246["name"]);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], RT["poet::keyword"], x_244);
-  let x_247;
-  x_247 = function(x_248, x_249) {
-    return JSON["stringify"](x_248);
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], RT["poet::keyword"], x_245);
+  let x_248;
+  x_248 = function(x_249, x_250) {
+    return JSON["stringify"](x_249);
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], String, x_247);
-  let x_250;
-  x_250 = function(x_251, x_252) {
-    let x_253;
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], String, x_248);
+  let x_251;
+  x_251 = function(x_252, x_253) {
     let x_254;
-    x_254 = [];
     let x_255;
-    x_255 = x_251[Symbol["iterator"]]();
+    x_255 = [];
     let x_256;
-    x_256 = x_255["next"]();
+    x_256 = x_252[Symbol["iterator"]]();
     let x_257;
+    x_257 = x_256["next"]();
+    let x_258;
     for (;;) {
-      let x_258;
-      x_258 = RT["poet::not"](x_256["done"]);
-      if (RT.__truthy(x_258)) {
-        ;
-      } else {
-        break;
-      };
       let x_259;
-      x_259 = x_256["value"];
-      x_256 = x_255["next"]();
-      x_257 = x_254["push"](RT["poet::stringify"](x_259, x_252));
+      x_259 = RT["poet::not"](x_257["done"]);
+      if (RT.__truthy(x_259)) {
+        ;
+      } else {
+        break;
+      };
+      let x_260;
+      x_260 = x_257["value"];
+      x_257 = x_256["next"]();
+      x_258 = x_255["push"](RT["poet::stringify"](x_260, x_253));
     };
-    x_253 = x_254;
-    return RT["poet::-str"]("[", x_253["join"](" "), "]");
+    x_254 = x_255;
+    return RT["poet::-str"]("[", x_254["join"](" "), "]");
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Array, RT["poet::-stringifier"](x_250));
-  let x_260;
-  x_260 = function(x_261, x_262) {
-    let x_263;
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Array, RT["poet::-stringifier"](x_251));
+  let x_261;
+  x_261 = function(x_262, x_263) {
     let x_264;
-    x_264 = [];
     let x_265;
-    x_265 = x_261[Symbol["iterator"]]();
+    x_265 = [];
     let x_266;
-    x_266 = x_265["next"]();
+    x_266 = x_262[Symbol["iterator"]]();
     let x_267;
+    x_267 = x_266["next"]();
+    let x_268;
     for (;;) {
-      let x_268;
-      x_268 = RT["poet::not"](x_266["done"]);
-      if (RT.__truthy(x_268)) {
-        ;
-      } else {
-        break;
-      };
       let x_269;
-      x_269 = x_266["value"];
-      x_266 = x_265["next"]();
-      x_267 = x_264["push"](RT["poet::stringify"](x_269, x_262));
+      x_269 = RT["poet::not"](x_267["done"]);
+      if (RT.__truthy(x_269)) {
+        ;
+      } else {
+        break;
+      };
+      let x_270;
+      x_270 = x_267["value"];
+      x_267 = x_266["next"]();
+      x_268 = x_265["push"](RT["poet::stringify"](x_270, x_263));
     };
-    x_263 = x_264;
-    return RT["poet::-str"]("(", x_263["join"](" "), ")");
+    x_264 = x_265;
+    return RT["poet::-str"]("(", x_264["join"](" "), ")");
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], RT["poet::List"], RT["poet::-stringifier"](x_260));
-  let x_270;
-  x_270 = function(x_271, x_272) {
-    let x_273;
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], RT["poet::List"], RT["poet::-stringifier"](x_261));
+  let x_271;
+  x_271 = function(x_272, x_273) {
     let x_274;
-    x_274 = [];
     let x_275;
-    x_275 = x_271["entries"]()[Symbol["iterator"]]();
+    x_275 = [];
     let x_276;
-    x_276 = x_275["next"]();
+    x_276 = x_272["entries"]()[Symbol["iterator"]]();
     let x_277;
+    x_277 = x_276["next"]();
+    let x_278;
     for (;;) {
-      let x_278;
-      x_278 = RT["poet::not"](x_276["done"]);
-      if (RT.__truthy(x_278)) {
-        ;
-      } else {
-        break;
-      };
       let x_279;
-      x_279 = x_276["value"];
-      x_276 = x_275["next"]();
-      x_277 = x_274["push"](RT["poet::stringify"](x_279, x_272));
+      x_279 = RT["poet::not"](x_277["done"]);
+      if (RT.__truthy(x_279)) {
+        ;
+      } else {
+        break;
+      };
+      let x_280;
+      x_280 = x_277["value"];
+      x_277 = x_276["next"]();
+      x_278 = x_275["push"](RT["poet::stringify"](x_280, x_273));
     };
-    x_273 = x_274;
-    return RT["poet::-str"]("#<js::Map ", x_273["join"](" "), ">");
+    x_274 = x_275;
+    return RT["poet::-str"]("#<js::Map ", x_274["join"](" "), ">");
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Map, RT["poet::-stringifier"](x_270));
-  let x_280;
-  x_280 = function(x_281, x_282) {
-    let x_283;
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Map, RT["poet::-stringifier"](x_271));
+  let x_281;
+  x_281 = function(x_282, x_283) {
     let x_284;
-    x_284 = [];
     let x_285;
-    x_285 = x_281["values"]()[Symbol["iterator"]]();
+    x_285 = [];
     let x_286;
-    x_286 = x_285["next"]();
+    x_286 = x_282["values"]()[Symbol["iterator"]]();
     let x_287;
+    x_287 = x_286["next"]();
+    let x_288;
     for (;;) {
-      let x_288;
-      x_288 = RT["poet::not"](x_286["done"]);
-      if (RT.__truthy(x_288)) {
-        ;
-      } else {
-        break;
-      };
       let x_289;
-      x_289 = x_286["value"];
-      x_286 = x_285["next"]();
-      x_287 = x_284["push"](RT["poet::stringify"](x_289, x_282));
+      x_289 = RT["poet::not"](x_287["done"]);
+      if (RT.__truthy(x_289)) {
+        ;
+      } else {
+        break;
+      };
+      let x_290;
+      x_290 = x_287["value"];
+      x_287 = x_286["next"]();
+      x_288 = x_285["push"](RT["poet::stringify"](x_290, x_283));
     };
-    x_283 = x_284;
-    return RT["poet::-str"]("#<js::Set ", x_283["join"](" "), ">");
+    x_284 = x_285;
+    return RT["poet::-str"]("#<js::Set ", x_284["join"](" "), ">");
   };
-  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Set, RT["poet::-stringifier"](x_280));
-  RT.__def("poet::str", function(...x_290) {
-    let x_291;
+  RT["poet::extend-generic-fn*"](RT["poet::stringify"], Set, RT["poet::-stringifier"](x_281));
+  RT.__def("poet::str", function(...x_291) {
     let x_292;
-    x_292 = [];
     let x_293;
-    x_293 = x_290[Symbol["iterator"]]();
+    x_293 = [];
     let x_294;
-    x_294 = x_293["next"]();
+    x_294 = x_291[Symbol["iterator"]]();
     let x_295;
+    x_295 = x_294["next"]();
+    let x_296;
     for (;;) {
-      let x_296;
-      x_296 = RT["poet::not"](x_294["done"]);
-      if (RT.__truthy(x_296)) {
-        ;
-      } else {
-        break;
-      };
       let x_297;
-      x_297 = x_294["value"];
-      x_294 = x_293["next"]();
-      let x_298;
-      if (RT.__truthy(RT["poet::string?"](x_297))) {
-        x_298 = x_297;
-      } else {
-        x_298 = RT["poet::stringify"](x_297);
-      };
-      x_295 = x_292["push"](x_298);
-    };
-    x_291 = x_292;
-    return x_291["join"]("");
-  });
-  RT.__def("poet::pr", function(...x_299) {
-    let x_300;
-    let x_301;
-    x_301 = [];
-    let x_302;
-    x_302 = x_299[Symbol["iterator"]]();
-    let x_303;
-    x_303 = x_302["next"]();
-    let x_304;
-    for (;;) {
-      let x_305;
-      x_305 = RT["poet::not"](x_303["done"]);
-      if (RT.__truthy(x_305)) {
+      x_297 = RT["poet::not"](x_295["done"]);
+      if (RT.__truthy(x_297)) {
         ;
       } else {
         break;
       };
+      let x_298;
+      x_298 = x_295["value"];
+      x_295 = x_294["next"]();
+      let x_299;
+      if (RT.__truthy(RT["poet::string?"](x_298))) {
+        x_299 = x_298;
+      } else {
+        x_299 = RT["poet::stringify"](x_298);
+      };
+      x_296 = x_293["push"](x_299);
+    };
+    x_292 = x_293;
+    return x_292["join"]("");
+  });
+  RT.__def("poet::pr", function(...x_300) {
+    let x_301;
+    let x_302;
+    x_302 = [];
+    let x_303;
+    x_303 = x_300[Symbol["iterator"]]();
+    let x_304;
+    x_304 = x_303["next"]();
+    let x_305;
+    for (;;) {
       let x_306;
-      x_306 = x_303["value"];
-      x_303 = x_302["next"]();
-      x_304 = x_301["push"](RT["poet::stringify"](x_306));
+      x_306 = RT["poet::not"](x_304["done"]);
+      if (RT.__truthy(x_306)) {
+        ;
+      } else {
+        break;
+      };
+      let x_307;
+      x_307 = x_304["value"];
+      x_304 = x_303["next"]();
+      x_305 = x_302["push"](RT["poet::stringify"](x_307));
     };
-    x_300 = x_301;
-    return RT["poet::*out*"](x_300["join"](" "));
+    x_301 = x_302;
+    return RT["poet::*out*"](x_301["join"](" "));
   });
-  RT.__def("poet::prn", function(...x_307) {
-    RT["poet::apply"](RT["poet::pr"], x_307);
+  RT.__def("poet::prn", function(...x_308) {
+    RT["poet::apply"](RT["poet::pr"], x_308);
     return RT["poet::*out*"]("\n");
   });
-  RT.__def("poet::print", function(...x_308) {
-    return RT["poet::*out*"](RT["poet::apply"](RT["poet::str"], x_308));
+  RT.__def("poet::print", function(...x_309) {
+    return RT["poet::*out*"](RT["poet::apply"](RT["poet::str"], x_309));
   });
-  RT.__def("poet::println", function(...x_309) {
-    RT["poet::apply"](RT["poet::print"], x_309);
+  RT.__def("poet::println", function(...x_310) {
+    RT["poet::apply"](RT["poet::print"], x_310);
     return RT["poet::*out*"]("\n");
   });
-  RT.__def("poet::pr-str", function(...x_310) {
-    let x_311;
-    x_311 = function() {
-      return RT["poet::apply"](RT["poet::pr"], x_310);
+  RT.__def("poet::pr-str", function(...x_311) {
+    let x_312;
+    x_312 = function() {
+      return RT["poet::apply"](RT["poet::pr"], x_311);
     };
-    return RT["poet::with-out-string"](x_311);
+    return RT["poet::with-out-string"](x_312);
   });
-  RT.__def("poet::with-out-string", function(x_312) {
-    let x_313;
-    x_313 = RT["poet::*out*"];
+  RT.__def("poet::with-out-string", function(x_313) {
     let x_314;
-    x_314 = [];
-    RT["poet::*out*"] = function(x_315) {
-      return x_314["push"](x_315);
+    x_314 = RT["poet::*out*"];
+    let x_315;
+    x_315 = [];
+    RT["poet::*out*"] = function(x_316) {
+      return x_315["push"](x_316);
     };
     try {
-      x_312();
-    } catch (x_316) {
-      throw x_316;
+      x_313();
+    } catch (x_317) {
+      throw x_317;
     } finally {
-      RT["poet::*out*"] = x_313;
+      RT["poet::*out*"] = x_314;
     };
-    return x_314["join"]("");
+    return x_315["join"]("");
   });
-  RT.__def("poet::-has-pair?", function(x_317, x_318, x_319) {
-    let x_320;
-    x_320 = false;
+  RT.__def("poet::-has-pair?", function(x_318, x_319, x_320) {
     let x_321;
-    x_321 = [];
+    x_321 = false;
     let x_322;
-    x_322 = x_319[Symbol["iterator"]]();
+    x_322 = [];
     let x_323;
-    x_323 = x_322["next"]();
+    x_323 = x_320[Symbol["iterator"]]();
     let x_324;
+    x_324 = x_323["next"]();
+    let x_325;
     for (;;) {
-      let x_325;
-      x_325 = RT["poet::not"](x_323["done"]);
-      if (RT.__truthy(x_325)) {
+      let x_326;
+      x_326 = RT["poet::not"](x_324["done"]);
+      if (RT.__truthy(x_326)) {
         ;
       } else {
         break;
       };
-      let x_326;
-      x_326 = x_323["value"];
-      x_323 = x_322["next"]();
       let x_327;
+      x_327 = x_324["value"];
+      x_324 = x_323["next"]();
       let x_328;
       let x_329;
-      x_329 = RT["poet::=="](x_326[0], x_317);
+      let x_330;
+      x_330 = RT["poet::=="](x_327[0], x_318);
+      if (RT.__truthy(x_330)) {
+        x_329 = RT["poet::=="](x_327[1], x_319);
+      } else {
+        x_329 = x_330;
+      };
       if (RT.__truthy(x_329)) {
-        x_328 = RT["poet::=="](x_326[1], x_318);
+        x_321 = true;
+        x_328 = x_321;
       } else {
-        x_328 = x_329;
+        x_328 = null;
       };
-      if (RT.__truthy(x_328)) {
-        x_320 = true;
-        x_327 = x_320;
-      } else {
-        x_327 = null;
-      };
-      x_324 = x_321["push"](x_327);
+      x_325 = x_322["push"](x_328);
     };
-    return x_320;
+    return x_321;
   });
-  RT.__def("poet::-iterable-compare", function(x_330, x_331, x_332) {
-    let x_333;
-    x_333 = x_332;
-    if (RT.__truthy(x_333)) {
-      x_332 = x_333;
-    } else {
-      x_332 = [];
-    };
-    x_332["push"]([x_330, x_331]);
+  RT.__def("poet::-iterable-compare", function(x_331, x_332, x_333) {
     let x_334;
-    x_334 = x_330[Symbol["iterator"]]();
+    x_334 = x_333;
+    if (RT.__truthy(x_334)) {
+      x_333 = x_334;
+    } else {
+      x_333 = [];
+    };
+    x_333["push"]([x_331, x_332]);
     let x_335;
     x_335 = x_331[Symbol["iterator"]]();
     let x_336;
-    x_336 = x_334["next"]();
+    x_336 = x_332[Symbol["iterator"]]();
     let x_337;
     x_337 = x_335["next"]();
     let x_338;
-    x_338 = true;
+    x_338 = x_336["next"]();
     let x_339;
+    x_339 = true;
+    let x_340;
     for (;;) {
-      let x_340;
       let x_341;
-      x_341 = x_338;
-      if (RT.__truthy(x_341)) {
-        let x_342;
-        x_342 = RT["poet::="](x_336["done"], false);
-        if (RT.__truthy(x_342)) {
-          x_340 = RT["poet::="](x_337["done"], false);
+      let x_342;
+      x_342 = x_339;
+      if (RT.__truthy(x_342)) {
+        let x_343;
+        x_343 = RT["poet::="](x_337["done"], false);
+        if (RT.__truthy(x_343)) {
+          x_341 = RT["poet::="](x_338["done"], false);
         } else {
-          x_340 = x_342;
+          x_341 = x_343;
         };
       } else {
-        x_340 = x_341;
+        x_341 = x_342;
       };
-      if (RT.__truthy(x_340)) {
+      if (RT.__truthy(x_341)) {
         ;
       } else {
         break;
       };
-      x_338 = RT["poet::="](x_336["value"], x_337["value"], x_332);
-      x_336 = x_334["next"]();
+      x_339 = RT["poet::="](x_337["value"], x_338["value"], x_333);
       x_337 = x_335["next"]();
-      x_339 = x_332["pop"]();
+      x_338 = x_336["next"]();
+      x_340 = x_333["pop"]();
     };
-    let x_343;
-    x_343 = x_338;
-    if (RT.__truthy(x_343)) {
-      let x_344;
-      x_344 = RT["poet::="](x_336["done"], true);
-      if (RT.__truthy(x_344)) {
-        return RT["poet::="](x_337["done"], true);
+    let x_344;
+    x_344 = x_339;
+    if (RT.__truthy(x_344)) {
+      let x_345;
+      x_345 = RT["poet::="](x_337["done"], true);
+      if (RT.__truthy(x_345)) {
+        return RT["poet::="](x_338["done"], true);
       } else {
-        return x_344;
+        return x_345;
       };
     } else {
-      return x_343;
+      return x_344;
     };
   });
-  let x_345;
-  x_345 = function(x_346, x_347) {
-    let x_348;
-    x_348 = RT["poet::instance?"](x_347, RT["poet::sym"]);
-    if (RT.__truthy(x_348)) {
-      return RT["poet::=="](x_346["name"], x_347["name"]);
+  let x_346;
+  x_346 = function(x_347, x_348) {
+    let x_349;
+    x_349 = RT["poet::instance?"](x_348, RT["poet::sym"]);
+    if (RT.__truthy(x_349)) {
+      return RT["poet::=="](x_347["name"], x_348["name"]);
     } else {
-      return x_348;
+      return x_349;
     };
   };
-  RT["poet::extend-generic-fn*"](RT["poet::="], RT["poet::sym"], x_345);
-  let x_349;
-  x_349 = function(x_350, x_351, x_352) {
-    let x_353;
-    x_353 = x_352;
-    if (RT.__truthy(x_353)) {
-      x_352 = x_353;
+  RT["poet::extend-generic-fn*"](RT["poet::="], RT["poet::sym"], x_346);
+  let x_350;
+  x_350 = function(x_351, x_352, x_353) {
+    let x_354;
+    x_354 = x_353;
+    if (RT.__truthy(x_354)) {
+      x_353 = x_354;
     } else {
-      x_352 = [];
+      x_353 = [];
     };
-    if (RT.__truthy(RT["poet::not"](RT["poet::array?"](x_351)))) {
+    if (RT.__truthy(RT["poet::not"](RT["poet::array?"](x_352)))) {
       return false;
     } else {
-      if (RT.__truthy(RT["poet::not="](x_350["length"], x_351["length"]))) {
+      if (RT.__truthy(RT["poet::not="](x_351["length"], x_352["length"]))) {
         return false;
       } else {
-        if (RT.__truthy(RT["poet::-has-pair?"](x_350, x_351, x_352))) {
+        if (RT.__truthy(RT["poet::-has-pair?"](x_351, x_352, x_353))) {
           return true;
         } else {
-          return RT["poet::-iterable-compare"](x_350, x_351, x_352);
+          return RT["poet::-iterable-compare"](x_351, x_352, x_353);
         };
       };
     };
   };
-  RT["poet::extend-generic-fn*"](RT["poet::="], Array, x_349);
-  let x_354;
-  x_354 = function(x_355, x_356, x_357) {
-    let x_358;
-    x_358 = x_357;
-    if (RT.__truthy(x_358)) {
-      x_357 = x_358;
+  RT["poet::extend-generic-fn*"](RT["poet::="], Array, x_350);
+  let x_355;
+  x_355 = function(x_356, x_357, x_358) {
+    let x_359;
+    x_359 = x_358;
+    if (RT.__truthy(x_359)) {
+      x_358 = x_359;
     } else {
-      x_357 = [];
+      x_358 = [];
     };
-    if (RT.__truthy(RT["poet::not"](RT["poet::list?"](x_356)))) {
+    if (RT.__truthy(RT["poet::not"](RT["poet::list?"](x_357)))) {
       return false;
     } else {
-      if (RT.__truthy(RT["poet::not="](x_355["size"], x_356["size"]))) {
+      if (RT.__truthy(RT["poet::not="](x_356["size"], x_357["size"]))) {
         return false;
       } else {
-        if (RT.__truthy(RT["poet::-has-pair?"](x_355, x_356, x_357))) {
+        if (RT.__truthy(RT["poet::-has-pair?"](x_356, x_357, x_358))) {
           return true;
         } else {
-          return RT["poet::-iterable-compare"](x_355, x_356, x_357);
+          return RT["poet::-iterable-compare"](x_356, x_357, x_358);
         };
       };
     };
   };
-  RT["poet::extend-generic-fn*"](RT["poet::="], RT["poet::List"], x_354);
-  RT.__def("poet::interleave", function(x_359, x_360) {
-    let x_361;
-    x_361 = [];
+  RT["poet::extend-generic-fn*"](RT["poet::="], RT["poet::List"], x_355);
+  RT.__def("poet::interleave", function(x_360, x_361) {
     let x_362;
-    x_362 = Math["max"](RT["poet::len"](x_359), RT["poet::len"](x_360));
+    x_362 = [];
     let x_363;
-    x_363 = x_359[Symbol["iterator"]]();
+    x_363 = Math["max"](RT["poet::len"](x_360), RT["poet::len"](x_361));
     let x_364;
     x_364 = x_360[Symbol["iterator"]]();
     let x_365;
-    x_365 = x_363["next"]()["value"];
+    x_365 = x_361[Symbol["iterator"]]();
     let x_366;
     x_366 = x_364["next"]()["value"];
     let x_367;
-    x_367 = [];
+    x_367 = x_365["next"]()["value"];
     let x_368;
-    x_368 = RT["poet::range"](0, x_362)[Symbol["iterator"]]();
+    x_368 = [];
     let x_369;
-    x_369 = x_368["next"]();
+    x_369 = RT["poet::range"](0, x_363)[Symbol["iterator"]]();
     let x_370;
+    x_370 = x_369["next"]();
+    let x_371;
     for (;;) {
-      let x_371;
-      x_371 = RT["poet::not"](x_369["done"]);
-      if (RT.__truthy(x_371)) {
+      let x_372;
+      x_372 = RT["poet::not"](x_370["done"]);
+      if (RT.__truthy(x_372)) {
         ;
       } else {
         break;
       };
-      let x_372;
-      x_372 = x_369["value"];
-      x_369 = x_368["next"]();
       let x_373;
-      x_361["push"](x_365);
-      x_361["push"](x_366);
-      x_365 = x_363["next"]()["value"];
+      x_373 = x_370["value"];
+      x_370 = x_369["next"]();
+      let x_374;
+      x_362["push"](x_366);
+      x_362["push"](x_367);
       x_366 = x_364["next"]()["value"];
-      x_373 = x_366;
-      x_370 = x_367["push"](x_373);
+      x_367 = x_365["next"]()["value"];
+      x_374 = x_367;
+      x_371 = x_368["push"](x_374);
     };
-    return x_361;
+    return x_362;
   });
-  RT.__def("poet::-get-meta-store", function(x_374) {
-    if (RT.__truthy(RT["poet::string?"](x_374))) {
-      return RT["poet::*metadata*"]["get"](x_374);
+  RT.__def("poet::-get-meta-store", function(x_375) {
+    if (RT.__truthy(RT["poet::string?"](x_375))) {
+      return RT["poet::*metadata*"]["get"](x_375);
     } else {
-      if (RT.__truthy(RT["poet::keyword?"](x_374))) {
-        return RT["poet::*metadata*"]["get"](x_374["name"]);
+      if (RT.__truthy(RT["poet::keyword?"](x_375))) {
+        return RT["poet::*metadata*"]["get"](x_375["name"]);
       } else {
         throw RT["poet::new"](Error, "meta store key must be a string or keyword");
       };
     };
   });
-  RT.__def("poet::get-meta", function(x_375, x_376) {
-    let x_377;
-    x_377 = RT["poet::-get-meta-store"](x_375);
-    if (RT.__truthy(x_377)) {
-      return x_377["get"](x_376);
+  RT.__def("poet::get-meta", function(x_376, x_377) {
+    let x_378;
+    x_378 = RT["poet::-get-meta-store"](x_376);
+    if (RT.__truthy(x_378)) {
+      return x_378["get"](x_377);
     } else {
       return null;
     };
   });
-  RT.__def("poet::macroexpand", function(x_378, x_379) {
-    let x_380;
-    x_380 = RT["__current_module"];
+  RT.__def("poet::macroexpand", function(x_379, x_380) {
     let x_381;
+    x_381 = RT["__current_module"];
     let x_382;
-    x_382 = x_379;
-    if (RT.__truthy(x_382)) {
-      x_381 = x_382;
+    let x_383;
+    x_383 = x_380;
+    if (RT.__truthy(x_383)) {
+      x_382 = x_383;
     } else {
-      x_381 = x_380;
+      x_382 = x_381;
     };
-    RT["__set_current_module"](x_381);
+    RT["__set_current_module"](x_382);
     try {
-      let x_383;
-      x_383 = RT["poet/expander/env::make-lexical-env-from-module"](RT["__current_module"]);
-      return RT["poet/expander::expand"](x_378, x_383);
-    } catch (x_384) {
-      throw x_384;
+      let x_384;
+      x_384 = RT["poet/expander/env::make-lexical-env-from-module"](RT["__current_module"]);
+      return RT["poet/expander::expand"](x_379, x_384);
+    } catch (x_385) {
+      throw x_385;
     } finally {
-      RT["__set_current_module"](x_380);
+      RT["__set_current_module"](x_381);
     };
   });
   if (RT.__truthy(RT["poet::*module*"])) {
@@ -1425,285 +1430,285 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
   } else {
     RT.__def("poet::*load-path*", []);
   };
-  let x_385;
-  x_385 = function() {
-    let x_386;
-    x_386 = function(x_387) {
-      let x_388;
-      x_388 = function(x_389, x_390, x_391) {
-        let x_392;
-        x_392 = false;
+  let x_386;
+  x_386 = function() {
+    let x_387;
+    x_387 = function(x_388) {
+      let x_389;
+      x_389 = function(x_390, x_391, x_392) {
         let x_393;
-        x_393 = null;
+        x_393 = false;
         let x_394;
-        x_394 = RT["poet::->array"](x_389);
-        if (RT.__truthy(RT["poet::not"](x_392))) {
-          if (RT.__truthy(RT["poet::instance?"](x_394, Array))) {
-            if (RT.__truthy(RT["poet::="](x_394["length"], 5))) {
-              let x_395;
-              x_395 = x_394[0];
+        x_394 = null;
+        let x_395;
+        x_395 = RT["poet::->array"](x_390);
+        if (RT.__truthy(RT["poet::not"](x_393))) {
+          if (RT.__truthy(RT["poet::instance?"](x_395, Array))) {
+            if (RT.__truthy(RT["poet::="](x_395["length"], 5))) {
               let x_396;
-              x_396 = x_394[1];
+              x_396 = x_395[0];
               let x_397;
-              x_397 = x_394[2];
+              x_397 = x_395[1];
               let x_398;
-              x_398 = x_394[3];
+              x_398 = x_395[2];
               let x_399;
-              x_399 = x_394[4];
-              x_392 = true;
+              x_399 = x_395[3];
               let x_400;
-              x_400 = RT["poet/expander/env::resolve"](x_396, x_391);
+              x_400 = x_395[4];
+              x_393 = true;
               let x_401;
+              x_401 = RT["poet/expander/env::resolve"](x_397, x_392);
               let x_402;
-              x_402 = [];
               let x_403;
+              x_403 = [];
               let x_404;
               let x_405;
-              x_405 = x_398;
-              if (RT.__truthy(x_405)) {
-                x_404 = x_405;
-              } else {
-                x_404 = [];
-              };
-              x_403 = RT["poet::-select-doc-params"](x_404, x_399)[Symbol["iterator"]]();
               let x_406;
-              x_406 = x_403["next"]();
+              x_406 = x_399;
+              if (RT.__truthy(x_406)) {
+                x_405 = x_406;
+              } else {
+                x_405 = [];
+              };
+              x_404 = RT["poet::-select-doc-params"](x_405, x_400)[Symbol["iterator"]]();
               let x_407;
+              x_407 = x_404["next"]();
+              let x_408;
               for (;;) {
-                let x_408;
-                x_408 = RT["poet::not"](x_406["done"]);
-                if (RT.__truthy(x_408)) {
+                let x_409;
+                x_409 = RT["poet::not"](x_407["done"]);
+                if (RT.__truthy(x_409)) {
                   ;
                 } else {
                   break;
                 };
-                let x_409;
-                x_409 = x_406["value"];
-                x_406 = x_403["next"]();
-                x_407 = x_402["push"](RT["poet::pr-str"](x_409));
+                let x_410;
+                x_410 = x_407["value"];
+                x_407 = x_404["next"]();
+                x_408 = x_403["push"](RT["poet::pr-str"](x_410));
               };
-              x_401 = x_402;
-              x_393 = Array["prototype"]["concat"]["apply"]([], [[x_400["name"]], x_401, [x_397]])["join"]("\n");
+              x_402 = x_403;
+              x_394 = Array["prototype"]["concat"]["apply"]([], [[x_401["name"]], x_402, [x_398]])["join"]("\n");
             } else {
             };
           } else {
           };
         } else {
         };
-        if (RT.__truthy(RT["poet::not"](x_392))) {
-          let x_410;
-          x_410 = x_394;
-          x_392 = true;
+        if (RT.__truthy(RT["poet::not"](x_393))) {
+          let x_411;
+          x_411 = x_395;
+          x_393 = true;
           throw RT["poet::new"](Error, "no pattern matched");
         } else {
         };
-        return x_393;
+        return x_394;
       };
-      return function(x_411, x_412) {
-        let x_413;
-        x_413 = RT["poet/expander/env::make-lexical-env-from-module"](x_387);
+      return function(x_412, x_413) {
         let x_414;
-        x_414 = RT["poet/expander/env::make-tag"](x_413);
+        x_414 = RT["poet/expander/env::make-lexical-env-from-module"](x_388);
         let x_415;
-        x_415 = RT["poet/expander/env::apply-tag"](x_411, x_414);
+        x_415 = RT["poet/expander/env::make-tag"](x_414);
         let x_416;
-        x_416 = x_388(x_415, x_414, x_412);
+        x_416 = RT["poet/expander/env::apply-tag"](x_412, x_415);
         let x_417;
-        x_417 = RT["poet/expander/env::apply-tag"](x_416, x_414);
-        return x_417;
+        x_417 = x_389(x_416, x_415, x_413);
+        let x_418;
+        x_418 = RT["poet/expander/env::apply-tag"](x_417, x_415);
+        return x_418;
       };
     };
-    return x_386("poet");
+    return x_387("poet");
   };
-  RT["__defmacro"]("poet::gen-doc-string", x_385);
-  RT.__def("poet::-select-doc-params", function(x_418, x_419) {
-    let x_420;
-    x_420 = RT["poet::->array"](x_418);
+  RT["__defmacro"]("poet::gen-doc-string", x_386);
+  RT.__def("poet::-select-doc-params", function(x_419, x_420) {
     let x_421;
-    x_421 = x_419;
-    if (RT.__truthy(RT["poet::="](x_421, RT["poet::keyword"]("none")))) {
-      return x_418;
+    x_421 = RT["poet::->array"](x_419);
+    let x_422;
+    x_422 = x_420;
+    if (RT.__truthy(RT["poet::="](x_422, RT["poet::keyword"]("none")))) {
+      return x_419;
     } else {
-      if (RT.__truthy(RT["poet::="](x_421, RT["poet::keyword"]("every-other")))) {
-        let x_422;
-        x_422 = [];
+      if (RT.__truthy(RT["poet::="](x_422, RT["poet::keyword"]("every-other")))) {
         let x_423;
-        x_423 = RT["poet::range"](0, RT["poet::len"](x_418), 2)[Symbol["iterator"]]();
+        x_423 = [];
         let x_424;
-        x_424 = x_423["next"]();
+        x_424 = RT["poet::range"](0, RT["poet::len"](x_419), 2)[Symbol["iterator"]]();
         let x_425;
+        x_425 = x_424["next"]();
+        let x_426;
         for (;;) {
-          let x_426;
-          x_426 = RT["poet::not"](x_424["done"]);
-          if (RT.__truthy(x_426)) {
+          let x_427;
+          x_427 = RT["poet::not"](x_425["done"]);
+          if (RT.__truthy(x_427)) {
             ;
           } else {
             break;
           };
-          let x_427;
-          x_427 = x_424["value"];
-          x_424 = x_423["next"]();
-          x_425 = x_422["push"](x_418[x_427]);
+          let x_428;
+          x_428 = x_425["value"];
+          x_425 = x_424["next"]();
+          x_426 = x_423["push"](x_419[x_428]);
         };
-        return x_422;
+        return x_423;
       } else {
-        if (RT.__truthy(RT["poet::="](x_421, RT["poet::keyword"]("patterns")))) {
+        if (RT.__truthy(RT["poet::="](x_422, RT["poet::keyword"]("patterns")))) {
           throw RT["poet::new"](Error, "patterns not implemented yet");
         } else {
-          throw RT["poet::new"](Error, RT["poet::str"]("fall-through on hint ", x_419));
+          throw RT["poet::new"](Error, RT["poet::str"]("fall-through on hint ", x_420));
         };
       };
     };
   });
-  RT["__retrieve_module"] = function(x_428) {
-    let x_429;
-    x_429 = RT["__modules"][x_428];
+  RT["__retrieve_module"] = function(x_429) {
     let x_430;
+    x_430 = RT["__modules"][x_429];
     let x_431;
-    x_431 = RT["poet::not"](x_429);
-    if (RT.__truthy(x_431)) {
-      x_430 = x_431;
+    let x_432;
+    x_432 = RT["poet::not"](x_430);
+    if (RT.__truthy(x_432)) {
+      x_431 = x_432;
     } else {
-      let x_432;
-      x_432 = RT["poet::not"](x_429["loading"]);
-      if (RT.__truthy(x_432)) {
-        x_430 = RT["poet::not"](x_429["ready"]);
+      let x_433;
+      x_433 = RT["poet::not"](x_430["loading"]);
+      if (RT.__truthy(x_433)) {
+        x_431 = RT["poet::not"](x_430["ready"]);
       } else {
-        x_430 = x_432;
+        x_431 = x_433;
       };
     };
-    if (RT.__truthy(x_430)) {
-      RT["__load_module"](x_428);
+    if (RT.__truthy(x_431)) {
+      RT["__load_module"](x_429);
     } else {
     };
-    return RT["__modules"][x_428];
+    return RT["__modules"][x_429];
   };
-  let x_433;
-  x_433 = RT["__import"];
-  if (RT.__truthy(x_433)) {
-    RT["__import"] = x_433;
+  let x_434;
+  x_434 = RT["__import"];
+  if (RT.__truthy(x_434)) {
+    RT["__import"] = x_434;
   } else {
-    RT["__import"] = function(x_434, x_435, x_436) {
-      RT["__ensure_module"](x_434);
-      return RT["__modules"][x_434]["imports"]["set"](x_435, RT["poet::record"](RT["poet::keyword"]("name"), x_435, RT["poet::keyword"]("prefix"), x_436));
+    RT["__import"] = function(x_435, x_436, x_437) {
+      RT["__ensure_module"](x_435);
+      return RT["__modules"][x_435]["imports"]["set"](x_436, RT["poet::record"](RT["poet::keyword"]("name"), x_436, RT["poet::keyword"]("prefix"), x_437));
     };
   };
-  let x_437;
-  x_437 = RT["__load_resource"];
-  if (RT.__truthy(x_437)) {
-    RT["__load_resource"] = x_437;
+  let x_438;
+  x_438 = RT["__load_resource"];
+  if (RT.__truthy(x_438)) {
+    RT["__load_resource"] = x_438;
   } else {
     RT["__load_resource"] = function() {
       throw RT["poet::new"](Error, "platform harness must set load_resource");
     };
   };
-  let x_438;
-  x_438 = RT["__load_poet_file"];
-  if (RT.__truthy(x_438)) {
-    RT["__load_poet_file"] = x_438;
+  let x_439;
+  x_439 = RT["__load_poet_file"];
+  if (RT.__truthy(x_439)) {
+    RT["__load_poet_file"] = x_439;
   } else {
     RT["__load_poet_file"] = function() {
       throw RT["poet::new"](Error, "platform harness must set load_poet_file");
     };
   };
-  let x_439;
-  x_439 = RT["__load_path"];
-  if (RT.__truthy(x_439)) {
-    RT["__load_path"] = x_439;
+  let x_440;
+  x_440 = RT["__load_path"];
+  if (RT.__truthy(x_440)) {
+    RT["__load_path"] = x_440;
   } else {
     RT["__load_path"] = [];
   };
-  RT["__add_load_path"] = function(x_440) {
-    if (RT.__truthy(RT["poet::="](RT["__load_path"]["indexOf"](x_440), -1))) {
-      return RT["__load_path"]["push"](x_440);
+  RT["__add_load_path"] = function(x_441) {
+    if (RT.__truthy(RT["poet::="](RT["__load_path"]["indexOf"](x_441), -1))) {
+      return RT["__load_path"]["push"](x_441);
     } else {
       return null;
     };
   };
-  RT["__set_current_module"] = function(x_441) {
+  RT["__set_current_module"] = function(x_442) {
     if (RT.__truthy(RT["poet::*release-build*"])) {
     } else {
-      if (RT.__truthy(RT["poet::not"](RT["poet::string?"](x_441)))) {
+      if (RT.__truthy(RT["poet::not"](RT["poet::string?"](x_442)))) {
         throw RT["poet::new"](Error, "__current_module must be a string");
       } else {
       };
     };
-    RT["__current_module"] = x_441;
+    RT["__current_module"] = x_442;
     return RT["__current_module"];
   };
-  RT["__load_module"] = function(x_442) {
+  RT["__load_module"] = function(x_443) {
     try {
-      let x_443;
-      x_443 = RT["__ensure_module"](x_442);
-      x_443["loading"] = true;
       let x_444;
-      x_444 = RT["__load_poet_file"](x_442);
+      x_444 = RT["__ensure_module"](x_443);
+      x_444["loading"] = true;
       let x_445;
-      x_445 = RT["poet/reader::make-reader"](x_444, RT["poet::str"](x_442, ".poet"));
+      x_445 = RT["__load_poet_file"](x_443);
       let x_446;
-      x_446 = RT["poet/reader::read-form"](x_445);
-      RT["__process_module_header"](x_446, x_442);
-      RT["__set_current_module"](x_442);
-      RT["poet/compiler::compile-and-eval"](RT["poet/reader::read-all*"](x_445), x_442, RT);
-      x_443["ready"] = true;
-      return x_443["ready"];
-    } catch (x_447) {
-      throw x_447;
+      x_446 = RT["poet/reader::make-reader"](x_445, RT["poet::str"](x_443, ".poet"));
+      let x_447;
+      x_447 = RT["poet/reader::read-form"](x_446);
+      RT["__process_module_header"](x_447, x_443);
+      RT["__set_current_module"](x_443);
+      RT["poet/compiler::compile-and-eval"](RT["poet/reader::read-all*"](x_446), x_443, RT);
+      x_444["ready"] = true;
+      return x_444["ready"];
+    } catch (x_448) {
+      throw x_448;
     } finally {
-      RT["__modules"][x_442]["loading"] = false;
+      RT["__modules"][x_443]["loading"] = false;
     };
   };
-  RT["__process_module_header"] = function(x_448, x_449) {
-    let x_450;
-    x_450 = RT["poet::first"](RT["poet::rest"](x_448));
-    if (RT.__truthy(RT["poet::not="](x_449, x_450["name"]))) {
-      throw RT["poet::new"](Error, RT["poet::str"]("expected ", x_449, ".poet to define ", x_449, " but found ", x_450));
+  RT["__process_module_header"] = function(x_449, x_450) {
+    let x_451;
+    x_451 = RT["poet::first"](RT["poet::rest"](x_449));
+    if (RT.__truthy(RT["poet::not="](x_450, x_451["name"]))) {
+      throw RT["poet::new"](Error, RT["poet::str"]("expected ", x_450, ".poet to define ", x_450, " but found ", x_451));
     } else {
     };
-    let x_451;
-    x_451 = RT["__ensure_module"](x_449);
     let x_452;
-    x_452 = RT["poet::rest"](RT["poet::rest"](x_448));
+    x_452 = RT["__ensure_module"](x_450);
     let x_453;
-    x_453 = [];
+    x_453 = RT["poet::rest"](RT["poet::rest"](x_449));
     let x_454;
-    x_454 = x_452[Symbol["iterator"]]();
+    x_454 = [];
     let x_455;
-    x_455 = x_454["next"]();
+    x_455 = x_453[Symbol["iterator"]]();
     let x_456;
+    x_456 = x_455["next"]();
+    let x_457;
     for (;;) {
-      let x_457;
-      x_457 = RT["poet::not"](x_455["done"]);
-      if (RT.__truthy(x_457)) {
+      let x_458;
+      x_458 = RT["poet::not"](x_456["done"]);
+      if (RT.__truthy(x_458)) {
         ;
       } else {
         break;
       };
-      let x_458;
-      x_458 = x_455["value"];
-      x_455 = x_454["next"]();
       let x_459;
+      x_459 = x_456["value"];
+      x_456 = x_455["next"]();
       let x_460;
-      x_460 = RT["poet::apply"](RT["poet::array"], x_458);
       let x_461;
-      x_461 = x_460[0];
-      if (RT.__truthy(RT["poet::="](x_461, RT["poet::keyword"]("use")))) {
-        let x_462;
-        x_462 = x_460[1]["name"];
-        RT["__retrieve_module"](x_462);
+      x_461 = RT["poet::apply"](RT["poet::array"], x_459);
+      let x_462;
+      x_462 = x_461[0];
+      if (RT.__truthy(RT["poet::="](x_462, RT["poet::keyword"]("use")))) {
         let x_463;
-        if (RT.__truthy(RT["poet::="](x_460[2], RT["poet::keyword"]("prefix")))) {
-          x_463 = RT["poet::record"](RT["poet::keyword"]("name"), x_462, RT["poet::keyword"]("prefix"), x_460[3]["name"]);
+        x_463 = x_461[1]["name"];
+        RT["__retrieve_module"](x_463);
+        let x_464;
+        if (RT.__truthy(RT["poet::="](x_461[2], RT["poet::keyword"]("prefix")))) {
+          x_464 = RT["poet::record"](RT["poet::keyword"]("name"), x_463, RT["poet::keyword"]("prefix"), x_461[3]["name"]);
         } else {
-          x_463 = RT["poet::record"](RT["poet::keyword"]("name"), x_462, RT["poet::keyword"]("prefix"), null);
+          x_464 = RT["poet::record"](RT["poet::keyword"]("name"), x_463, RT["poet::keyword"]("prefix"), null);
         };
-        x_459 = x_451["imports"]["set"](x_462, x_463);
+        x_460 = x_452["imports"]["set"](x_463, x_464);
       } else {
-        throw RT["poet::new"](Error, RT["poet::str"]("unsupported module header clause: ", x_458));
+        throw RT["poet::new"](Error, RT["poet::str"]("unsupported module header clause: ", x_459));
       };
-      x_456 = x_453["push"](x_459);
+      x_457 = x_454["push"](x_460);
     };
-    return x_451;
+    return x_452;
   };
   RT["__bootstrapped"] = true;
 })(RT);// begin poet/generic
