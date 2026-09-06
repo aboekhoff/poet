@@ -212,8 +212,8 @@
     (let [node (first nodes)
           ok (nodes->syntax (rest nodes) success)]
       (case node.type
-        :bind       `(let [,node.sym ,(project node.target node.path)] ,ok)
-        :bind-slice `(let [,node.sym (.slice ,(project node.target node.path) ,node.index)] ,ok)
+        :bind       `(poet::$$let [,node.sym ,(project node.target node.path)] ,ok)
+        :bind-slice `(poet::$$let [,node.sym (.slice ,(project node.target node.path) ,node.index)] ,ok)
         :check=     `(when (= ,(project node.target node.path) ,node.value) ,ok)
         :check>=    `(when (>= ,(project node.target node.path) ,node.value) ,ok)
         :check-type `(when (instance? ,(project node.target node.path) ,node.value) ,ok)

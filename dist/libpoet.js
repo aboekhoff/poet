@@ -4330,10 +4330,10 @@ if (RT.__modules) { RT.__modules['poet/match'].ready = true; }
       let x_134;
       x_134 = x_132["type"];
       if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("bind")))) {
-        return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("let")], [Array["prototype"]["concat"]["apply"]([], [[x_132["sym"]], [RT["poet/match::project"](x_132["target"], x_132["path"])]])], [x_133]]));
+        return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("poet::$$let")], [Array["prototype"]["concat"]["apply"]([], [[x_132["sym"]], [RT["poet/match::project"](x_132["target"], x_132["path"])]])], [x_133]]));
       } else {
         if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("bind-slice")))) {
-          return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("let")], [Array["prototype"]["concat"]["apply"]([], [[x_132["sym"]], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"](".slice")], [RT["poet/match::project"](x_132["target"], x_132["path"])], [x_132["index"]]]))]])], [x_133]]));
+          return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("poet::$$let")], [Array["prototype"]["concat"]["apply"]([], [[x_132["sym"]], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"](".slice")], [RT["poet/match::project"](x_132["target"], x_132["path"])], [x_132["index"]]]))]])], [x_133]]));
         } else {
           if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("check=")))) {
             return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("=")], [RT["poet/match::project"](x_132["target"], x_132["path"])], [x_132["value"]]]))], [x_133]]));
