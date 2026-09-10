@@ -1083,19 +1083,10 @@ return args.reduce((a, b) => a / b);
     (def m (js::RT.__ensure_module name))
     (def clauses (rest (rest header)))
     (for [clause clauses]
-      (def arr (apply array clause))
-      (case arr.0
-        :use
-        (let [importee arr.1.name]
-          (js::RT.__retrieve_module importee)
-          (def entry
-            (if (= arr.2 :prefix)
-              { :name importee :prefix arr.3.name}
-              { :name importee :prefix #nil}))
-          (.set m.imports importee entry))
-        ; default
-        (panic! (str "unsupported module header clause: " clause))))
-    m)
+      (def entry (apply object clause))
+      (set! entry.name entry.use.name)
+      (js::RT.__retrieve_module entry.use.name)
+      (.set m.imports entry.use.name entry)))
         
   js::RT.__bootstrapped 
   #t)

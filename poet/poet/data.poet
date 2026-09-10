@@ -1,6 +1,5 @@
 (defmodule poet/data
-  (:use poet)
-  (:use poet/generic))
+  (:use poet))
 
 (def -constructor-registry (new js::Set))
 

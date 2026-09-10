@@ -88,6 +88,7 @@
     "default dispatch"))
 
 (deftest "match-let"
+  #p (macroexpand '(match-let [(:props a b c) {:a 1 :b 2 :c 3}] (+ a b c)))
   (are
     (= (match-let [[a b c] [1 2 3]] (+ a b c)) 6)
     "match-let enables destructuring of arrays"
@@ -96,4 +97,7 @@
     "match-let enables standard binding as expected"
   
     (= (match-let [x 1 [y z] [1 1]] (+ x y z)) 3)
-    "match-let enables nested expressions with match-binding as expected"))
+    "match-let enables nested expressions with match-binding as expected"
+  
+    (= (match-let [(:props a b c) {:a 1 :b 2 :c 3}] (+ a b c)) 6)
+    "match-let enables props matching as expected"))
