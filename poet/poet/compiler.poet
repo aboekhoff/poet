@@ -1,11 +1,10 @@
 (defmodule poet/compiler
   (:use poet)
-  (:use poet/reader)
+  (:use poet/reader :prefix "r")
   (:use poet/compiler/linearizer :prefix "l")
   (:use poet/compiler/emitter :prefix "e"))
 
 (def strict "'use strict';\n")
-(def *log-emitted-js* #f)
 
 (def (macroexpand* sexp expansion-env)
   (poet/expander::expand sexp (poet/expander/env::make-lexical-env-from-module js::RT.__current_module)))
@@ -22,8 +21,6 @@
            (fn* [] 
              (e/emit-block block prelude))))
   (def wrapped (str "function init(RT) " js))
-  (when *log-emitted-js*
-    (println wrapped))
   wrapped)
 
 (def (compile-and-eval sexps expansion-env runtime)
@@ -34,35 +31,6 @@
     (def factory (new js::Function (str strict "return " js)))
     (def payload (factory))
     (payload runtime)))
-
-;; (def (compile-module name runtime)
-;;   (def m (.__retrieve_module runtime name))
-;;   (set! rt.__current_module name)
-;;   (def src (.__load_poet_file runtime name))
-;;   ;; convert module header to import stubs
-;;   (def sexps (read-all src))
-;;   (def header (first sexps))
-;;   (def body (rest sexps))
-;;   (def import-stubs (create-import-stubs-from-header header))
-;;   (def js (str 
-;;     "export const init = " 
-;;     (compile-top-level 
-;;       sexps 
-;;       (host-make-lexical-env-from-module name rt)
-
-;;       )))
-;;   js)
-
-;; this has file/io dependencies
-;; so it really can't be here in this state
-;; (def (write-module-artifact! root name js)
-;;   (def segs (.split name "/"))
-;;   (def filename (.. segs (dec segs.length)))
-;;   (set! segs (.slice segs 0 (dec segs.length)))
-;;   (def dest-dir (apply path.join root "artifacts" segs))
-;;   (fs.mkdirSync dest-dir { :recursive #t })
-;;   (def final-path (str (path.join dest-dir filename) ".poet.js"))
-;;   (fs.writeFileSync final-path js))
 
 (def (compile-and-eval-module name sandbox)
   (def m (get-or-load-module name))
@@ -79,3 +47,37 @@
   (def factory (new js::Function src))
   (def warhead (factory))
   (warhead sandbox))
+
+(def (compile-module name rt)
+  (def m (.__retrieve_module rt name))
+  (set! rt.__current_module name)
+  (def src (.__load_poet_file rt name))
+  (def sexps (r/read-all src))
+  (def header (first sexps))
+  (def body (rest sexps)) ;; skip module header)
+  (def stubs (create-import-stubs-from-header header))
+  (def bodyjs (compile-top-level body name stubs))
+  bodyjs)
+
+(def (create-import-stubs-from-header header)
+  (def out [])
+  (def modulename (first (rest header)))
+  (for [clause (rest (rest header))]
+    (def clause* (apply array clause))
+    (when (= clause*.0 :use)
+      (if (= clause*.2 :prefix)
+        (.push out 
+          (str 
+            "RT.__import('"
+            modulename
+            "', '" 
+            clause*.1 "', '" 
+            clause*.3 "');\n"))
+        (.push out 
+          (str 
+            "RT.__import('"
+            modulename
+            "', '" 
+            clause*.1 "', null);\n")))))
+  (.push out (str "if (RT.__modules) { RT.__modules['" modulename "'].ready = true; }\n"))
+  (str "\n" (.join out "")))

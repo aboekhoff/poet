@@ -15,9 +15,9 @@
     poet/expander/env
     poet/expander/syntax
     poet/match
-    poet/compiler
     poet/compiler/linearizer
-    poet/compiler/emitter])
+    poet/compiler/emitter
+    poet/compiler])
 
 (def (main config)
   (def dest (path.join config.project-root-dir "dist" "libpoet.next.js"))
