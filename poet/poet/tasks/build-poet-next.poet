@@ -23,42 +23,8 @@
   (def dest (path.join config.project-root-dir "dist" "libpoet.next.js"))
   (fs.writeFileSync dest "export const init = function(RT) {\n")
   (for [t compiler-targets]
-    (def js (compile-module t.name js::RT))
+    (def js (c/compile-module t.name js::RT))
     (def comment (str "// begin " t.name "\n"))
     (def res (str comment "(" js ")(RT);"))
     (fs.appendFileSync dest res))
   (fs.appendFileSync dest "\n}"))
-
-(def (compile-module name rt)
-  (def m (.__retrieve_module rt name))
-  (set! rt.__current_module name)
-  (def src (.__load_poet_file rt name))
-  (def sexps (r/read-all src))
-  (def header (first sexps))
-  (def body (rest sexps)) ;; skip module header)
-  (def stubs (create-import-stubs-from-header header))
-  (def bodyjs (c/compile-top-level body name stubs))
-  bodyjs)
-
-(def (create-import-stubs-from-header header)
-  (def out [])
-  (def modulename (first (rest header)))
-  (for [clause (rest (rest header))]
-    (def clause* (apply array clause))
-    (when (= clause*.0 :use)
-      (if (= clause*.2 :prefix)
-        (.push out 
-          (str 
-            "RT.__import('"
-            modulename
-            "', '" 
-            clause*.1 "', '" 
-            clause*.3 "');\n"))
-        (.push out 
-          (str 
-            "RT.__import('"
-            modulename
-            "', '" 
-            clause*.1 "', null);\n")))))
-  (.push out (str "if (RT.__modules) { RT.__modules['" modulename "'].ready = true; }\n"))
-  (str "\n" (.join out "")))
