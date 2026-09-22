@@ -44,10 +44,10 @@
   `(when-not ,success-var ,clause))
 
 (def (wrap-clauses target clauses)
-  `(let [,success-var #f
-         ,result-var #nil
-         ,target-var ,target]
-      ,@(for [clause clauses] (wrap-clause clause))
+  `(let* [,success-var #f
+          ,result-var #nil
+          ,target-var ,target]
+      ,@(for* [clause clauses] (wrap-clause clause))
       ,result-var))
 
 (def (lit? x)
@@ -64,7 +64,7 @@
     [{:type :check= :value pat :target target :path path}]
     
     (predicated-sym? pat)
-    (let [pair (split-predicated-sym pat tag)]
+    (let* [pair (split-predicated-sym pat tag)]
       (acat [{:type :predicate :sym pair.1 :target target :path path}]
             (compile-pattern pair.0 path tag target)))
 
@@ -132,7 +132,7 @@
     {:type :check>= :value n :target target :path `[,@path :length]})
   
   (def subchecks
-    (for [i (range n)]
+    (for* [i (range n)]
       (compile-pattern (. pat i) `[,@path ,i] tag target)))
 
   (def restvar (-gensym "slice"))  
@@ -156,7 +156,7 @@
     {:type :check= :value n :target target :path `[,@path :length]})
   
   (def subchecks
-    (for [i (range n)]
+    (for* [i (range n)]
       (compile-pattern (. pat i) `[,@path ,i] tag target)))
   
   `[,type-check 
@@ -166,7 +166,49 @@
 (def (project root path)
   (if (empty? path)
     root
-    `(.. ,root ,@(for [seg path] (if (keyword? seg) seg.name seg)))))
+    `(.. ,root ,@(for* [seg path] (if (keyword? seg) seg.name seg)))))
+
+(def (collect-clause target tokens tag idx)
+  (def pat (compile-pattern (. tokens idx) [] tag target))
+  (def clause 
+    #{
+       :pat pat
+       :success #nil}) 
+
+  (inc! idx)
+  (def done #f)
+  (while (not done)
+    (def delim (. tokens idx))
+    (def expr (. tokens (inc idx)))
+    (set! idx (+ idx 2))
+    (case delim
+      := 
+      (do
+        (set! done #t)
+        (set! clause.success expr))
+      
+      :do
+      (do
+        (set! done #t)
+        (set! clause.expr (apply list 'do (.slice tokens (dec idx))))
+        (set! idx (len tokens)))
+      
+      :when
+      (set! clause.pat (acat clause.pat {:type :when :expr expr}))
+      
+      :let
+      (set! clause.pat (acat clause.pat {:type :let :expr expr}))))  
+
+  {:clause clause :idx idx})
+  
+(def (collect-clauses target tokens tag)
+  (def idx 0)
+  (def clauses [])
+  (while (< idx (len tokens))
+    (def res (collect-clause target tokens tag idx))
+    (.push clauses res.clause)
+    (set! idx res.idx))
+  clauses)
 
 (defmacro* match [arg tag _]
   (def target (first (rest arg)))
@@ -187,12 +229,12 @@
           clauses 
           {:pattern (acat (compile-pattern pat [] tag target-var)) :success expr1}))
 
-      (and (= delim :where) (= delim2 :=))
+      (and (or (= delim :where) (= delim :when)) (= delim2 :=))
       (do
         (set! i (+ i 5))
         (.push 
           clauses 
-          {:pattern (acat (compile-pattern pat [] tag target-var) {:type :where :expr expr1}) :success expr2}))
+          {:pattern (acat (compile-pattern pat [] tag target-var) {:type :when :expr expr1}) :success expr2}))
       
       :else
       (panic! (str "unable to parse match clauses " forms))))
@@ -201,7 +243,7 @@
   (.push clauses {:pattern (acat (compile-pattern '_ [] tag target-var)) :success '(panic! "no pattern matched")})
   
   (def syntax-clauses 
-    (for [clause clauses]
+    (for* [clause clauses]
       (nodes->syntax clause.pattern (wrap-success clause.success))))
   
   (wrap-clauses target syntax-clauses))
@@ -209,16 +251,17 @@
 (def (nodes->syntax nodes success)
   (if (empty? nodes) 
     success
-    (let [node (first nodes)
-          ok (nodes->syntax (rest nodes) success)]
+    (let* [node (first nodes)
+           ok (nodes->syntax (rest nodes) success)]
       (case node.type
-        :bind       `(poet::$$let [,node.sym ,(project node.target node.path)] ,ok)
-        :bind-slice `(poet::$$let [,node.sym (.slice ,(project node.target node.path) ,node.index)] ,ok)
+        :bind       `(let* [,node.sym ,(project node.target node.path)] ,ok)
+        :bind-slice `(let* [,node.sym (.slice ,(project node.target node.path) ,node.index)] ,ok)
         :check=     `(when (= ,(project node.target node.path) ,node.value) ,ok)
         :check>=    `(when (>= ,(project node.target node.path) ,node.value) ,ok)
         :check-type `(when (instance? ,(project node.target node.path) ,node.value) ,ok)
         :predicate  `(when (,node.sym ,(project node.target node.path)) ,ok)
-        :where      `(when ,node.expr ,ok)
+        :when       `(when ,node.expr ,ok)
+        :let        `(let ,node.expr ,ok)
         ;; default
         (panic! (str "fallthrough in nodes->syntax on node " node))))))
   

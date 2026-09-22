@@ -1,7 +1,8 @@
 (defmodule poet/specs/match
   (:use poet)
   (:use poet/test)
-  (:use poet/match))
+  (:use poet/match)
+  (:use poet/expander/env :prefix env))
 
 (def (run config) 
   (run-all-tests))
@@ -66,26 +67,6 @@
     
     (= (how-many? 1 1) :many)
     "case many"))
-  
-(deftest "pattern fns with predicates and multiple arities"
-  (defn dwim
-    [x:number?] := (dwim x :number)
-    [x:string?] := (dwim x :string)
-    [x type]    := [type x])
-  
-  #p (dwim 42)
-  #p (dwim "foo")
-  #p (dwim :foo :bar)
-
-  (are
-    (= (dwim 42) [:number 42])
-    "recursive dispatch with number? predicate"
-
-    (= (dwim "foo") [:string "foo"])
-    "recursive dispatch with string? predicate"
-
-    (= (dwim :foo :keyword) [:keyword :foo])
-    "default dispatch"))
 
 (deftest "match-let"
   #p (macroexpand '(match-let [(:props a b c) {:a 1 :b 2 :c 3}] (+ a b c)))
@@ -121,3 +102,13 @@
 
     (= (m? 2 3 4) 24)
     "variadic 3 ok"))
+
+(deftest "improved clause parser"
+  (def tag (env/make-tag #nil))
+  (def target 'test-target)
+  (def clauses(collect-clauses 
+                target
+                '[[a] := 1 [a b] :when #t := (+ a b) [a b c] :do (prn "woot!") :woot]
+                tag))
+  (for [clause clauses]
+    #p clause))

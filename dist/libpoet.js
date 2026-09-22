@@ -3993,7 +3993,7 @@ if (RT.__modules) { RT.__modules['poet/match'].ready = true; }
       x_22 = x_19["push"](RT["poet/match::wrap-clause"](x_24));
     };
     x_18 = x_19;
-    return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("let")], [Array["prototype"]["concat"]["apply"]([], [[RT["poet/match::success-var"]], [false], [RT["poet/match::result-var"]], [null], [RT["poet/match::target-var"]], [x_16]])], x_18, [RT["poet/match::result-var"]]]));
+    return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("let*")], [Array["prototype"]["concat"]["apply"]([], [[RT["poet/match::success-var"]], [false], [RT["poet/match::result-var"]], [null], [RT["poet/match::target-var"]], [x_16]])], x_18, [RT["poet/match::result-var"]]]));
   });
   RT.__def("poet/match::lit?", function(x_25) {
     let x_26;
@@ -4221,133 +4221,212 @@ if (RT.__modules) { RT.__modules['poet/match'].ready = true; }
       return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("..")], [x_86], x_88]));
     };
   });
-  let x_96;
-  x_96 = function() {
-    let x_97;
-    x_97 = function(x_98) {
-      let x_99;
-      x_99 = function(x_100, x_101, x_102) {
-        let x_103;
-        x_103 = RT["poet::first"](RT["poet::rest"](x_100));
-        let x_104;
-        x_104 = RT["poet::apply"](RT["poet::array"], RT["poet::rest"](RT["poet::rest"](x_100)));
-        let x_105;
-        x_105 = [];
-        let x_106;
-        x_106 = 0;
-        let x_107;
-        for (;;) {
-          let x_108;
-          x_108 = RT["poet::<"](x_106, x_104["length"]);
-          if (RT.__truthy(x_108)) {
-            ;
-          } else {
-            break;
-          };
-          let x_109;
-          x_109 = x_104[x_106];
-          let x_110;
-          x_110 = x_104[RT["poet::+"](x_106, 1)];
-          let x_111;
-          x_111 = x_104[RT["poet::+"](x_106, 2)];
-          let x_112;
-          x_112 = x_104[RT["poet::+"](x_106, 3)];
-          let x_113;
-          x_113 = x_104[RT["poet::+"](x_106, 4)];
-          if (RT.__truthy(RT["poet::="](x_110, RT["poet::keyword"]("=")))) {
-            x_106 = RT["poet::+"](x_106, 3);
-            x_107 = x_105["push"](RT["poet::record"](RT["poet::keyword"]("pattern"), RT["poet/match::acat"](RT["poet/match::compile-pattern"](x_109, [], x_101, RT["poet/match::target-var"])), RT["poet::keyword"]("success"), x_111));
-          } else {
-            let x_114;
-            let x_115;
-            x_115 = RT["poet::="](x_110, RT["poet::keyword"]("where"));
-            if (RT.__truthy(x_115)) {
-              x_114 = RT["poet::="](x_112, RT["poet::keyword"]("="));
-            } else {
-              x_114 = x_115;
-            };
-            if (RT.__truthy(x_114)) {
-              x_106 = RT["poet::+"](x_106, 5);
-              x_107 = x_105["push"](RT["poet::record"](RT["poet::keyword"]("pattern"), RT["poet/match::acat"](RT["poet/match::compile-pattern"](x_109, [], x_101, RT["poet/match::target-var"]), RT["poet::record"](RT["poet::keyword"]("type"), RT["poet::keyword"]("where"), RT["poet::keyword"]("expr"), x_111)), RT["poet::keyword"]("success"), x_113));
-            } else {
-              throw RT["poet::new"](Error, RT["poet::str"]("unable to parse match clauses ", x_104));
-            };
-          };
-        };
-        x_105["push"](RT["poet::record"](RT["poet::keyword"]("pattern"), RT["poet/match::acat"](RT["poet/match::compile-pattern"](RT["poet::sym"]("_"), [], x_101, RT["poet/match::target-var"])), RT["poet::keyword"]("success"), RT["poet::list"](RT["poet::sym"]("panic!"), "no pattern matched")));
-        let x_116;
-        let x_117;
-        x_117 = [];
-        let x_118;
-        x_118 = x_105[Symbol["iterator"]]();
-        let x_119;
-        x_119 = x_118["next"]();
-        let x_120;
-        for (;;) {
-          let x_121;
-          x_121 = RT["poet::not"](x_119["done"]);
-          if (RT.__truthy(x_121)) {
-            ;
-          } else {
-            break;
-          };
-          let x_122;
-          x_122 = x_119["value"];
-          x_119 = x_118["next"]();
-          x_120 = x_117["push"](RT["poet/match::nodes->syntax"](x_122["pattern"], RT["poet/match::wrap-success"](x_122["success"])));
-        };
-        x_116 = x_117;
-        return RT["poet/match::wrap-clauses"](x_103, x_116);
+  RT.__def("poet/match::collect-clause", function(x_96, x_97, x_98, x_99) {
+    let x_100;
+    x_100 = RT["poet/match::compile-pattern"](x_97[x_99], [], x_98, x_96);
+    let x_101;
+    x_101 = RT["poet::object"](RT["poet::keyword"]("pat"), x_100, RT["poet::keyword"]("success"), null);
+    x_99 = RT["poet::inc"](x_99);
+    let x_102;
+    x_102 = false;
+    let x_103;
+    for (;;) {
+      let x_104;
+      x_104 = RT["poet::not"](x_102);
+      if (RT.__truthy(x_104)) {
+        ;
+      } else {
+        break;
       };
-      return function(x_123, x_124) {
-        let x_125;
-        x_125 = RT["poet/expander/env::make-lexical-env-from-module"](x_98);
-        let x_126;
-        x_126 = RT["poet/expander/env::make-tag"](x_125);
-        let x_127;
-        x_127 = RT["poet/expander/env::apply-tag"](x_123, x_126);
-        let x_128;
-        x_128 = x_99(x_127, x_126, x_124);
-        let x_129;
-        x_129 = RT["poet/expander/env::apply-tag"](x_128, x_126);
-        return x_129;
+      let x_105;
+      x_105 = x_97[x_99];
+      let x_106;
+      x_106 = x_97[RT["poet::inc"](x_99)];
+      x_99 = RT["poet::+"](x_99, 2);
+      let x_107;
+      x_107 = x_105;
+      if (RT.__truthy(RT["poet::="](x_107, RT["poet::keyword"]("=")))) {
+        x_102 = true;
+        x_101["success"] = x_106;
+        x_103 = x_101["success"];
+      } else {
+        if (RT.__truthy(RT["poet::="](x_107, RT["poet::keyword"]("do")))) {
+          x_102 = true;
+          x_101["expr"] = RT["poet::apply"](RT["poet::list"], RT["poet::sym"]("do"), x_97["slice"](RT["poet::dec"](x_99)));
+          x_99 = RT["poet::len"](x_97);
+          x_103 = x_99;
+        } else {
+          if (RT.__truthy(RT["poet::="](x_107, RT["poet::keyword"]("when")))) {
+            x_101["pat"] = RT["poet/match::acat"](x_101["pat"], RT["poet::record"](RT["poet::keyword"]("type"), RT["poet::keyword"]("when"), RT["poet::keyword"]("expr"), x_106));
+            x_103 = x_101["pat"];
+          } else {
+            if (RT.__truthy(RT["poet::="](x_107, RT["poet::keyword"]("let")))) {
+              x_101["pat"] = RT["poet/match::acat"](x_101["pat"], RT["poet::record"](RT["poet::keyword"]("type"), RT["poet::keyword"]("let"), RT["poet::keyword"]("expr"), x_106));
+              x_103 = x_101["pat"];
+            } else {
+              x_103 = null;
+            };
+          };
+        };
       };
     };
-    return x_97("poet/match");
-  };
-  RT["__defmacro"]("poet/match::match", x_96);
-  RT.__def("poet/match::nodes->syntax", function(x_130, x_131) {
-    if (RT.__truthy(RT["poet::empty?"](x_130))) {
-      return x_131;
-    } else {
-      let x_132;
-      x_132 = RT["poet::first"](x_130);
-      let x_133;
-      x_133 = RT["poet/match::nodes->syntax"](RT["poet::rest"](x_130), x_131);
-      let x_134;
-      x_134 = x_132["type"];
-      if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("bind")))) {
-        return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("poet::$$let")], [Array["prototype"]["concat"]["apply"]([], [[x_132["sym"]], [RT["poet/match::project"](x_132["target"], x_132["path"])]])], [x_133]]));
+    return RT["poet::record"](RT["poet::keyword"]("clause"), x_101, RT["poet::keyword"]("idx"), x_99);
+  });
+  RT.__def("poet/match::collect-clauses", function(x_108, x_109, x_110) {
+    let x_111;
+    x_111 = 0;
+    let x_112;
+    x_112 = [];
+    let x_113;
+    for (;;) {
+      let x_114;
+      x_114 = RT["poet::<"](x_111, RT["poet::len"](x_109));
+      if (RT.__truthy(x_114)) {
+        ;
       } else {
-        if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("bind-slice")))) {
-          return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("poet::$$let")], [Array["prototype"]["concat"]["apply"]([], [[x_132["sym"]], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"](".slice")], [RT["poet/match::project"](x_132["target"], x_132["path"])], [x_132["index"]]]))]])], [x_133]]));
-        } else {
-          if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("check=")))) {
-            return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("=")], [RT["poet/match::project"](x_132["target"], x_132["path"])], [x_132["value"]]]))], [x_133]]));
+        break;
+      };
+      let x_115;
+      x_115 = RT["poet/match::collect-clause"](x_108, x_109, x_110, x_111);
+      x_112["push"](x_115["clause"]);
+      x_111 = x_115["idx"];
+      x_113 = x_111;
+    };
+    return x_112;
+  });
+  let x_116;
+  x_116 = function() {
+    let x_117;
+    x_117 = function(x_118) {
+      let x_119;
+      x_119 = function(x_120, x_121, x_122) {
+        let x_123;
+        x_123 = RT["poet::first"](RT["poet::rest"](x_120));
+        let x_124;
+        x_124 = RT["poet::apply"](RT["poet::array"], RT["poet::rest"](RT["poet::rest"](x_120)));
+        let x_125;
+        x_125 = [];
+        let x_126;
+        x_126 = 0;
+        let x_127;
+        for (;;) {
+          let x_128;
+          x_128 = RT["poet::<"](x_126, x_124["length"]);
+          if (RT.__truthy(x_128)) {
+            ;
           } else {
-            if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("check>=")))) {
-              return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"](">=")], [RT["poet/match::project"](x_132["target"], x_132["path"])], [x_132["value"]]]))], [x_133]]));
+            break;
+          };
+          let x_129;
+          x_129 = x_124[x_126];
+          let x_130;
+          x_130 = x_124[RT["poet::+"](x_126, 1)];
+          let x_131;
+          x_131 = x_124[RT["poet::+"](x_126, 2)];
+          let x_132;
+          x_132 = x_124[RT["poet::+"](x_126, 3)];
+          let x_133;
+          x_133 = x_124[RT["poet::+"](x_126, 4)];
+          if (RT.__truthy(RT["poet::="](x_130, RT["poet::keyword"]("=")))) {
+            x_126 = RT["poet::+"](x_126, 3);
+            x_127 = x_125["push"](RT["poet::record"](RT["poet::keyword"]("pattern"), RT["poet/match::acat"](RT["poet/match::compile-pattern"](x_129, [], x_121, RT["poet/match::target-var"])), RT["poet::keyword"]("success"), x_131));
+          } else {
+            let x_134;
+            let x_135;
+            let x_136;
+            x_136 = RT["poet::="](x_130, RT["poet::keyword"]("where"));
+            if (RT.__truthy(x_136)) {
+              x_135 = x_136;
             } else {
-              if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("check-type")))) {
-                return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("instance?")], [RT["poet/match::project"](x_132["target"], x_132["path"])], [x_132["value"]]]))], [x_133]]));
+              x_135 = RT["poet::="](x_130, RT["poet::keyword"]("when"));
+            };
+            if (RT.__truthy(x_135)) {
+              x_134 = RT["poet::="](x_132, RT["poet::keyword"]("="));
+            } else {
+              x_134 = x_135;
+            };
+            if (RT.__truthy(x_134)) {
+              x_126 = RT["poet::+"](x_126, 5);
+              x_127 = x_125["push"](RT["poet::record"](RT["poet::keyword"]("pattern"), RT["poet/match::acat"](RT["poet/match::compile-pattern"](x_129, [], x_121, RT["poet/match::target-var"]), RT["poet::record"](RT["poet::keyword"]("type"), RT["poet::keyword"]("when"), RT["poet::keyword"]("expr"), x_131)), RT["poet::keyword"]("success"), x_133));
+            } else {
+              throw RT["poet::new"](Error, RT["poet::str"]("unable to parse match clauses ", x_124));
+            };
+          };
+        };
+        x_125["push"](RT["poet::record"](RT["poet::keyword"]("pattern"), RT["poet/match::acat"](RT["poet/match::compile-pattern"](RT["poet::sym"]("_"), [], x_121, RT["poet/match::target-var"])), RT["poet::keyword"]("success"), RT["poet::list"](RT["poet::sym"]("panic!"), "no pattern matched")));
+        let x_137;
+        let x_138;
+        x_138 = [];
+        let x_139;
+        x_139 = x_125[Symbol["iterator"]]();
+        let x_140;
+        x_140 = x_139["next"]();
+        let x_141;
+        for (;;) {
+          let x_142;
+          x_142 = RT["poet::not"](x_140["done"]);
+          if (RT.__truthy(x_142)) {
+            ;
+          } else {
+            break;
+          };
+          let x_143;
+          x_143 = x_140["value"];
+          x_140 = x_139["next"]();
+          x_141 = x_138["push"](RT["poet/match::nodes->syntax"](x_143["pattern"], RT["poet/match::wrap-success"](x_143["success"])));
+        };
+        x_137 = x_138;
+        return RT["poet/match::wrap-clauses"](x_123, x_137);
+      };
+      return function(x_144, x_145) {
+        let x_146;
+        x_146 = RT["poet/expander/env::make-lexical-env-from-module"](x_118);
+        let x_147;
+        x_147 = RT["poet/expander/env::make-tag"](x_146);
+        let x_148;
+        x_148 = RT["poet/expander/env::apply-tag"](x_144, x_147);
+        let x_149;
+        x_149 = x_119(x_148, x_147, x_145);
+        let x_150;
+        x_150 = RT["poet/expander/env::apply-tag"](x_149, x_147);
+        return x_150;
+      };
+    };
+    return x_117("poet/match");
+  };
+  RT["__defmacro"]("poet/match::match", x_116);
+  RT.__def("poet/match::nodes->syntax", function(x_151, x_152) {
+    if (RT.__truthy(RT["poet::empty?"](x_151))) {
+      return x_152;
+    } else {
+      let x_153;
+      x_153 = RT["poet::first"](x_151);
+      let x_154;
+      x_154 = RT["poet/match::nodes->syntax"](RT["poet::rest"](x_151), x_152);
+      let x_155;
+      x_155 = x_153["type"];
+      if (RT.__truthy(RT["poet::="](x_155, RT["poet::keyword"]("bind")))) {
+        return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("let*")], [Array["prototype"]["concat"]["apply"]([], [[x_153["sym"]], [RT["poet/match::project"](x_153["target"], x_153["path"])]])], [x_154]]));
+      } else {
+        if (RT.__truthy(RT["poet::="](x_155, RT["poet::keyword"]("bind-slice")))) {
+          return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("let*")], [Array["prototype"]["concat"]["apply"]([], [[x_153["sym"]], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"](".slice")], [RT["poet/match::project"](x_153["target"], x_153["path"])], [x_153["index"]]]))]])], [x_154]]));
+        } else {
+          if (RT.__truthy(RT["poet::="](x_155, RT["poet::keyword"]("check=")))) {
+            return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("=")], [RT["poet/match::project"](x_153["target"], x_153["path"])], [x_153["value"]]]))], [x_154]]));
+          } else {
+            if (RT.__truthy(RT["poet::="](x_155, RT["poet::keyword"]("check>=")))) {
+              return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"](">=")], [RT["poet/match::project"](x_153["target"], x_153["path"])], [x_153["value"]]]))], [x_154]]));
+            } else {
+              if (RT.__truthy(RT["poet::="](x_155, RT["poet::keyword"]("check-type")))) {
+                return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("instance?")], [RT["poet/match::project"](x_153["target"], x_153["path"])], [x_153["value"]]]))], [x_154]]));
               } else {
-                if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("predicate")))) {
-                  return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[x_132["sym"]], [RT["poet/match::project"](x_132["target"], x_132["path"])]]))], [x_133]]));
+                if (RT.__truthy(RT["poet::="](x_155, RT["poet::keyword"]("predicate")))) {
+                  return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[x_153["sym"]], [RT["poet/match::project"](x_153["target"], x_153["path"])]]))], [x_154]]));
                 } else {
-                  if (RT.__truthy(RT["poet::="](x_134, RT["poet::keyword"]("where")))) {
-                    return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [x_132["expr"]], [x_133]]));
+                  if (RT.__truthy(RT["poet::="](x_155, RT["poet::keyword"]("when")))) {
+                    return RT["poet::apply"](RT["poet::list"], Array["prototype"]["concat"]["apply"]([], [[RT["poet::sym"]("when")], [x_153["expr"]], [x_154]]));
                   } else {
-                    throw RT["poet::new"](Error, RT["poet::str"]("fallthrough in nodes->syntax on node ", x_132));
+                    throw RT["poet::new"](Error, RT["poet::str"]("fallthrough in nodes->syntax on node ", x_153));
                   };
                 };
               };
