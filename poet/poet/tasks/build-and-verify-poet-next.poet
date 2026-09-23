@@ -10,22 +10,29 @@
 (def (main config)
   (def dest-dir (path.join config.project-root-dir "dist"))
   (def next-path (path.join dest-dir "libpoet.next.js"))
-  (def tmp-path (path.join dest-dir "libpoet.next.1.js"))
-  
+  (def next-1-path (path.join dest-dir "libpoet.next.1.js"))
+  (def next-2-path (path.join dest-dir "libpoet.next.2.js"))
+
   (try
     (do 
       (println "building poet.next.js")
       (cp.execSync "poet :build-poet-next" {:stdio "inherit"})
       
       (println "creating temporary copy of poet.next.js at poet.next.1.js")
-      (fs.copyFileSync next-path tmp-path)
+      (fs.copyFileSync next-path next-1-path)
       
       (println "building poet.next.js with poet.next.js")
       (cp.execSync "poet-next :build-poet-next")
       
+      (println "creating temporary coy of poet.next.js (compiled by poet-next) at poet.next.2.js")
+      (fs.copyFileSync next-path next-2-path)
+
+      (println "building poet.enxt.js with poet.next.js (compiled by poet-next)")
+      (cp.execSync "poet-next :build-poet-next")
+
       (println "comparing output byte strings for exact equality")
       (def file-1 (fs.readFileSync next-path "utf8"))
-      (def file-2 (fs.readFileSync tmp-path "utf8"))
+      (def file-2 (fs.readFileSync next-2-path "utf8"))
       
       (def lines1 (.split file-1 (js::RegExp "\\r?\\n")))
       (def lines2 (.split file-2 (js::RegExp "\\r?\\n")))
@@ -45,7 +52,8 @@
 
       (if equal
         (do (println "outputs are identical") 
-            (fs.unlinkSync tmp-path))
+            (fs.unlinkSync next-1-path)
+            (fs.unlinkSync next-2-path))
         (println "outputs are not identical"))) 
     :catch err
     (do 
