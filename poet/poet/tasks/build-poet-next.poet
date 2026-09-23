@@ -23,7 +23,6 @@
   (def dest (path.join config.project-root-dir "dist" "libpoet.next.js"))
   (fs.writeFileSync dest "export const init = function(RT) {\n")
   (for [t compiler-targets]
-    #p t
     (def js (c/compile-module t.name js::RT))
     (def comment (str "// begin " t.name "\n"))
     (def res (str comment "(" js ")(RT);"))

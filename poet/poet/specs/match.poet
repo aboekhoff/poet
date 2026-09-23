@@ -114,41 +114,24 @@
     #p clause))
 
 (deftest "overloaded def with when, let, and do clauses"
-  #p (macroexpand '(def mess
-                     [x] :when (> x 5) := :high
-                     [x] :when (< x 5) := :low
-                     [5]               := :just-right
-                     [a b]             := :too-many
-                     [a b c]           :do :way-too-many))
-  
   (def mess
-    [x] :when (> x 5) := :high
-    [x] :when (< x 5) := :low
-    [5]               := :just-right
-    [a b]             := :too-many
-    [a b c]           := :way-too-many
-    [a b c : ds]      := :ffs))
-
-(deftest ":let and :do examples"
-  (def f1 [x] :do
-    (prn x)
-    (prn (* x x))
-    (* x x)))
-
-(def sum
-  []         := 0
-  [x]        := x
-  [x y]      := (+ x y)
-  [x y : zs] := (apply + x y zs))
-
-#p (sum 1)
-#p (sum 1 2 3 4 5)
-
-(def with-let
-  [x] :let [y (* x x)] :when (< y 10) := :sqr-less-than-10
-  [x] := :sqr-gte-10)
-
-#p (with-let 1)
-#p (with-let 2)
-#p (with-let 3)
-#p (with-let 4)
+    [x] :when (> x 5)      := 1
+    [x] :when (< x 5)      := 10
+    [5]                    := 5
+    [a b] :let [c (+ a b)] := c
+    [a b c]                :do (* a b c))
+  (are
+    (= (mess 0) 10) 
+    "case 1"
+    
+    (= (mess 20) 1) 
+    "case 2"
+    
+    (= (mess 5) 5) 
+    "case 3"
+    
+    (= (mess 1 2) 3) 
+    "case 4"
+    
+    (= (mess 1 2 3) 6) 
+    "case 5"))

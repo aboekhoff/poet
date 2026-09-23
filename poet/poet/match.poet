@@ -197,7 +197,10 @@
       (set! clause.pattern (acat clause.pattern {:type :when :expr expr}))
       
       :let
-      (set! clause.pattern (acat clause.pattern {:type :let :expr expr}))))  
+      (set! clause.pattern (acat clause.pattern {:type :let :expr expr}))  
+
+      ;;default
+      (panic! (str "invalid match delimiter " delim))))
 
   {:clause clause :idx idx})
   

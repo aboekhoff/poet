@@ -29,6 +29,15 @@
        (.has special-names form.name)))
 
 (def (expand form env)
+  (def src-pos #nil)
+  (when (or (list? form) (array? form) (sym? form))
+    (set! src-pos (get-meta :poet/reader::source form)))
+  (def form* (expand* form env))
+  (when src-pos
+    (set-meta! :poet/reader::source form* src-pos))
+  form*)
+
+(def (expand* form env)
   (cond
     (list? form)
     (expand-list form env)

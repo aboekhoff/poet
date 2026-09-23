@@ -6,6 +6,8 @@
 
 (def strict "'use strict';\n")
 
+(def *last-source-position* #nil)
+
 (def (macroexpand* sexp expansion-env)
   (poet/expander::expand sexp (poet/expander/env::make-lexical-env-from-module js::RT.__current_module)))
   
@@ -25,17 +27,25 @@
 
 (def (compile-and-eval sexps expansion-env runtime)
   (for [sexp sexps]
-    (def js (compile-top-level [sexp] expansion-env))
-    (when *log-emitted-js*
-      (println js))
-    (def factory (new js::Function (str strict "return " js)))
-    (def payload (factory))
-    (payload runtime)))
-
+    (def src-pos (get-meta :poet/reader::source sexp))
+    (try
+      (do
+        (def js (compile-top-level [sexp] expansion-env))
+        (def factory (new js::Function (str strict "return " js)))
+        (def payload (factory))
+        (payload runtime))
+      :catch err
+      (do
+        (print "error on form ")
+        (pr sexp)
+        (print " at ")
+        (prn src-pos)
+        (throw! err)))))
+      
 (def (compile-and-eval-module name sandbox)
   (def m (get-or-load-module name))
   (def source-string (*load-resource* (str name ".poet")))  
-  (def sexps (read source-string))
+  (def sexps (r/read-all source-string name))
   (def all-side-effects [])
   (l/reset-gensyms)
   (for [sexp (rest sexps)]
