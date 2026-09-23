@@ -172,7 +172,7 @@
   (def pat (compile-pattern (. tokens idx) [] tag target))
   (def clause 
     #{
-       :pat pat
+       :pattern pat
        :success #nil}) 
 
   (inc! idx)
@@ -190,14 +190,14 @@
       :do
       (do
         (set! done #t)
-        (set! clause.expr (apply list 'do (.slice tokens (dec idx))))
+        (set! clause.success (apply list 'do (.slice tokens (dec idx))))
         (set! idx (len tokens)))
       
       :when
-      (set! clause.pat (acat clause.pat {:type :when :expr expr}))
+      (set! clause.pattern (acat clause.pattern {:type :when :expr expr}))
       
       :let
-      (set! clause.pat (acat clause.pat {:type :let :expr expr}))))  
+      (set! clause.pattern (acat clause.pattern {:type :let :expr expr}))))  
 
   {:clause clause :idx idx})
   
@@ -213,40 +213,49 @@
 (defmacro* match [arg tag _]
   (def target (first (rest arg)))
   (def forms (apply array (rest (rest arg))))
-  (def clauses [])
-  (def i 0)
-  (while (< i forms.length)
-    (def pat (. forms i))
-    (def delim (. forms (+ i 1)))
-    (def expr1 (. forms (+ i 2)))
-    (def delim2 (. forms (+ i 3)))
-    (def expr2 (. forms (+ i 4)))
-    (cond
-      (= delim :=)
-      (do 
-        (set! i (+ i 3))
-        (.push 
-          clauses 
-          {:pattern (acat (compile-pattern pat [] tag target-var)) :success expr1}))
-
-      (and (or (= delim :where) (= delim :when)) (= delim2 :=))
-      (do
-        (set! i (+ i 5))
-        (.push 
-          clauses 
-          {:pattern (acat (compile-pattern pat [] tag target-var) {:type :when :expr expr1}) :success expr2}))
-      
-      :else
-      (panic! (str "unable to parse match clauses " forms))))
-
-  ;; TODO/add a wildcard check before adding this default pattern
-  (.push clauses {:pattern (acat (compile-pattern '_ [] tag target-var)) :success '(panic! "no pattern matched")})
-  
+  (def clauses (collect-clauses target-var forms tag))
   (def syntax-clauses 
     (for* [clause clauses]
       (nodes->syntax clause.pattern (wrap-success clause.success))))
-  
   (wrap-clauses target syntax-clauses))
+
+;; (defmacro* match [arg tag _]
+;;   (def target (first (rest arg)))
+;;   (def forms (apply array (rest (rest arg))))
+;;   (def clauses [])
+;;   (def i 0)
+;;   (while (< i forms.length)
+;;     (def pat (. forms i))
+;;     (def delim (. forms (+ i 1)))
+;;     (def expr1 (. forms (+ i 2)))
+;;     (def delim2 (. forms (+ i 3)))
+;;     (def expr2 (. forms (+ i 4)))
+;;     (cond
+;;       (= delim :=)
+;;       (do 
+;;         (set! i (+ i 3))
+;;         (.push 
+;;           clauses 
+;;           {:pattern (acat (compile-pattern pat [] tag target-var)) :success expr1}))
+
+;;       (and (or (= delim :where) (= delim :when)) (= delim2 :=))
+;;       (do
+;;         (set! i (+ i 5))
+;;         (.push 
+;;           clauses 
+;;           {:pattern (acat (compile-pattern pat [] tag target-var) {:type :when :expr expr1}) :success expr2}))
+      
+;;       :else
+;;       (panic! (str "unable to parse match clauses " forms))))
+
+;;   ;; TODO/add a wildcard check before adding this default pattern
+;;   (.push clauses {:pattern (acat (compile-pattern '_ [] tag target-var)) :success '(panic! "no pattern matched")})
+  
+;;   (def syntax-clauses 
+;;     (for* [clause clauses]
+;;       (nodes->syntax clause.pattern (wrap-success clause.success))))
+  
+;;   (wrap-clauses target syntax-clauses))
 
 (def (nodes->syntax nodes success)
   (if (empty? nodes) 
