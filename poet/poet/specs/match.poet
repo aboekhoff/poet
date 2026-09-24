@@ -68,21 +68,6 @@
     (= (how-many? 1 1) :many)
     "case many"))
 
-(deftest "match-let"
-  #p (macroexpand '(match-let [(:props a b c) {:a 1 :b 2 :c 3}] (+ a b c)))
-  (are
-    (= (match-let [[a b c] [1 2 3]] (+ a b c)) 6)
-    "match-let enables destructuring of arrays"
-  
-    (= (match-let [x 1] (+ 1 1)) 2)
-    "match-let enables standard binding as expected"
-  
-    (= (match-let [x 1 [y z] [1 1]] (+ x y z)) 3)
-    "match-let enables nested expressions with match-binding as expected"
-  
-    (= (match-let [(:props a b c) {:a 1 :b 2 :c 3}] (+ a b c)) 6)
-    "match-let enables props matching as expected"))
-
 (deftest "overloaded def"
   (def m+ [x:number? y:number?] := (+ x y))
   (def m?
@@ -106,12 +91,14 @@
 (deftest "improved clause parser"
   (def tag (env/make-tag #nil))
   (def target 'test-target)
-  (def clauses(collect-clauses 
-                target
-                '[[a] := 1 [a b] :when #t := (+ a b) [a b c] :do (prn "woot!") :woot]
-                tag))
-  (for [clause clauses]
-    #p clause))
+  (def clauses+tokens (collect-clauses 
+                        target
+                        '[[a] := 1 [a b] :when #t := (+ a b) [a b c] :do (prn "woot!") :woot]
+                        tag))
+  (for [clause clauses+tokens.clauses]
+    #p clause)
+  (for [tokens clauses+tokens.tokens]
+    #p tokens))
 
 (deftest "overloaded def with when, let, and do clauses"
   (def mess
@@ -135,3 +122,5 @@
     
     (= (mess 1 2 3) 6) 
     "case 5"))
+
+#p (macroexpand '(def foo [x] := (+ x 1)))

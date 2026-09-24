@@ -168,13 +168,19 @@
     root
     `(.. ,root ,@(for* [seg path] (if (keyword? seg) seg.name seg)))))
 
+(def (make-failure-clause pats)
+  (def pat-string (.join (.map pats (fn* [x] (pr-str x))) "\n"))
+  (def success
+    `(panic! (str "no patterns matched input `" wildcard "` among\n" ,pat-string)))
+  {:pattern [{:type :bind :sym 'wildcard :target target-var :path []}]
+   :success success})
+
 (def (collect-clause target tokens tag idx)
   (def pat (compile-pattern (. tokens idx) [] tag target))
+  (def tokens* [(. tokens idx)])
   (def clause 
-    #{
-       :pattern pat
-       :success #nil}) 
-
+    #{:pattern pat
+      :success #nil}) 
   (inc! idx)
   (def done #f)
   (while (not done)
@@ -194,71 +200,46 @@
         (set! idx (len tokens)))
       
       :when
-      (set! clause.pattern (acat clause.pattern {:type :when :expr expr}))
+      (set! clause.pattern (acat clause.pattern [{:type :when :expr expr}]))
       
       :let
-      (set! clause.pattern (acat clause.pattern {:type :let :expr expr}))  
+      (set! clause.pattern (acat clause.pattern [{:type :let :expr expr}]))  
 
       ;;default
-      (panic! (str "invalid match delimiter " delim))))
+      (panic! (str "invalid match delimiter " delim)))
+    (when (not done)
+      (.push tokens* delim)
+      (.push tokens* expr)))
 
-  {:clause clause :idx idx})
+  {:clause clause 
+   :idx    idx 
+   :tokens tokens*})
   
 (def (collect-clauses target tokens tag)
   (def idx 0)
   (def clauses [])
+  (def tokens* [])
   (while (< idx (len tokens))
     (def res (collect-clause target tokens tag idx))
     (.push clauses res.clause)
+    (.push tokens* res.tokens)
     (set! idx res.idx))
-  clauses)
+  {:clauses clauses :tokens tokens*})
 
 (defmacro* match [arg tag _]
   (def target (first (rest arg)))
   (def forms (apply array (rest (rest arg))))
-  (def clauses (collect-clauses target-var forms tag))
+  (def clauses+tokens (collect-clauses target-var forms tag))
+  (def clauses clauses+tokens.clauses)
+  (def tokens clauses+tokens.tokens)
+  #p clauses
+  (def failure-clause (make-failure-clause tokens))
+  #p failure-clause
+  (.push clauses failure-clause)
   (def syntax-clauses 
     (for* [clause clauses]
       (nodes->syntax clause.pattern (wrap-success clause.success))))
   (wrap-clauses target syntax-clauses))
-
-;; (defmacro* match [arg tag _]
-;;   (def target (first (rest arg)))
-;;   (def forms (apply array (rest (rest arg))))
-;;   (def clauses [])
-;;   (def i 0)
-;;   (while (< i forms.length)
-;;     (def pat (. forms i))
-;;     (def delim (. forms (+ i 1)))
-;;     (def expr1 (. forms (+ i 2)))
-;;     (def delim2 (. forms (+ i 3)))
-;;     (def expr2 (. forms (+ i 4)))
-;;     (cond
-;;       (= delim :=)
-;;       (do 
-;;         (set! i (+ i 3))
-;;         (.push 
-;;           clauses 
-;;           {:pattern (acat (compile-pattern pat [] tag target-var)) :success expr1}))
-
-;;       (and (or (= delim :where) (= delim :when)) (= delim2 :=))
-;;       (do
-;;         (set! i (+ i 5))
-;;         (.push 
-;;           clauses 
-;;           {:pattern (acat (compile-pattern pat [] tag target-var) {:type :when :expr expr1}) :success expr2}))
-      
-;;       :else
-;;       (panic! (str "unable to parse match clauses " forms))))
-
-;;   ;; TODO/add a wildcard check before adding this default pattern
-;;   (.push clauses {:pattern (acat (compile-pattern '_ [] tag target-var)) :success '(panic! "no pattern matched")})
-  
-;;   (def syntax-clauses 
-;;     (for* [clause clauses]
-;;       (nodes->syntax clause.pattern (wrap-success clause.success))))
-  
-;;   (wrap-clauses target syntax-clauses))
 
 (def (nodes->syntax nodes success)
   (if (empty? nodes) 
