@@ -153,7 +153,7 @@
     {:type :check-type :value 'js::Array :target target :path path})
   
   (def length-check
-    {:type :check= :value n :target target :path `[,@path :length]})
+    {:type :check== :value n :target target :path `[,@path :length]})
   
   (def subchecks
     (for* [i (range n)]
@@ -232,9 +232,7 @@
   (def clauses+tokens (collect-clauses target-var forms tag))
   (def clauses clauses+tokens.clauses)
   (def tokens clauses+tokens.tokens)
-  #p clauses
   (def failure-clause (make-failure-clause tokens))
-  #p failure-clause
   (.push clauses failure-clause)
   (def syntax-clauses 
     (for* [clause clauses]
@@ -249,6 +247,7 @@
       (case node.type
         :bind       `(let* [,node.sym ,(project node.target node.path)] ,ok)
         :bind-slice `(let* [,node.sym (.slice ,(project node.target node.path) ,node.index)] ,ok)
+        :check==    `(when (== ,(project node.target node.path) ,node.value) ,ok)
         :check=     `(when (= ,(project node.target node.path) ,node.value) ,ok)
         :check>=    `(when (>= ,(project node.target node.path) ,node.value) ,ok)
         :check-type `(when (instance? ,(project node.target node.path) ,node.value) ,ok)
