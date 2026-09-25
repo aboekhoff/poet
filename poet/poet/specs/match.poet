@@ -119,6 +119,16 @@
     (= (mess 1 2 3) 6) 
     "case 5"))
 
-(deftest "")
+(deftest "patterns in let and for"
+  (def pair1 [1 2])
+  (def pair2 [9 10])
+  (def pairs [pair1 pair2])
+  (is (= (for [[a b] pairs] (+ a b)) [3 19])
+      "pattern matching works in for expressions")
+  (is (= (let [(:props foo bar) {:foo 9 :bar 10}]
+            (+ foo bar))
+         19)
+      "pattern matching works in let expressions"))
+   
 
 #p (macroexpand '(match 42 x := (+ x x)))

@@ -28,7 +28,7 @@
 
 (def (refutable? nodelist)
   (def result #f)
-  (for [node nodelist]
+  (for* [node nodelist]
     (when-not (or (= node.type :bind)
                   (= node.type :bind-slice)
                   (= node.type :let))
@@ -248,19 +248,30 @@
     (set! idx res.idx))
   {:clauses clauses :tokens tokens*})
 
+(defmacro* matchfn [arg tag _]
+  (def forms (rest arg))
+  (def clauses+tokens (collect-clauses target-var forms tag))
+  (def clauses clauses+tokens.clauses)
+  (def tokens clauses+tokens.tokens))
+  
+
 (defmacro* match [arg tag _]
   (def target (first (rest arg)))
   (def forms (apply array (rest (rest arg))))
   (def clauses+tokens (collect-clauses target-var forms tag))
   (def clauses clauses+tokens.clauses)
   (def tokens clauses+tokens.tokens)
-  (def failure-clause (make-failure-clause tokens))
-  (when-not (any? irrefutable? (for [clause clauses] clause.pattern))
-    (.push clauses failure-clause))
-  (def syntax-clauses 
-    (for* [clause clauses]
-      (nodes->syntax clause.pattern (wrap-success clause.success))))
-  (wrap-clauses target syntax-clauses))
+  (def has-wildcard? (any? irrefutable? (for* [clause clauses] clause.pattern)))
+  (when-not has-wildcard?
+    (.push clauses (make-failure-clause tokens)))
+  
+  ;; if there's only 1 clause and it always matches don't wrap it in all the
+  ;; pattern testing machinery
+  (if (and has-wildcard? (== 1 clauses.length))
+    `(let* [,target-var ,target] ,(nodes->syntax clauses.0.pattern clauses.0.success))
+    (wrap-clauses target
+      (for* [clause clauses]
+        (nodes->syntax clause.pattern (wrap-success clause.success))))))  
 
 (def (nodes->syntax nodes success)
   (if (empty? nodes) 
