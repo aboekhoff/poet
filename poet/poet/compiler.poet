@@ -91,3 +91,10 @@
             clause*.1 "', null);\n")))))
   (.push out (str "if (RT.__modules) { RT.__modules['" modulename "'].ready = true; }\n"))
   (str "\n" (.join out "")))
+
+;; (def build-application [entry-point:sym?]
+;;   :let [[mname fname] (.split entry-point.name "::")
+;;         _             (js::RT.__retrieve_module mname)
+;;         code          (compile-module-graph mname)]
+;;   :=)
+    

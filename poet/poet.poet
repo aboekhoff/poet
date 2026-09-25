@@ -162,14 +162,14 @@ return function(RT) {
   ($$let [?var ?val] (let* [?more ...] ?body ...)))
 
 (defsyntax let
-  (let [] ?body ...)
+  (let [] ? body ...)
   (do ?body ...)
-
+  
   (let [?var ?val] ?body ...)
-  ($$let [?var ?val] ?body ...)
-
+  (poet/match::match ?val ?var := (do ?body ...))
+  
   (let [?var ?val ?more ...] ?body ...)
-  ($$let [?var ?val] (let [?more ...] ?body ...)))
+  (poet/match::match ?val ?var := (match-let [?more ...] ?body ...)))
 
 ;; this should be deleted soon
 (defsyntax match-let

@@ -94,11 +94,7 @@
   (def clauses+tokens (collect-clauses 
                         target
                         '[[a] := 1 [a b] :when #t := (+ a b) [a b c] :do (prn "woot!") :woot]
-                        tag))
-  (for [clause clauses+tokens.clauses]
-    #p clause)
-  (for [tokens clauses+tokens.tokens]
-    #p tokens))
+                        tag)))
 
 (deftest "overloaded def with when, let, and do clauses"
   (def mess
@@ -123,4 +119,6 @@
     (= (mess 1 2 3) 6) 
     "case 5"))
 
-#p (macroexpand '(def foo [x] := (+ x 1)))
+(deftest "")
+
+#p (macroexpand '(match 42 x := (+ x x)))

@@ -26,6 +26,28 @@
   [(env/apply-tag (sym segs.0) tag) 
    (env/apply-tag (sym segs.1) tag)])
 
+(def (refutable? nodelist)
+  (def result #f)
+  (for [node nodelist]
+    (when-not (or (= node.type :bind)
+                  (= node.type :bind-slice)
+                  (= node.type :let))
+      (set! result #t)))
+  result)          
+
+(def (irrefutable? nodelist)
+  (not (refutable? nodelist)))
+
+(def (any? f xs)
+  (def res #f)
+  (def iter (. xs js::Symbol.iterator []))
+  (def val (.next iter))
+  (while (and (not res) (not val.done))
+    (when (f val.value)
+      (set! res #t))
+    (set! val (.next iter)))
+  res)
+
 (def target-var
   (sym "target"))
 
@@ -233,7 +255,8 @@
   (def clauses clauses+tokens.clauses)
   (def tokens clauses+tokens.tokens)
   (def failure-clause (make-failure-clause tokens))
-  (.push clauses failure-clause)
+  (when-not (any? irrefutable? (for [clause clauses] clause.pattern))
+    (.push clauses failure-clause))
   (def syntax-clauses 
     (for* [clause clauses]
       (nodes->syntax clause.pattern (wrap-success clause.success))))
