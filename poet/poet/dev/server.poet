@@ -12,7 +12,7 @@
 
 (def *token* #nil)
 
-(def (get-or-create-token)
+(def get-or-create-token [] :do
   (when-not *token*
     (set! *token* (-> (crypto.randomBytes 32) (.toString "hex"))))
   *token*)
@@ -20,7 +20,7 @@
 (def (main config)
   (start-server! (make-poet-dev-handler config) port))
 
-(defn make-poet-dev-handler [config] :=
+(def make-poet-dev-handler [config] :=
   (-> (make-static-handler (path.join config.project-root-dir "public"))
       wrap-poet-core-assets
       wrap-poet-load-path
@@ -28,7 +28,7 @@
       (local-fs config)
       wrap-check-origin))
 
-(defn wrap-check-origin [next-handler] :=
+(def wrap-check-origin [next-handler] :=
   (fn [req res] :=
     (case req.headers.sec-fetch-site
       "same-origin" (next-handler req res)
@@ -39,7 +39,7 @@
         (set! res.statusCode 404)
         (.end res "not found")))))
 
-(defn require-token [next-handler] :=
+(def require-token [next-handler] :=
   (fn [req res] :=
     (if (= req.headers.authorization (str "Bearer " (get-or-create-token)))
       (next-handler req res)
@@ -54,14 +54,14 @@
 ;; "/a/project-evil/x" does start with the string "/a/project". path.sep
 ;; closes that gap. path.resolve's own normalization is what actually
 ;; stops ../ traversal — this just verifies where it landed.
-(def (safe-target-path root rel-path)
+(def safe-target-path [root rel-path] :do
   (def resolved-root (path.resolve root))
   (def target (path.resolve resolved-root rel-path))
   (if (.startsWith target (str resolved-root path.sep))
     target
     #nil))
 
-(def (read-body-buffer req callback)
+(def read-body-buffer [req callback] :do
   (def chunks [])
   (.on req "data" (fn* [chunk] (.push chunks chunk)))
   (.on req "end" (fn* [] (callback (js::Buffer.concat chunks)))))
@@ -72,7 +72,7 @@
 ;; module's source text or a PNG from some future sprite editor. always
 ;; drains the body, even for :delete where it's unused, so nothing here
 ;; depends on whether the client happened to send one.
-(def (handle-local-fs-request config req res)
+(def handle-local-fs-request [config req res] :do
   (def rel-path req.headers.x-poet-path)
   (def action req.headers.x-poet-action)
   (read-body-buffer req
@@ -104,13 +104,13 @@
 ;; falls through to next-handler untouched. wrap-check-origin is
 ;; outermost in make-poet-dev-handler's chain regardless of where
 ;; local-fs sits in it, so the origin check always runs first.
-(defn local-fs [next-handler config] :=
+(def local-fs [next-handler config] :=
   (fn [req res] :=
     (if (and (= req.method "POST") (= req.url urls/dev-local-fs))
       ((require-token (fn* [req2 res2] (handle-local-fs-request config req2 res2))) req res)
       (next-handler req res))))
 
-(defn start-server!
+(def start-server!
   [handler try-port] := 
   (start-server! handler try-port #nil)
   
@@ -131,7 +131,7 @@
           (callback {:hostname hostname :port try-port :url (str hostname ":" try-port)}))))
     (.listen server try-port hostname)))
    
-(defn wrap-poet-dev [next-handler main] :=
+(def wrap-poet-dev [next-handler main] :=
   (fn [req res] :=
     (case req.url
       urls/dev-main
@@ -147,7 +147,7 @@
       ;; else 
       (next-handler req res))))
 
-(defn wrap-poet-core-assets [next-handler] :=
+(def wrap-poet-core-assets [next-handler] :=
   (fn [req res] :=
     (case req.url
        urls/dev-libpoet
@@ -164,7 +164,7 @@
       (next-handler req res))))
 
 ;; never ever use this outside of a development context
-(def (wrap-poet-load-path next-handler)
+(def wrap-poet-load-path [next-handler] :=
   (fn [req res] :=
     (if (= (path.extname req.url) ".poet")
       (let [load-paths js::RT.__load_path
@@ -187,8 +187,8 @@
       (next-handler req res))))
 
 ;; uses synchronous i/o, also not suitable for production
-(def (make-static-handler public-dir)
-  (fn* [req res]
+(def make-static-handler [public-dir] :=
+  (fn [req res] :=
     (let [url-path req.url
           target (path.join public-dir (match url-path 
                                          "/" := "index.html" 

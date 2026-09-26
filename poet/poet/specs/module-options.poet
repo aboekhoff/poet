@@ -1,0 +1,10 @@
+(defmodule poet/specs/module-options
+  (:use poet :rename [+ %+])
+  (:use poet/test))
+
+(def run _ :do
+  (run-all-tests))
+
+(deftest "rename"
+  (is (= (%+ 1 1) 2)
+      "core functions can be locally renamed on import"))

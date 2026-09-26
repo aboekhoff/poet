@@ -14,6 +14,7 @@
    :test-linearizer poet/specs/linearizer::run
    :test-match poet/specs/match::run
    :test-dev-server poet/specs/dev-server::run
+   :test-module-options poet/specs/module-options::run
    ;; tasks
    :build-poet-next poet/tasks/build-poet-next::main
    :promote-poet-next poet/tasks/promote-poet-next::main

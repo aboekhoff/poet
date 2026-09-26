@@ -1127,6 +1127,15 @@ return args.reduce((a, b) => a / b);
     (def clauses (rest (rest header)))
     (for [clause clauses]
       (def entry (apply object clause))
+      (when entry.only
+        (set! entry.only (new js::Set (for [sym entry.only] sym.name))))
+      (when entry.exclude
+        (set! entry.exclude (new js::Set (for [sym entry.exclude] sym.name))))
+      (when entry.rename
+        (def rename (new js::Map))
+        (for [i (range 0 (len entry.rename) 2)]
+          (.set rename (str (. entry.rename i)) (str (. entry.rename (+ i 1)))))
+        (set! entry.rename rename))
       (set! entry.name entry.use.name)
       (js::RT.__retrieve_module entry.use.name)
       (.set m.imports entry.use.name entry)))
