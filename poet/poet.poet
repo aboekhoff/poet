@@ -526,7 +526,27 @@ return function(RT) {
   (->> ?x ?y ?more ...)
   (let [tmp (?y ?x)]
     (->> tmp ?more ...)))
+
+(defsyntax +
+  (+)                 0
+  (+ ?a)              ?a
+  (+ ?a ?b)           ($$binop "+" ?a ?b)
+  (+ ?a ?b ?more ...) (+ ($$binop "+" ?a ?b) ?more ...))
+
+(defsyntax *
+  (*)                 1
+  (* ?a)              ?a
+  (* ?a ?b)           ($$binop "*" ?a ?b)
+  (* ?a ?b ?more ...) (* ($$binop "*" ?a ?b) ?more ...))
+
+(defsyntax -
+  (-)                 0
+  (- ?a)              ($$binop "-" 0 ?a)
+  (- ?a ?b)           ($$binop "-" ?a ?b)
+  (- ?a ?b ?more ...) (- ($$binop "-" ?a ?b) ?more ...))
   
+(defsyntax /
+  (/ ?a ?b)           ($$binop "/" ?a ?b))
 
 ;; define low level functions
 (def-jsfn + ["...args"] "
