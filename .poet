@@ -12,6 +12,7 @@
    :test-env poet/specs/env::run
    :test-syntax poet/specs/syntax::run
    :test-linearizer poet/specs/linearizer::run
+   :test-emitter poet/specs/emitter::run
    :test-match poet/specs/match::run
    :test-dev-server poet/specs/dev-server::run
    :test-module-options poet/specs/module-options::run

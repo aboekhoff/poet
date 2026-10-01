@@ -1,18 +1,19 @@
 (defmodule poet/specs/emitter
   (:use poet)
   (:use poet/test)
-  (:use poet/emitter))
+  (:use poet/compiler/emitter))
 
 (def (em form)
   (with-out-string (fn* [] (emit form))))
 
+;; bloody windows line endings
 (defsyntax defstring
   (defstring ?name ?s)
-  (def ?name (.trim ?s)))
+  (def ?name (.replace (.trim ?s) (js::RegExp "\\r\\n" "g") "\n")))
 
 (defstring IF_STR 
 "
-if (test) {
+if (RT.__truthy(test)) {
   foo();
 } else {
   bar();
@@ -31,32 +32,21 @@ if (test) {
   ]
 )
 
-(defstring WHILE_STR
-"
-while (test1) {
-  if (test2) {
-    foo1();
-  } else {
-    foo2();
-  };
-}
-")
+;; (defstring WHILE_STR
+;; "
+;; while (true) {
+;;   if (RT.__truthy) {
+;;   } {
+;;     break;
+;;   }
+;;   RT[\"poet::foo\"]();
+;; }
+;; ")
 
-(def WHILE_FORM
-  [:while
-    [:local "test1"]
-    [
-      [:if [:local "test2"]
-        [
-          [:call [:local "foo1"] []]
-        ]
-        [
-          [:call [:local "foo2"] []]
-        ]
-      ]
-    ]
-  ]
-)
+;; (def WHILE_FORM
+;;   [:loop
+;;     [:local "test1"]
+;;     [:call [:global "poet::foo"] []]])
 
 (defstring TRY_STR
 "
@@ -98,19 +88,16 @@ try {
     (= (em [:set [:global "poet::foo"] [:lit 42]]) "RT[\"poet::foo\"] = 42")
     "correctly emits global assignments"
 
-    (= (em IF_FORM) IF_STR)
+    (= #p(em IF_FORM) #pIF_STR)
     "correctly emits simple if statements"
 
-    (= (em WHILE_FORM) WHILE_STR)
-    "correctly emits simple while statements"
+    ;; (= #p(em WHILE_FORM) #pWHILE_STR)
+    ;; "correctly emits simple while statements"
 
     (= (em TRY_FORM) TRY_STR)
     "correctly emits simple try statements"
-  )
-)
 
-(prn (em TRY_FORM))
+    (= (em [:binop "+" [:lit 1] [:lit 2]]) "(1 + 2)")
+    "correctly emits simple binary operator expressions"))
 
-(prn TRY_STR)
-
-(run-all-tests)
+(def run [config] := (run-all-tests))

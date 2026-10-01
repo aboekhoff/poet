@@ -5,7 +5,8 @@
   (:use poet/specs/reader)
   (:use poet/specs/env)
   (:use poet/specs/linearizer)
-)
+  (:use poet/specs/emitter)
+  (:use poet/specs/match))
 
 ;; entry point for script runner
 (def (run)

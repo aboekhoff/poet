@@ -1,0 +1,64 @@
+(defmodule poet/experimental/inspector
+  (:use poet)
+  (:use poet/match)
+  (:use poet/experimental/html))
+
+(def state #nil)  
+(def root #nil)
+
+(defsyntax toggle!
+  (toggle! ?loc)
+  (let* [tmp ?loc]
+    (set! ?loc (not tmp))))
+
+(def init-state! [] :do
+  (set! state
+    #{:modules #{}
+      :position :left})
+  (init-modules!))
+
+(def init-modules! [] :do
+  (for [name (js::Object.keys js::RT)]
+    (match (.split name "::")
+      [_] := #nil
+      [mname fname] :do
+        (set! (. state.modules mname) (or (. state.modules mname) #{:name mname :root #nil :children #nil :expanded #f :defs #{}}))
+        (set! (.. state.modules mname :defs fname) (. js::RT name)))))
+
+(def launch! [] :do
+  (init-state!)
+  (make-inspector-root!)
+  (create-module-accordions!))
+   
+(def make-inspector-root! [] :do
+  (set! root (html [:div.poet-inspector #{:style {:position "fixed" :left 0 :top 0}}]))
+  (js::document.body.appendChild root))
+
+(def create-module-accordions! [] :do
+  (for [mname (js::Object.keys state.modules)]
+    (def mroot (html [:div #{:id mname} [:div.children]]))
+    (def container (js::document.querySelectorAll (str "#" mname ".children")))
+    (set! container.style.height 0)
+    (set! (.. state.modules mname :root) mroot)
+    (.appendChild root mroot)
+    (.addEventListener mroot "click"
+      (fn [_] :do
+        (toggle! (.. state.modules mname :expanded))
+        (update-accordion! mname)))))
+
+(def update-children! [mname] :do
+  (when (nil? (.. state.modules mname :children))
+    (set! (.. state.modules mname :children) 
+      (for [name (js::Object.keys (.. state.modules mname :defs))]
+        ((html [:div.def name])))))) 
+      
+(def update-accordion! [mname] :do
+  (def mroot (.. state.modules mname :root))
+  (if (.. state.modules mname :expanded)
+    (do
+      (update-children! mname)
+      (for [child (.. state.modules mname :children)]
+        (.appendChild mroot child)))
+    (do
+      (.replaceChildren mroot)
+      (set! (.. state.modules mname :children) #nil))))

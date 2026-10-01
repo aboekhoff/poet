@@ -68,5 +68,5 @@
         (.forEach *tests* (fn* [test] (println (str "# Group: " test.name)) (test.run)))
         (println "1.." *assert-count*)
         (if (> *failure-count* 0)
-            (println "# TESTING FAILED WITH" *failure-count* "ERRORS")
+            (println "# TESTING FAILED WITH " *failure-count* " ERRORS")
             (println "# ALL TESTS PASSED SUCCESSFULLY")))

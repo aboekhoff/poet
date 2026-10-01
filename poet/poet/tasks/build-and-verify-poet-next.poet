@@ -24,10 +24,10 @@
       (println "building poet.next.js with poet.next.js")
       (cp.execSync "poet-next :build-poet-next")
       
-      (println "creating temporary coy of poet.next.js (compiled by poet-next) at poet.next.2.js")
+      (println "creating temporary copy of poet.next.js (compiled by poet-next) at poet.next.2.js")
       (fs.copyFileSync next-path next-2-path)
 
-      (println "building poet.enxt.js with poet.next.js (compiled by poet-next)")
+      (println "building poet.next.js with poet.next.js (compiled by poet-next)")
       (cp.execSync "poet-next :build-poet-next")
 
       (println "comparing output byte strings for exact equality")

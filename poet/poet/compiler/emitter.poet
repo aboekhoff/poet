@@ -98,6 +98,16 @@
       (print "return ")
       (emit form.1))
 
+    :binop
+    (do
+      (print "(")
+      (emit form.2)
+      (print " ")
+      (print form.1)
+      (print " ")
+      (emit form.3)
+      (print ")"))
+
     :lit    
     (cond
       (= form.1 #nil) (print "null")

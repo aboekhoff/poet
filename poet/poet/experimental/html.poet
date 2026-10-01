@@ -1,39 +1,58 @@
 (defmodule poet/experimental/html
   (:use poet))
 
-(def (html arr)
-  (def tag+id+classes (parse-tag arr.0))
-  (def attrs+children (parse-children (.slice arr 1)))
-  (def tag tag+id+classes.tag)
-  (def id tag+id+classes.id)
-  (def classes tag+id+classes.classes)
-  (def attrs attrs+children.attrs)
-  (def children attrs+children.children)
-  (let [elt (.createElement js::document tag)]
-    (when id
-      (set! elt.id id))
-    (for [class classes]
-      (.add elt.classList class))
-    (for [k (js::Object.keys attrs)]
-      (set! (. elt k) (. attrs k))) 
-    (for [child children]
-      (if (string? child)
-        (.appendChild elt (.createTextNode js::document child))
-        (.appendChild elt (html child))))
-    elt))
+(def element? [obj] := (instance? obj js::Element))
+
+(def html [[tag : more]]
+  :let [_                       #p [tag more]
+        (:props tag id classes) (parse-tag tag)
+        (:props attrs children) (parse-children more)
+        elt                     (.createElement js::document tag)]
+  :do
+  #p [tag id classes attrs children]
+  (when id
+    (set! elt.id id))
+  (for [class classes]
+    (.add elt.classList class))
+  (for [k (js::Object.keys attrs)]
+    (def v (. attrs k))
+    (cond
+      (nil? v)
+      #nil
+
+      (or (string? v) (number? v))
+      (set! (. elt k) (str v))
+      
+      :else 
+      (for [k2 (js::Object.keys v)]
+        (set! (.. elt k k2) (. v k2)))))
+  (for [child children]
+    (cond
+      (nil? child)
+      #nil
+      
+      (element? child)
+      (.appendChild elt child)
+      
+      (string? child)
+      (.appendChild elt (.createTextNode js::document child))
+      
+      :else
+      (.appendChild elt (html child))))
+  elt)
 
 (def (parse-children arr)
-  (if (or (array? arr.0) (string? arr.0))
+  #p [:parse-children arr]
+  (if (or (empty? arr) (nil? arr.0) (element? arr.0) (array? arr.0) (string? arr.0))
     {:attrs {} :children arr}
     {:attrs arr.0 :children (.slice arr 1)}))
 
 (def tag-regex
-  (js::RegExp "([a-zA-Z0-9]+)(#[a-zA-Z0-9]+)?((?:\\.[a-zA-Z0-9]+)*)"))
+  (js::RegExp "([a-zA-Z0-9]+)(#[a-zA-Z0-9]+)?((?:\\.[a-zA-Z0-9\\-]+)*)"))
 
 (def (parse-tag tag)
   (assert! (keyword? tag) "tag must be a keyword")
   (def matches (.exec tag-regex tag.name))
-  (js::console.log matches)
   (when-not matches
     (panic! (str "invalid tag: " tag)))
   (def tag-name matches.1)

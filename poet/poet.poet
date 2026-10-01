@@ -549,7 +549,9 @@ if (args.length === 1) return 1 / args[0];
 return args.reduce((a, b) => a / b);
 ")
 
-(def-jsfn mod ["a" "b"] "return a % b;")
+(def-jsfn div ["a" "b"] "return Math.floor(a/b)")
+(def-jsfn mod ["a" "b"] "return a - (b * Math.floor(a/b))")
+(def-jsfn rem ["a" "b"] "return a % b;")
 (def-jsfn < ["a" "b"] "return a < b;")
 (def-jsfn > ["a" "b"] "return a > b;")
 (def-jsfn <= ["a" "b"] "return a <= b;")

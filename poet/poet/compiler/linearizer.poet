@@ -83,6 +83,7 @@
     (= :throw expr.0) #t
     (= :while expr.0) #t
     (= :if expr.0) #t
+    (= :binop expr.0) #t
     :else #f))
 
 (def (write! block expr)
@@ -156,6 +157,7 @@
     'poet::$$while (linearize-name expr block env)
     'poet::$$quote (linearize-quote-expr arr.1 block env)
     'poet::$$try (linearize-name expr block env)
+    'poet::$$binop [:binop arr.1 (linearize-expr arr.2 block env) (linearize-expr arr.3 block env)]
     'poet::$$get-property 
     (let [exprs (.map (.slice arr 1) (fn* [x] (linearize-expr x block env)))]
       [:prop exprs.0 exprs.1])
@@ -209,6 +211,7 @@
     'poet::$$while (linearize-while arr block tracer env)
     'poet::$$quote (linearize-quote arr block tracer env)
     'poet::$$try (linearize-try arr block tracer env)
+    'poet::$$binop (linearize-binop arr block tracer env)
     'poet::$$throw (linearize-throw arr block tracer env)
     ;; default
     (linearize-call arr block tracer env)))
@@ -231,6 +234,11 @@
   (def alias (bind-local var block env* #t))
   (linearize* val block (make-var-tracer alias) env)
   (linearize-body body block tracer env*))
+
+(def linearize-binop [[_ op a b] block tracer env]
+  :let [a* (linearize-expr a block env)
+        b* (linearize-expr b block env)]
+  := (write! block (tracer [:binop op a* b*])))
 
 (def (linearize-body exprs block tracer env)
   (.forEach exprs (fn* [expr i]

@@ -15,17 +15,6 @@
 (def FN 'poet::$$fn)
 (def TRY 'poet::$$try)
 
-(def problem0
-  '(def (get-char rdr)
-    (let [c (poet/reader::peek-char rdr)]
-      (inc! rdr.offset)
-      (poet/reader::update-position rdr c)
-      c)))
-
-(def problem (macroexpand problem0))
-
-(def exp1 (macroexpand '(fn* [x : xs] (prn x) (prn xs))))
-
 (deftest "environments"
   (reset!)
   (def foo-alias (bind-local 'foo [] env #f))
@@ -50,38 +39,11 @@
   (def expanded (macroexpand form module-name))
   (linearize expanded))
 
-(deftest "wtf"
-  (def problem '(for [x xs] (foo x)))
-  (prn (expand-and-linearize problem "poet/compiler/linearizer")))
-
-;; (deftest "special forms"
-;;   (reset!)
-;;   (linearize* problem block return-tracer env)
-;;   (js::console.log block)
-
-;;   (reset!)
-;;   (linearize* (list LET '[x 1] '(poet::+ x x)) block return-tracer env)
-;;   (js::console.log block)
-
-;;   (reset!)
-;;   (linearize* (list IF (list IF 0 #t #f) 1 2) block return-tracer env)
-;;   (js::console.log block)
-
-;;   (reset!)
-;;   (linearize* (list FN '[x] #nil '(poet::prn "woot!") '(poet::* x x)) block return-tracer env)
-;;   (js::console.log block)
-
-;;   (reset!)
-;;   (linearize* (list FN '[x] 'xs '(poet::prn x) '(poet::prn xs)) block return-tracer env)
-;;   (js::console.log block)
-
-;;   (reset!)
-;;   (linearize* (list TRY '(poet::prn "x") 'err '(poet::prn err) '(poet::prn "finally")) block return-tracer env)
-;;   (js::console.log block)
-  
-;;   (reset!)
-;;   (js::console.log (linearize-expr '(poet::+ (poet::* 2 2) (poet::* 4 4)) block env)))
-
+(deftest "binops"
+  (reset!)
+  (linearize* '(poet::$$binop "+" 1 2) block return-tracer env)
+  (is (= block [[:return [:binop "+" [:lit 1] [:lit 2]]]])
+      "binop produces binop expression arrays"))
 
 (def (run)
   (run-all-tests))

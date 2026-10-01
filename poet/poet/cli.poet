@@ -19,7 +19,7 @@
   (def dispatch-arg (or argv.2 ""))
   (cond
     (= dispatch-arg "") 
-    (show-commands config argv)
+    (show-commands config)
     
     (.startsWith dispatch-arg ":")
     (run-command dispatch-arg config argv)
@@ -27,7 +27,7 @@
     :else 
     (println "should load and run poet file now but not implemented")))
 
-(def (show-commands config argv)
+(def (show-commands config)
   (println colors.FG_BRIGHT_GREEN "available commands")
   (for [command (js::Object.keys (or config.commands (js::Object)))]
     (println colors.FG_CYAN (str ":" command) colors.RESET)))
@@ -84,7 +84,7 @@
 
   (println "loaded module:       " colors.FG_BRIGHT_GREEN module colors.RESET)
   (println "calling entry-point: " colors.FG_BRIGHT_GREEN name-string colors.RESET)
-  (. js::RT name-string [config argv]))
+  (. js::RT name-string [config]))
 
 (def (create-local-require! project-root)
   (def safe-anchor (if (.endsWith project-root "/") project-root (str project-root "/")))
