@@ -267,6 +267,12 @@ return function(RT) {
      (set! ?loc ?val)
      (set! ?more ...)))
 
+(defsyntax setonce!
+  (setonce! ?loc ?val)
+  (if (void? ?loc)
+    (set! ?loc ?val)
+    #nil))
+
 (defsyntax try
   (try ?expr :catch ?err ?err-expr) 
   ($$try ?expr ?err ?err-expr)
