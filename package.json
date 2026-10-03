@@ -9,8 +9,5 @@
   "exports": {
     ".": "./dist/libpoet.js",
     "./web": "./dist/poet-web.js"
-  },
-  "devDependencies": {
-    "esbuild": "0.28.2"
   }
 }

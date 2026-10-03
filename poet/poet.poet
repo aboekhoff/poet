@@ -267,12 +267,6 @@ return function(RT) {
      (set! ?loc ?val)
      (set! ?more ...)))
 
-(defsyntax setonce!
-  (setonce! ?loc ?val)
-  (if (void? ?loc)
-    (set! ?loc ?val)
-    #nil))
-
 (defsyntax try
   (try ?expr :catch ?err ?err-expr) 
   ($$try ?expr ?err ?err-expr)
@@ -416,22 +410,6 @@ return function(RT) {
     (prn value)
     (print "\x1b[0m")
     value))
-
-(defsyntax defgeneric 
-  (defgeneric ?name)
-  (def ?name (make-generic-fn* (. '?name "name") #void))
-  
-  (defgeneric ?name ?default-impl)
-  (def ?name (make-generic-fn* (. '?name "name") ?default-impl)))
-
-(defsyntax extend-generic
-  (extend-generic gfn type impl)
-  (extend-generic-fn* gfn type impl)
-  
-  (extend-generic gfn type impl more ...)
-  (do
-    (extend-generic gfn type impl)
-    (extend-generic gfn more ...)))
 
 ;; temporary string helper until stringify is available
 (def (-str : xs) (.join xs ""))
@@ -732,66 +710,16 @@ return args.reduce((a, b) => a / b);
     #t
     (panic! "expected string or keyword but got ")))
 
-(def generic-default-symbol (js::Symbol "gfn-default"))
-(def generic-void-symbol (js::Symbol "gfn-void"))
-(def generic-nil-symbol (js::Symbol "gfn-nil"))
-(def generic-unique-symbol (js::Symbol "gfn-unique"))
-(def generic-alias-symbol (js::Symbol "gfn-alias"))
+;; stub out generic functions
+(def ->name)
+(def empty?)
+(def dup)
+(def len)
+(def first)
+(def rest)
+(def stringify)
+(def =)
 
-(def (make-generic-fn* name maybe-default)
-  (def unique-symbol (js::Symbol name))
-  (def gfn (fn* [arg : args]
-            (def default 
-              (. gfn generic-default-symbol))
-      
-            (def impl
-              (cond
-                (void? arg) 
-                (or (. gfn generic-void-symbol) default)
-          
-                (nil? arg)  
-                (or (. gfn generic-nil-symbol) default)
-          
-                arg.constructor
-                (or (. arg.constructor unique-symbol) default)))
-
-            (when-not impl
-              (panic! (-str "no implementation found for generic function: " name)))
-
-            (apply impl arg args)))
-  (set! (. gfn generic-default-symbol) maybe-default)
-  (set! (. gfn generic-unique-symbol) unique-symbol)
-  gfn)
-
-(def (extend-generic-fn* gfn type impl)
-  (cond
-    (void? type) 
-    (set! (. gfn generic-void-symbol) impl) 
-      
-    (nil? type)
-    (set! (. gfn generic-nil-symbol) impl)
-
-    (in-object? generic-alias-symbol type)
-    (extend-generic-fn* gfn (. type generic-alias-symbol) impl)
-
-    :else
-    (set! (. type (. gfn generic-unique-symbol)) impl))
-  #nil)
-
-(def (set-generic-alias f type)
-  (set! (. f generic-alias-symbol) type))
-
-(def (set-generic-default! gfn f)
-  (set! (. gfn generic-default-symbol) f))
-
-(defgeneric ->name)
-(defgeneric empty?)
-(defgeneric dup)
-(defgeneric len)
-(defgeneric first)
-(defgeneric rest)
-(defgeneric stringify (fn* [x] (js::JSON.stringify x)))
-(defgeneric = (fn* [a b _] (== a b)))
 (def (not= a b) (not (= a b)))
 
 (def (List size nodes)
@@ -838,95 +766,9 @@ return args.reduce((a, b) => a / b);
 
 (def (list : xs) (array->list xs))
 (def (list? x) (instance? x List))
-(set-generic-alias list List)
 
 (def (array : xs) xs)
 (def (array? xs) (js::Array.isArray xs))
-
- ;; in order of simplest to implement to most complicated
-(extend-generic dup
-  js::Array  (fn* [x] (.slice x))
-  js::Map    (fn* [x] (new js::Map (js::Array.from x)))
-  js::Set    (fn* [x] (new js::Set (js::Array.from x)))
-  js::Object (fn* [x] (js::Object.assign (js::Object) x)))
-
-(extend-generic ->name
-  js::String (fn* [x] x)
-  sym        (fn* [x] x.name)
-  keyword    (fn* [x] x.name))
-
-(extend-generic empty?
-  #nil       (fn* [_] #t)
-  #void      (fn* [_] #t)
-  js::String (fn* [x] (== x ""))
-  js::Array  (fn* [x] (== x.length 0))
-  List       (fn* [x] (== x.size 0))
-  js::Map    (fn* [x] (== x.size 0))
-  js::Set    (fn* [x] (== x.size 0))
-  js::Object (fn* [x] (== (. (js::Object.keys x) "length") 0)))
-
-(extend-generic len
-  js::String (fn* [x] x.length)
-  js::Array  (fn* [x] x.length)
-  List       (fn* [x] x.size)
-  js::Map    (fn* [x] x.size)
-  js::Set    (fn* [x] x.size)
-  js::Object (fn* [x] (. (js::Object.keys x) "length")))
-
- ;; default implementations will coerce to iterator and create a lazy array view?
- ;; not sure how that plays with predicates and type dispatch
-
-(extend-generic first
-  js::String (fn* [x] x.0)
-  js::Array  (fn* [x] x.0)
-  List       (fn* [x] (and x.nodes x.nodes.head)))
-
-(extend-generic rest
-  js::String (fn* [x] (.substring x 1))
-  js::Array  (fn* [x] (.slice x 1))
-  List       (fn* [x] (if (= 0 x.size) x (List (dec x.size) x.nodes.tail))))
-
-(def circular-stringify-token "<circular>")
-
-(def (-stringifier f)
-  (fn* [x seen]
-    (set! seen (or seen (new js::Set)))
-    (if (.has seen x)
-      circular-stringify-token
-      (do
-        (.add seen x)
-        (def res (f x seen))
-        (.delete seen x)
-        res))))
-
-(def -stringify-object
-  (-stringifier (fn* [obj seen]
-                 (def pairs (for [k (js::Object.keys obj)]
-                                 (-str ":" k " " (stringify (. obj k) seen))))
-                 (-str "{" (.join pairs " ") "}"))))
-  
-(set-generic-default! 
-  stringify 
-  (fn* [x seen] 
-    (if (instance? x js::Object) 
-      (-stringify-object x seen) 
-      (js::JSON.stringify x))))
-
-(extend-generic stringify
-  #nil        (fn* [x _] "#nil")
-  #void       (fn* [x _] "#void")
-  js::Boolean (fn* [x _] (if x "#t" "#f"))
-  js::Number  (fn* [x _] (.toString x))
-  js::Symbol  (fn* [x _] (str "#<js::Symbol " (.toString x)))
-  sym         (fn* [x _] x.name)
-  keyword     (fn* [x _] (str ":" x.name))
-  js::String  (fn* [x _] (js::JSON.stringify x))
-  js::Array   
-  (-stringifier (fn* [xs seen] 
-                 (-str "[" (.join (for [x xs] (stringify x seen)) " ") "]")))
-  List        (-stringifier (fn* [xs seen] (-str "(" (.join (for [x xs] (stringify x seen)) " ") ")")))
-  js::Map     (-stringifier (fn* [xs seen] (-str "#<js::Map " (.join (for [x (.entries xs)] (stringify x seen)) " ") ">")))
-  js::Set     (-stringifier (fn* [xs seen] (-str "#<js::Set " (.join (for [x (.values xs)] (stringify x seen)) " ") ">"))))
 
 (def (str : xs)
   (.join (for [x xs] (if (string? x) x (stringify x))) ""))
@@ -960,69 +802,6 @@ return args.reduce((a, b) => a / b);
       (do 
         (set! *out* old-out)))
   (.join buf ""))
-
-(def (-has-pair? a b seen)
-  (def found #f)
-  (for [pair seen]
-    (if (and (== pair.0 a) (== pair.1 b))
-        (set! found #t)
-        #nil))
-  found)
-
-(def (-iterable-compare a b seen)
-  (do
-    (set! seen (or seen []))
-    (.push seen [a b])
-    (def iter-a (. a js::Symbol.iterator []))
-    (def iter-b (. b js::Symbol.iterator []))
-    (def step-a (.next iter-a))
-    (def step-b (.next iter-b))
-    (def eqv #t)
-      
-    (while (and eqv (= step-a.done #f) (= step-b.done #f))
-      (set! eqv (= step-a.value step-b.value seen))
-      (set! step-a (.next iter-a))
-      (set! step-b (.next iter-b))
-     (.pop seen))
-    (and eqv (= step-a.done #t) (= step-b.done #t))))
-
-(extend-generic =
-  sym
-  (fn* [a b] 
-    (and (instance? b sym) 
-         (== a.name b.name)))
-
-  js::Array
-  (fn* [a b seen]
-    (set! seen (or seen []))
-    (cond
-      (not (array? b))          
-      #f
-      
-      (not= a.length b.length) 
-      #f
-      
-      (-has-pair? a b seen) 
-      #t
-      
-      :else
-      (-iterable-compare a b seen)))
-
-  List
-  (fn* [a b seen]
-    (set! seen (or seen []))
-    (cond
-      (not  (list? b))            
-      #f
-      
-      (not= a.size b.size)  
-      #f 
-      
-      (-has-pair? a b seen) 
-      #t
-      
-      :else
-      (-iterable-compare a b seen))))
 
  ;; miscellaneous sequence fns
 (def (interleave xs ys)
@@ -1149,7 +928,7 @@ return args.reduce((a, b) => a / b);
   js::RT.__process_module_header
   (fn* [header name]
     (def provided-name (first (rest header)))
-    (when (not= name provided-name.name)
+    (when (not== name provided-name.name)
       (panic! (str "expected " name ".poet to define " name " but found " provided-name)))
     (def m (js::RT.__ensure_module name))
     (def clauses (rest (rest header)))
