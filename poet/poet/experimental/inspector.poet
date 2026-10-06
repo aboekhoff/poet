@@ -3,60 +3,95 @@
   (:use poet/match)
   (:use poet/experimental/html))
 
+(def *inspector-width* 400)
 (def state #nil)  
 (def root #nil)
+
+(def root-style
+  #{:position "fixed"
+    :left 0
+    :top 0
+    :width 0
+    :height "100%"
+    :overflow "hidden"
+    :background-color "#161616"
+    :border "1px solid #222222"
+    :border-radius "4px"
+    :transition "width 200ms"})
+
+(def accordion-style
+  #{:cursor "pointer"})
 
 (defsyntax toggle!
   (toggle! ?loc)
   (let* [tmp ?loc]
     (set! ?loc (not tmp))))
 
+(def init-root! [] :do
+  (set! root (html [:div.poet-inspector #{:style root-style}])) 
+  (js::document.body.appendChild root))
+
 (def init-state! [] :do
   (set! state
     #{:modules #{}
-      :position :left})
+      :hidden :#t})
   (init-modules!))
+
+(def toggle-inspector! [] :do
+  (toggle! state.hidden)
+  (set! root.style.width (if state.hidden "0px" (str *inspector-width* "px"))))
 
 (def init-modules! [] :do
   (for [name (js::Object.keys js::RT)]
     (match (.split name "::")
       [_] := #nil
       [mname fname] :do
-        (set! (. state.modules mname) (or (. state.modules mname) #{:name mname :root #nil :children #nil :expanded #f :defs #{}}))
-        (set! (.. state.modules mname :defs fname) (. js::RT name)))))
+        (when-not (. state.modules mname)
+          (set! (. state.modules mname) 
+                #{:name mname :root #nil :children #{} :expanded #f :defs []}))
+        (def entry (. state.modules mname))
+        (js::console.log entry)
+        (.push (. entry :defs) fname))))
 
 (def launch! [] :do
   (init-state!)
-  (make-inspector-root!)
-  (create-module-accordions!))
-   
-(def make-inspector-root! [] :do
-  (set! root (html [:div.poet-inspector #{:style {:position "fixed" :left 0 :top 0}}]))
-  (js::document.body.appendChild root))
+  (init-root!)
+  (init-modules!)
+  (create-module-accordions!)
+  (.addEventListener js::window "keydown" 
+    (fn* [e] (prn e.key) (when (= e.key "F4") (toggle-inspector!))))
+  (js::console.log state))
+
+(def attach-hover-events [elt not-hovered-style hovered-style] :do
+  (.addEventListener elt "mouseover" (fn* [] (apply-style! elt hovered-style)))
+  (.addEventListener elt "mouseout" (fn* [] (apply-style! elt not-hovered-style))))
 
 (def create-module-accordions! [] :do
   (for [mname (js::Object.keys state.modules)]
-    (def mroot (html [:div #{:id mname} [:div.children]]))
-    (def container (js::document.querySelectorAll (str "#" mname ".children")))
+    (def container (html [:div.container]))
+    (def mroot (html [:div #{:id mname :style accordion-style} mname container]))
+    (attach-hover-events mroot #{:color "#EEE"} #{:color "#AAF"})
+    (.appendChild root mroot)
+    (.appendChild mroot container)
     (set! container.style.height 0)
     (set! (.. state.modules mname :root) mroot)
-    (.appendChild root mroot)
     (.addEventListener mroot "click"
       (fn [_] :do
         (toggle! (.. state.modules mname :expanded))
         (update-accordion! mname)))))
 
 (def update-children! [mname] :do
-  (when (nil? (.. state.modules mname :children))
-    (set! (.. state.modules mname :children) 
+  (when (not (.. state.modules mname :children))
+    (set! (.. state.modules mname :children)
       (for [name (js::Object.keys (.. state.modules mname :defs))]
-        ((html [:div.def name])))))) 
+        (html [:div.def name]))))) 
       
 (def update-accordion! [mname] :do
   (def mroot (.. state.modules mname :root))
   (if (.. state.modules mname :expanded)
     (do
       (update-children! mname)
+      
       (for [child (.. state.modules mname :children)]
         (.appendChild mroot child)))
     (do

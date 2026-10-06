@@ -4,12 +4,10 @@
 (def element? [obj] := (instance? obj js::Element))
 
 (def html [[tag : more]]
-  :let [_                       #p [tag more]
-        (:props tag id classes) (parse-tag tag)
+  :let [(:props tag id classes) (parse-tag tag)
         (:props attrs children) (parse-children more)
         elt                     (.createElement js::document tag)]
   :do
-  #p [tag id classes attrs children]
   (when id
     (set! elt.id id))
   (for [class classes]
@@ -41,8 +39,11 @@
       (.appendChild elt (html child))))
   elt)
 
+(def apply-style! [element style] :=
+  (for [field (js::Object.keys style)]
+    (set! (. element.style field) (. style field))))
+
 (def (parse-children arr)
-  #p [:parse-children arr]
   (if (or (empty? arr) (nil? arr.0) (element? arr.0) (array? arr.0) (string? arr.0))
     {:attrs {} :children arr}
     {:attrs arr.0 :children (.slice arr 1)}))
