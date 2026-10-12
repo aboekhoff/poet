@@ -147,8 +147,9 @@
       (emit form.1)
       (print ")) ")
       (emit-block form.2)
-      (print " else ")
-      (emit-block form.3))
+      (when (> (len form.3) 0)
+        (print " else ")
+        (emit-block form.3)))
 
     :break
     (print "break")

@@ -18,6 +18,9 @@
       (nil? v)
       #nil
 
+      (bool? v)
+      (set! (. elt k) v)
+
       (or (string? v) (number? v))
       (set! (. elt k) (str v))
       

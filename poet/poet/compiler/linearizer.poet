@@ -290,7 +290,7 @@
   (def body (.slice expr 2))
   (def test-var (linearize-name test test-block env))
   (linearize-body body body-block (make-var-tracer result-var) env)
-  (def final-block (.concat test-block [[:if test-var [[:nop]] [[:break]]]] body-block))
+  (def final-block (.concat test-block [[:if test-var body-block [[:break]]]]))
   (def final-form [:loop final-block])
   (write! block final-form)
   (write! block (tracer result-var)))

@@ -710,6 +710,11 @@ return args.reduce((a, b) => a / b);
     #t
     (panic! "expected string or keyword but got ")))
 
+(def ->keyword
+  [x:keyword?] := x
+  [x:string?] := (keyword x)
+  [x:sym?] := (keyword x.name))
+
 ;; stub out generic functions
 (def ->name)
 (def empty?)

@@ -44,6 +44,7 @@ function poetWebHarnessMain() {
     'poet::*out*': writeToConsoleBuffer,
     __load_poet_file: loadPoetFile,
     __load_resource: loadResource,
+    __poet_cache: poetCache,
   }
 
   init(RT);

@@ -1,0 +1,65 @@
+(defmodule poet/experimental/webrepl
+  (:use poet)
+  (:use poet/experimental/html)
+  (:use poet/compiler :prefix c))
+
+(def default-text (.trim "
+(defmodule user
+  (:use poet))
+
+(println \"hello world!\")
+"))
+
+(def *rows* 80)
+(def *cols* 40)
+
+(def input-style
+  {:color "#eee"
+   :backgroundColor "#222"
+   :fontSize "24px"
+   :fontFamily "monospace"})
+
+(def input-props
+  {:value default-text
+   :rows *rows*
+   :cols *cols*
+   :style input-style
+   :spellcheck #f})
+
+(def toggle-visible! [] :do
+  (set! visible (not visible))
+  (apply-visibility!))
+
+(def apply-visibility! [] :do
+  (if visible
+    (set! root.style.display "block")
+    (set! root.style.display "none")))
+  
+(def root #nil)
+(def header #nil)
+(def input #nil)
+(def output #nil)
+(def buffer [])
+(def visible #f)
+(def *buffer-size* 100)
+
+(def init! [] :do
+  (set! header (html [:div "user"]))
+  (set! input (html [:textarea input-props]))
+  (set! output (html [:pre]))
+  (set! root (html [:div header input]))
+  (.appendChild js::document.body root)
+  (apply-visibility!)
+  (.addEventListener js::window "keydown"
+    (fn* [e]
+      (cond 
+        (= e.key "`")
+        (toggle-visible!)
+        
+        (= e.key "F2")
+        (ev!)))))
+    
+(def ev! [] :do
+  (def module-text input.value)
+  (.set js::RT.__poet_cache "user" module-text)
+  (js::RT.__load_module "user"))
