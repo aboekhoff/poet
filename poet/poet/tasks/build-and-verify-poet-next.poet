@@ -7,6 +7,13 @@
 (def cp (js::require "node:child_process"))
 (def buffer (js::require "node:buffer"))
 
+(def timings [])
+(def timed-exec [label cmd] :do
+  (def t0 (js::Date.now))
+  (cp.execSync cmd {:stdio "inherit"})
+  (def ms (- (js::Date.now) t0))
+  (.push timings {:label label :ms ms}))
+
 (def (main config)
   (def dest-dir (path.join config.project-root-dir "dist"))
   (def next-path (path.join dest-dir "libpoet.next.js"))
@@ -16,19 +23,19 @@
   (try
     (do 
       (println "building poet.next.js")
-      (cp.execSync "poet :build-poet-next" {:stdio "inherit"})
+      (timed-exec :poet "poet :build-poet-next")
       
       (println "creating temporary copy of poet.next.js at poet.next.1.js")
       (fs.copyFileSync next-path next-1-path)
       
       (println "building poet.next.js with poet.next.js")
-      (cp.execSync "poet-next :build-poet-next")
+      (timed-exec :poet-next "poet-next :build-poet-next")
       
       (println "creating temporary copy of poet.next.js (compiled by poet-next) at poet.next.2.js")
       (fs.copyFileSync next-path next-2-path)
 
       (println "building poet.next.js with poet.next.js (compiled by poet-next)")
-      (cp.execSync "poet-next :build-poet-next")
+      (timed-exec :poet-next-2 "poet-next :build-poet-next")
 
       (println "comparing output byte strings for exact equality")
       (def file-1 (fs.readFileSync next-path "utf8"))
@@ -54,7 +61,13 @@
         (do (println "outputs are identical") 
             (fs.unlinkSync next-1-path)
             (fs.unlinkSync next-2-path))
-        (println "outputs are not identical"))) 
+        (println "outputs are not identical"))
+
+      (println)
+      (for [t timings]
+        (println (str t.label " " t.ms)))
+      (def ratio (/ timings.2.ms timings.0.ms))
+      (println "new/old " ratio)) 
     :catch err
     (do 
       (println "process crashed")

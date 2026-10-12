@@ -41,7 +41,7 @@
         (print " at ")
         (prn src-pos)
         (throw! err)))))
-      
+
 (def (compile-and-eval-module name sandbox)
   (def m (get-or-load-module name))
   (def source-string (*load-resource* (str name ".poet")))  
@@ -49,7 +49,7 @@
   (def all-side-effects [])
   (l/reset-gensyms)
   (for [sexp (rest sexps)]
-    (def expanded (macroexpand sexp (host-make-lexical-env-from-module name sandbox)))
+    (def expanded (macroexpand sexp (host-make-lexical-env-from-module name)))
     (def linearized (l/linearize expanded))
     (def js (e/emit-string linearized))
     (.push all-side-effects js))

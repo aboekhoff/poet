@@ -21,6 +21,7 @@
     poet/compiler])
 
 (def (main config)
+  (def t0 (js::Date.now))
   (def dest (path.join config.project-root-dir "dist" "libpoet.next.js"))
   (fs.writeFileSync dest "export const init = function(RT) {\n")
   (for [t compiler-targets]
@@ -28,4 +29,5 @@
     (def comment (str "// begin " t.name "\n"))
     (def res (str comment "(" js ")(RT);"))
     (fs.appendFileSync dest res))
-  (fs.appendFileSync dest "\n}"))
+  (fs.appendFileSync dest "\n}")
+  (println "compiled in " (- (js::Date.now) t0) "ms"))
