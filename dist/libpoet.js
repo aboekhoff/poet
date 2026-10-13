@@ -346,6 +346,7 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
   RT.__def("poet::ceil", Math["ceil"]);
   RT.__def("poet::floor", Math["floor"]);
   RT.__def("poet::round", Math["round"]);
+  RT.__def("poet::sign", Math["sign"]);
   RT.__def("poet::abs", Math["abs"]);
   RT.__def("poet::pow", Math["pow"]);
   RT.__def("poet::sqrt", Math["sqrt"]);

@@ -616,6 +616,7 @@ return args.reduce((a, b) => a / b);
 (def ceil js::Math.ceil)
 (def floor js::Math.floor)
 (def round js::Math.round)
+(def sign js::Math.sign)
 (def abs js::Math.abs)
 (def pow js::Math.pow)
 (def sqrt js::Math.sqrt)
