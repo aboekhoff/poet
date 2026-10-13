@@ -291,8 +291,6 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
   RT.__def("poet::-", RT["poet::jsfn"](["...args"], "\r\nif (args.length === 0) return 0;\r\nif (args.length === 1) return -args[0];\r\nreturn args.reduce((a, b) => a - b);\r\n"["trim"]()));
   RT.__def("poet::*", RT["poet::jsfn"](["...args"], "\r\nreturn args.reduce((a, b) => a * b, 1);\r\n"["trim"]()));
   RT.__def("poet::/", RT["poet::jsfn"](["...args"], "\r\nif (args.length === 0) return 1;\r\nif (args.length === 1) return 1 / args[0];\r\nreturn args.reduce((a, b) => a / b);\r\n"["trim"]()));
-  RT.__def("poet::max", Math["max"]);
-  RT.__def("poet::min", Math["min"]);
   RT.__def("poet::div", RT["poet::jsfn"](["a", "b"], "return Math.floor(a/b)"["trim"]()));
   RT.__def("poet::mod", RT["poet::jsfn"](["a", "b"], "return a - (b * Math.floor(a/b))"["trim"]()));
   RT.__def("poet::rem", RT["poet::jsfn"](["a", "b"], "return a % b;"["trim"]()));
@@ -345,6 +343,23 @@ if (RT.__modules) { RT.__modules['poet'].ready = true; }
   RT.__def("poet::false?", function(x_69) {
     return RT["poet::=="](x_69, false);
   });
+  RT.__def("poet::ceil", Math["ceil"]);
+  RT.__def("poet::floor", Math["floor"]);
+  RT.__def("poet::round", Math["round"]);
+  RT.__def("poet::abs", Math["abs"]);
+  RT.__def("poet::pow", Math["pow"]);
+  RT.__def("poet::sqrt", Math["sqrt"]);
+  RT.__def("poet::cbrt", Math["cbrt"]);
+  RT.__def("poet::cos", Math["cos"]);
+  RT.__def("poet::sin", Math["sin"]);
+  RT.__def("poet::tan", Math["tan"]);
+  RT.__def("poet::atan2", Math["atan2"]);
+  RT.__def("poet::pi", Math["PI"]);
+  RT.__def("poet::tau", (RT["poet::pi"] * 2));
+  RT.__def("poet::max", Math["max"]);
+  RT.__def("poet::min", Math["min"]);
+  RT.__def("poet::infinity", Infinity);
+  RT.__def("poet::-infinity", (0 - Infinity));
   RT.__def("poet::sym", function(x_70) {
     if (RT.__truthy(RT["poet::*release-build*"])) {
     } else {
