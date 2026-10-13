@@ -84,6 +84,17 @@
             (not target)
             (do (set! res.statusCode 400) (.end res "path escapes project root"))
 
+            (= action "list")
+            (try
+              (let [files (fs.readdirSync target)]
+                (.writeHeader res 200 {:Content-Type "text/plain"})
+                (.end res (str files)))
+              :catch err
+              (do 
+                (set! res.statusCode 404)
+                (.write res "not found")
+                (.end res)))
+              
             (= action "write")
             (do
               (fs.mkdirSync (path.dirname target) {:recursive #t})
