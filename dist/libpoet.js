@@ -3582,8 +3582,10 @@ if (RT.__modules) { RT.__modules['poet/expander/env'].ready = true; }
       return RT["poet::sym"](RT["poet::str"](x_43["name"], "::", x_42["name"]));
     };
   });
-  RT.__def("poet/expander/env::clear-tag-metadata", function() {
-    return RT["poet/expander/env::tag-metadata"]["clear"]();
+  RT.__def("poet/expander/env::clear-all!", function() {
+    RT["poet/expander/env::tag-metadata"]["clear"]();
+    RT["poet/expander/env::uids"]["clear"]();
+    return RT["poet/expander/env::env-cache"]["clear"]();
   });
   RT.__def("poet/expander/env::get-tags", function(x_44) {
     let x_45;

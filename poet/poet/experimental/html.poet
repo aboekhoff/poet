@@ -64,3 +64,11 @@
   (def classes (if-not matches.3 [] (.slice (.split matches.3 ".") 1)))
   {:tag tag-name :id id :classes classes})
   
+(def debounce [ms f] :let
+  [timer #nil] :=
+  (fn* [: args]
+    (when timer (js::clearTimeout timer))
+    (set! timer
+      (js::setTimeout
+        (fn* [] (set! timer #nil) (apply f args))
+        ms))))

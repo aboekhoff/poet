@@ -337,6 +337,16 @@ return function(RT) {
   (when-not ?test ?body ...)
   (when (not ?test) ?body ...))
 
+(defsyntax when-let
+  (when-let [] ?body ...)
+  (do ?body ...)
+  
+  (when-let [?var-expr ?val-expr ?more ...] ?body ...)
+  (let* [tmp ?val-expr]
+    (when tmp
+      (let [?var-expr tmp]
+        (when-let [?more ...] ?body ...)))))
+
 (def (inc x) (+ x 1))
 (def (dec x) (- x 1))
 

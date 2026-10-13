@@ -59,6 +59,7 @@ async function boot(mainfn) {
 
   while (true) {
     try {
+      RT["poet/expander/env::clear-all!"]();
       RT.__retrieve_module(mname);
       RT[mainfn]();
       break;
