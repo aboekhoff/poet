@@ -847,12 +847,12 @@ return args.reduce((a, b) => a / b);
   out)
 
 (def reduce 
-  [f xs] :do 
-  (when (empty? xs) 
-    (panic! "reduce called with empty collection"))
-  (let [acc (first xs)
-        xs  (rest xs)]
-    (reduce f acc xs))
+  [f xs] :=
+  (if (empty? xs) 
+    (panic! "reduce called with empty collection")
+    (let [acc (first xs)
+          xs  (rest xs)]
+      (reduce f acc xs)))
   
   [f acc xs] :do
   (for! [x xs]
