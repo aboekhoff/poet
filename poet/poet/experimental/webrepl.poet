@@ -42,8 +42,12 @@
 
 (def apply-visibility! [] :do
   (if visible
-    (set! root.style.left "0px")
-    (set! root.style.left "-1000px")))
+    (do
+      (set! root.style.left "0px")
+      (input.focus))
+    (do
+      (set! root.style.left "-1000px")
+      (input.blur))))
   
 (def root #nil)
 (def header #nil)
@@ -59,18 +63,21 @@
   (.addEventListener js::window "keydown"
    (fn* [e]
      (cond 
-       (= e.key "`")
-       (if-not initialized?
-        (do 
-          (set! initialized? #t)
-          (init!))
-        (toggle-visibility!))
+       (and e.ctrlKey (= e.key "Enter"))
+       (do
+        (.preventDefault e)
+        (if-not initialized?
+         (do 
+           (set! initialized? #t)
+           (init!))
+         (toggle-visibility!)))
         
-       (= e.key "F2")
+       (and e.shiftKey (= e.key "Enter"))
        (when visible
-         (ev!))))))
+        (.preventDefault e)
+        (ev!))))))
   
-(def save! [] :do 
+(def save! [: _] :do 
   (js::localStorage.setItem key input.value))
 
 (def init! [] :do
@@ -82,7 +89,7 @@
   (set! root (html [:div {:style root-style} header input]))
   (.appendChild js::document.body root)
   (.addEventListener input "input" (debounce 300 save!))
-  (js::requestAnimationFrame toggle-visibility!))
+  (js::requestAnimationFrame (fn* [] (toggle-visibility!))))
   
 (def ev! [] :do
   (def module-text input.value)

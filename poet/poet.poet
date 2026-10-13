@@ -389,10 +389,7 @@ return function(RT) {
     (for* [?more ...]
       ?body ...)))
 
-(defsyntax for
-  (for [] ?body ...)
-  (do ?body ...)
-  
+(defsyntax for  
   (for [?var ?coll] ?body ...)
   (let [out [] 
         iter (. ?coll js::Symbol.iterator [])
@@ -407,6 +404,22 @@ return function(RT) {
   (for [?var ?coll ?more ...] ?body ...)
   (for [?var ?coll]
     (for [?more ...]
+      ?body ...)))
+
+(defsyntax for!
+  (for! [?var ?coll] ?body ...)
+  (let [iter (. ?coll js::Symbol.iterator [])
+        cur (.next iter)]
+
+    (while (not cur.done)
+      (let [?var cur.value]
+        (set! cur (.next iter))
+        (do ?body ...)))
+    #nil)
+
+  (for! [?var ?coll ?more ...] ?body ...)
+  (for! [?var ?coll]
+    (for! [?more ...]
       ?body ...)))
 
 (defsyntax inspect-form
@@ -562,6 +575,9 @@ if (args.length === 0) return 1;
 if (args.length === 1) return 1 / args[0];
 return args.reduce((a, b) => a / b);
 ")
+
+(def max js::Math.max)
+(def min js::Math.min)
 
 (def-jsfn div ["a" "b"] "return Math.floor(a/b)")
 (def-jsfn mod ["a" "b"] "return a - (b * Math.floor(a/b))")
@@ -818,7 +834,31 @@ return args.reduce((a, b) => a / b);
         (set! *out* old-out)))
   (.join buf ""))
 
- ;; miscellaneous sequence fns
+ ;; core sequence fns
+
+(def map [f xs] :=
+  (for [x xs] (f x)))
+
+(def filter [f xs] :let
+  [out []] :do
+  (for! [x xs]
+    (when (f x)
+      (.push out x)))
+  out)
+
+(def reduce 
+  [f xs] :do 
+  (when (empty? xs) 
+    (panic! "reduce called with empty collection"))
+  (let [acc (first xs)
+        xs  (rest xs)]
+    (reduce f acc xs))
+  
+  [f acc xs] :do
+  (for! [x xs]
+    (set! acc (f acc x)))
+  acc)
+  
 (def (interleave xs ys)
   (def out [])
   (def max (js::Math.max (len xs) (len ys)))
