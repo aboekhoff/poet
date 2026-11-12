@@ -8,23 +8,11 @@
 (def fs (js::require "fs"))
 (def path (js::require "path"))
 
-(def compiler-targets 
-  '[poet
-    poet/generic
-    poet/reader
-    poet/expander
-    poet/expander/env
-    poet/expander/syntax
-    poet/match
-    poet/compiler/linearizer
-    poet/compiler/emitter
-    poet/compiler])
-
 (def (main config)
   (def t0 (js::Date.now))
   (def dest (path.join config.project-root-dir "dist" "libpoet.next.js"))
   (fs.writeFileSync dest "export const init = function(RT) {\n")
-  (for [t compiler-targets]
+  (for [t c/POET_CORE]
     (def js (c/compile-module t.name js::RT))
     (def comment (str "// begin " t.name "\n"))
     (def res (str comment "(" js ")(RT);"))

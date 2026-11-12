@@ -1,4 +1,4 @@
-(defmodule poet/specs/module-options
+(defmodule poet/tests/module-options
   (:use poet :rename [+ %+])
   (:use poet/test))
 

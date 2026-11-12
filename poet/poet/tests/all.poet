@@ -1,0 +1,13 @@
+(defmodule poet/tests/all
+  (:use poet)
+  (:use poet/test)
+  (:use poet/tests/poet)
+  (:use poet/tests/reader)
+  (:use poet/tests/env)
+  (:use poet/tests/linearizer)
+  (:use poet/tests/emitter)
+  (:use poet/tests/match))
+
+;; entry point for script runner
+(def (run)
+  (run-all-tests))

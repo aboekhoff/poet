@@ -5,17 +5,17 @@
   {;; scratch
     :scratch scratch::run
     ;; tests
-   :test poet/specs/all::run
-   :test-poet poet/specs/poet::run
-   :test-reader poet/specs/reader::run
-   :test-expander poet/specs/expander::run
-   :test-env poet/specs/env::run
-   :test-syntax poet/specs/syntax::run
-   :test-linearizer poet/specs/linearizer::run
-   :test-emitter poet/specs/emitter::run
-   :test-match poet/specs/match::run
-   :test-dev-server poet/specs/dev-server::run
-   :test-module-options poet/specs/module-options::run
+   :test poet/tests/all::run
+   :test-poet poet/tests/poet::run
+   :test-reader poet/tests/reader::run
+   :test-expander poet/tests/expander::run
+   :test-env poet/tests/env::run
+   :test-syntax poet/tests/syntax::run
+   :test-linearizer poet/tests/linearizer::run
+   :test-emitter poet/tests/emitter::run
+   :test-match poet/tests/match::run
+   :test-dev-server poet/tests/dev-server::run
+   :test-module-options poet/tests/module-options::run
    ;; tasks
    :build-poet-next poet/tasks/build-poet-next::main
    :promote-poet-next poet/tasks/promote-poet-next::main

@@ -4,7 +4,23 @@
   (:use poet/compiler/linearizer :prefix "l")
   (:use poet/compiler/emitter :prefix "e"))
 
-(def strict "'use strict';\n")
+(def POET_CORE
+  '[poet
+    poet/generic
+    poet/reader
+    poet/expander
+    poet/expander/env
+    poet/expander/syntax
+    poet/match
+    poet/compiler/linearizer
+    poet/compiler/emitter
+    poet/compiler])
+
+(def POET_MINIMAL
+  '[poet
+    poet/generic])
+
+(def STRICT "'use strict';\n")
 
 (def *last-source-position* #nil)
 
@@ -31,7 +47,7 @@
     (try
       (do
         (def js (compile-top-level [sexp] expansion-env))
-        (def factory (new js::Function (str strict "return " js)))
+        (def factory (new js::Function (str STRICT "return " js)))
         (def payload (factory))
         (payload runtime))
       :catch err
@@ -91,10 +107,3 @@
             clause*.1 "', null);\n")))))
   (.push out (str "if (RT.__modules) { RT.__modules['" modulename "'].ready = true; }\n"))
   (str "\n" (.join out "")))
-
-;; (def build-application [entry-point:sym?]
-;;   :let [[mname fname] (.split entry-point.name "::")
-;;         _             (js::RT.__retrieve_module mname)
-;;         code          (compile-module-graph mname)]
-;;   :=)
-    

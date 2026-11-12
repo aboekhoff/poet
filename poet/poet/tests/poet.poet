@@ -1,4 +1,4 @@
-(defmodule poet/specs/poet
+(defmodule poet/tests/poet
     (:use poet)
     (:use poet/test)
     (:use poet/expander))

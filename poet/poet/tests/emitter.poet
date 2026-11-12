@@ -1,4 +1,4 @@
-(defmodule poet/specs/emitter
+(defmodule poet/tests/emitter
   (:use poet)
   (:use poet/test)
   (:use poet/compiler/emitter))
@@ -12,7 +12,7 @@
   (def ?name (.replace (.trim ?s) (js::RegExp "\\r\\n" "g") "\n")))
 
 (defstring IF_STR 
-"
+ "
 if (RT.__truthy(test)) {
   foo();
 } else {
@@ -24,13 +24,13 @@ if (RT.__truthy(test)) {
   [:if 
     [:local "test"] 
     [
-      [:call [:local "foo"] []]
-    ]
+      [:call [:local "foo"] []]]
+    
     [
-      [:call [:local "bar"] []]
-    ] 
-  ]
-)
+      [:call [:local "bar"] []]]])
+     
+  
+
 
 ;; (defstring WHILE_STR
 ;; "
@@ -49,7 +49,7 @@ if (RT.__truthy(test)) {
 ;;     [:call [:global "poet::foo"] []]])
 
 (defstring TRY_STR
-"
+ "
 try {
   foo();
 } catch (e) {
@@ -57,22 +57,22 @@ try {
 } finally {
   bar();
 }
-"
-)
+")
+
 
 (def TRY_FORM 
   [:try 
     [
-      [:call [:local "foo"] []]
-    ]
+      [:call [:local "foo"] []]]
+    
     [:local "e"]
     [
-      [:throw [:local "e"]]
-    ]
+      [:throw [:local "e"]]]
+    
     [
-      [:call [:local "bar"] []]
-    ]
-  ])
+      [:call [:local "bar"] []]]])
+    
+  
 
 (deftest "emitter"
   (are  

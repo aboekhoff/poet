@@ -80,8 +80,14 @@
       (nil? x)
       (void? x)))
 
+(def (quote? x)
+  (and (list? x) (= (first x) 'poet::$$quote)))
+
 (def (compile-pattern pat path tag target)
   (cond
+    (quote? pat)
+    [{:type :check= :value (first (rest pat)) :target target :path path}]
+
     (lit? pat)
     [{:type :check= :value pat :target target :path path}]
     

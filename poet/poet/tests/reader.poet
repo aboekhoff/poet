@@ -1,4 +1,4 @@
-(defmodule poet/specs/reader
+(defmodule poet/tests/reader
     (:use poet)
     (:use poet/cli/colors)
     (:use poet/reader)

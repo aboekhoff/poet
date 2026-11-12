@@ -1,4 +1,4 @@
-(defmodule poet/specs/linearizer
+(defmodule poet/tests/linearizer
   (:use poet)
   (:use poet/test)
   (:use poet/compiler/linearizer))

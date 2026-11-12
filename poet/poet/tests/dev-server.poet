@@ -1,4 +1,4 @@
-(defmodule poet/specs/dev-server
+(defmodule poet/tests/dev-server
   (:use poet)
   (:use poet/test)
   (:use poet/dev/server :prefix server))
