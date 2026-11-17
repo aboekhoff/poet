@@ -1,0 +1,27 @@
+(defmodule poet/bundles
+  (:use poet))
+
+; Never a bundled module itself: a manifest has to be loadable from source
+; before the bundle it describes exists.
+
+(def POET_CORE
+  '[poet
+    poet/generic
+    poet/reader
+    poet/expander
+    poet/expander/env
+    poet/expander/syntax
+    poet/match
+    poet/compiler/linearizer
+    poet/compiler/emitter
+    poet/compiler])
+
+(def CLI_CORE
+  '[poet/data
+    poet/cli/colors
+    poet/cli/cache
+    poet/cli])
+
+(def POET_MINIMAL
+  '[poet
+    poet/generic])
