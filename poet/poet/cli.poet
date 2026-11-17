@@ -2,7 +2,8 @@
   (:use poet)
   (:use poet/reader :prefix reader)
   (:use poet/data :prefix data)
-  (:use poet/cli/colors))
+  (:use poet/cli/colors)
+  (:use poet/cli/cache))
 
 (def fs (js::require "fs"))
 (def path (js::require "path"))
@@ -67,65 +68,6 @@
     (set! current-dir (path.dirname current-dir)))
   dot-poet-dir)
 
-; -------------------------------------------------------------------- cache
-
-; A floor rather than each artifact against its own source: a macro edit
-; changes what every module using it compiles to.
-
-(def cache-dir #nil)
-(def cache-floor 0)
-
-(def (mtime-of file)
-  (if (fs.existsSync file) (. (fs.statSync file) "mtimeMs") 0))
-
-; Files only: a directory's own time moves when an artifact is written.
-(def (newest-under dir)
-  (def out 0)
-  (when (fs.existsSync dir)
-    (for [entry (fs.readdirSync dir #{:withFileTypes #t})]
-      (def full (path.join dir entry.name))
-      (when-not (.startsWith full cache-dir)
-        (def m (if (.isDirectory entry) (newest-under full) (mtime-of full)))
-        (when (> m out) (set! out m)))))
-  out)
-
-; The bundle is a source too: it holds the emitter.
-(def (floor-of-load-path)
-  (def out (mtime-of (path.join js::RT.__poet_home "dist" "libpoet.js")))
-  (for [root js::RT.__load_path]
-    (def m (newest-under root))
-    (when (> m out) (set! out m)))
-  out)
-
-(def (cache-file name)
-  (path.join cache-dir (str name ".js")))
-
-; Renamed into place, so a module that throws leaves no artifact behind.
-(def (write-artifact! file js)
-  (fs.mkdirSync (path.dirname file) #{:recursive #t})
-  (def tmp (str file ".tmp"))
-  (fs.writeFileSync tmp js "utf8")
-  (fs.renameSync tmp file))
-
-; On unless :poet-cache is #f; a string names the directory instead.
-(def (install-cache! config)
-  (def setting (.. config "poet-cache"))
-  (when-not (= setting #f)
-    (set! cache-dir
-      (path.join config.project-root-dir
-                 (if (string? setting) setting ".poet-cache")))
-    (set! cache-floor (floor-of-load-path))
-    (fs.mkdirSync cache-dir #{:recursive #t})
-    (def ignore (path.join cache-dir ".gitignore"))
-    (when-not (fs.existsSync ignore)
-      (fs.writeFileSync ignore "*\n" "utf8"))
-    (set! js::RT.__artifact_store
-      #{:get (fn* [name]
-               (def file (cache-file name))
-               (when (> (mtime-of file) cache-floor)
-                 (fs.readFileSync file "utf8")))
-        :put (fn* [name js] (write-artifact! (cache-file name) js))})))
-
 (def (run-command command config argv)
   (def name (.substring command 1)) ;; comes in with colon prefix but hasn't been parsed
   (def sym (.. config.commands name))
@@ -136,7 +78,7 @@
 
   ;; before evaluating anything in the project make sure require is overwritten relative to the current .poet
   (create-local-require! config.project-root-dir)
-  (install-cache! config)
+  (install! config)
 
   ;; make it happen cap'n
   (.__retrieve_module js::RT module)
