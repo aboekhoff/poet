@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as poet from "../dist/libpoet.next.js";
 const POET_PATH = path.join(import.meta.dirname, '../poet');
 
@@ -48,11 +48,21 @@ function initPoet() {
    poet.init(RT);
 };
 
-function main() {
+// The cli and its own dependencies load before any artifact store is
+// installed, so they come from a bundle instead. Editing the cli needs a
+// promote to take effect.
+async function initCli(bundleName) {
+   const bundle = path.join(import.meta.dirname, '..', 'dist', bundleName);
+   const cli = await import(pathToFileURL(bundle).href);
+   cli.init(RT);
+}
+
+async function main() {
    initPoet();
    // console.dir(RT, { depth: null });
-   RT.__load_module('poet/cli');
+   await initCli('libpoet-cli.next.js');
+   RT.__retrieve_module('poet/cli');
    RT['poet/cli::main'](process.argv);
 }
 
-main();
+await main();

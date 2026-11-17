@@ -4,22 +4,6 @@
   (:use poet/compiler/linearizer :prefix "l")
   (:use poet/compiler/emitter :prefix "e"))
 
-(def POET_CORE
-  '[poet
-    poet/generic
-    poet/reader
-    poet/expander
-    poet/expander/env
-    poet/expander/syntax
-    poet/match
-    poet/compiler/linearizer
-    poet/compiler/emitter
-    poet/compiler])
-
-(def POET_MINIMAL
-  '[poet
-    poet/generic])
-
 (def STRICT "'use strict';\n")
 
 (def *last-source-position* #nil)

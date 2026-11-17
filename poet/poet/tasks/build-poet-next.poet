@@ -3,19 +3,24 @@
   (:use poet/reader :prefix r)
   (:use poet/expander/env :prefix env)
   (:use poet/compiler :prefix c)
+  (:use poet/bundles)
   (:use poet/cli))
 
 (def fs (js::require "fs"))
 (def path (js::require "path"))
 
-(def (main config)
-  (def t0 (js::Date.now))
-  (def dest (path.join config.project-root-dir "dist" "libpoet.next.js"))
+(def (build-bundle! dest modules)
   (fs.writeFileSync dest "export const init = function(RT) {\n")
-  (for [t c/POET_CORE]
+  (for [t modules]
     (def js (c/compile-module t.name js::RT))
     (def comment (str "// begin " t.name "\n"))
     (def res (str comment "(" js ")(RT);"))
     (fs.appendFileSync dest res))
-  (fs.appendFileSync dest "\n}")
+  (fs.appendFileSync dest "\n}"))
+
+(def (main config)
+  (def t0 (js::Date.now))
+  (def dist (path.join config.project-root-dir "dist"))
+  (build-bundle! (path.join dist "libpoet.next.js") POET_CORE)
+  (build-bundle! (path.join dist "libpoet-cli.next.js") CLI_CORE)
   (println "compiled in " (- (js::Date.now) t0) "ms"))
