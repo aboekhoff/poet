@@ -48,22 +48,11 @@ function initPoet() {
 };
 
 // The cli and its own dependencies load before any artifact store is
-// installed, so they come from a bundle instead. A poet source newer than the
-// bundle wins, so editing the cli needs no promote.
-function newestMtime(dir) {
-   let newest = 0;
-   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      const m = entry.isDirectory() ? newestMtime(full) : fs.statSync(full).mtimeMs;
-      if (m > newest) newest = m;
-   }
-   return newest;
-}
-
+// installed, so they come from a bundle instead. Editing the cli needs a
+// promote to take effect.
 async function initCli(bundleName) {
    const bundle = path.join(import.meta.dirname, '..', 'dist', bundleName);
    if (!fs.existsSync(bundle)) return;
-   if (newestMtime(POET_PATH) > fs.statSync(bundle).mtimeMs) return;
    const cli = await import(pathToFileURL(bundle).href);
    cli.init(RT);
 }
