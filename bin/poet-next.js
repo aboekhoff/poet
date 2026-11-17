@@ -53,7 +53,6 @@ function initPoet() {
 // promote to take effect.
 async function initCli(bundleName) {
    const bundle = path.join(import.meta.dirname, '..', 'dist', bundleName);
-   if (!fs.existsSync(bundle)) return;
    const cli = await import(pathToFileURL(bundle).href);
    cli.init(RT);
 }
