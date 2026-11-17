@@ -1,6 +1,7 @@
 (defmodule poet/cli
   (:use poet)
   (:use poet/reader :prefix reader)
+  (:use poet/compiler :prefix c)
   (:use poet/data :prefix data)
   (:use poet/cli/colors))
 
@@ -67,6 +68,96 @@
     (set! current-dir (path.dirname current-dir)))
   dot-poet-dir)
 
+; -------------------------------------------------------------------- cache
+;
+; A module's compiled output leaves the runtime in the same state as loading
+; its source does, so a cached artifact can stand in for the compile. What it
+; cannot stand in for is the header, which is what loads the imports, so that
+; is read either way.
+;
+; Freshness is all-or-nothing: one walk of the load path gives the newest
+; source anywhere, and an artifact older than that is ignored. A change to a
+; macro in one module is a change to what every module using it compiles to,
+; and nothing short of a floor catches that. The cost is rebuilding everything
+; after any edit, which is what every run costs without a cache.
+
+(def cache-dir #nil)
+(def cache-floor 0)
+
+(def (mtime-of file)
+  (if (fs.existsSync file) (. (fs.statSync file) "mtimeMs") 0))
+
+; Files only: a directory's own time moves when an artifact is written.
+(def (newest-under dir)
+  (def out 0)
+  (when (fs.existsSync dir)
+    (for [entry (fs.readdirSync dir #{:withFileTypes #t})]
+      (def full (path.join dir entry.name))
+      (when-not (.startsWith full cache-dir)
+        (def m (if (.isDirectory entry) (newest-under full) (mtime-of full)))
+        (when (> m out) (set! out m)))))
+  out)
+
+; The bundle counts as a source: it holds the emitter, so rebuilding poet
+; invalidates every artifact compiled by the one before it.
+(def (floor-of-load-path)
+  (def out (mtime-of (path.join js::RT.__poet_home "dist" "libpoet.js")))
+  (for [root js::RT.__load_path]
+    (def m (newest-under root))
+    (when (> m out) (set! out m)))
+  out)
+
+(def (cache-file name)
+  (path.join cache-dir (str name ".js")))
+
+; Renamed into place, so a module that throws half way through leaves no
+; artifact to be loaded instead of it next time.
+(def (write-artifact! file js)
+  (fs.mkdirSync (path.dirname file) #{:recursive #t})
+  (def tmp (str file ".tmp"))
+  (fs.writeFileSync tmp js "utf8")
+  (fs.renameSync tmp file))
+
+(def (eval-artifact! js)
+  (def factory (new js::Function (str c/STRICT "return " js)))
+  (def payload (factory))
+  (payload js::RT))
+
+(def (cached-load-module name)
+  (try
+    (do
+      (def entry (js::RT.__ensure_module name))
+      (set! entry.loading #t)
+      (def file (cache-file name))
+      (def hit (when (> (mtime-of file) cache-floor)
+                 (fs.readFileSync file "utf8")))
+      (def src (.__load_poet_file js::RT name))
+      (def rdr (reader/make-reader src (str name ".poet")))
+      (js::RT.__process_module_header (reader/read-form rdr) name)
+      (js::RT.__set_current_module name)
+      (def js (or hit (c/compile-module name js::RT)))
+      (eval-artifact! js)
+      (when-not hit (write-artifact! file js))
+      (set! entry.ready #t))
+    :catch e
+    (throw! e)
+    :finally (set! (.. js::RT.__modules name "loading") #f)))
+
+; On unless :poet-cache is #f; a string names the directory instead.
+(def (install-cache! config)
+  (def setting (.. config "poet-cache"))
+  (when-not (= setting #f)
+    (set! cache-dir
+      (path.join config.project-root-dir
+                 (if (string? setting) setting ".poet-cache")))
+    (set! cache-floor (floor-of-load-path))
+    (fs.mkdirSync cache-dir #{:recursive #t})
+    (def ignore (path.join cache-dir ".gitignore"))
+    (when-not (fs.existsSync ignore)
+      (fs.writeFileSync ignore "*
+" "utf8"))
+    (set! js::RT.__load_module cached-load-module)))
+
 (def (run-command command config argv)
   (def name (.substring command 1)) ;; comes in with colon prefix but hasn't been parsed
   (def sym (.. config.commands name))
@@ -77,6 +168,7 @@
 
   ;; before evaluating anything in the project make sure require is overwritten relative to the current .poet
   (create-local-require! config.project-root-dir)
+  (install-cache! config)
 
   ;; make it happen cap'n
   (.__retrieve_module js::RT module)
