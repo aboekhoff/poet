@@ -8,14 +8,26 @@
 (def fs (js::require "fs"))
 (def path (js::require "path"))
 
-(def (main config)
-  (def t0 (js::Date.now))
-  (def dest (path.join config.project-root-dir "dist" "libpoet.next.js"))
+; The cli bundle's manifest lives here rather than beside POET_CORE: this task
+; is loaded from source, so a module added to it needs no promote first.
+(def CLI_CORE
+  '[poet/data
+    poet/cli/colors
+    poet/cli/cache
+    poet/cli])
+
+(def (build-bundle! dest modules)
   (fs.writeFileSync dest "export const init = function(RT) {\n")
-  (for [t c/POET_CORE]
+  (for [t modules]
     (def js (c/compile-module t.name js::RT))
     (def comment (str "// begin " t.name "\n"))
     (def res (str comment "(" js ")(RT);"))
     (fs.appendFileSync dest res))
-  (fs.appendFileSync dest "\n}")
+  (fs.appendFileSync dest "\n}"))
+
+(def (main config)
+  (def t0 (js::Date.now))
+  (def dist (path.join config.project-root-dir "dist"))
+  (build-bundle! (path.join dist "libpoet.next.js") c/POET_CORE)
+  (build-bundle! (path.join dist "libpoet-cli.next.js") CLI_CORE)
   (println "compiled in " (- (js::Date.now) t0) "ms"))

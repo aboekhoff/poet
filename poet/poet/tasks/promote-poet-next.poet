@@ -5,8 +5,11 @@
 (def path (js::require "node:path"))
 (def fs (js::require "node:fs"))
 
+(def (promote! dist-dir name)
+  (fs.renameSync (path.join dist-dir (str name ".next.js"))
+                 (path.join dist-dir (str name ".js"))))
+
 (def (main config)
   (def dist-dir (path.join config.project-root-dir "dist"))
-  (def prev (path.join dist-dir "libpoet.js"))
-  (def next (path.join dist-dir "libpoet.next.js"))
-  (fs.renameSync next prev))
+  (promote! dist-dir "libpoet")
+  (promote! dist-dir "libpoet-cli"))

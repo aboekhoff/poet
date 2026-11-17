@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as poet from "../dist/libpoet.next.js";
 const POET_PATH = path.join(import.meta.dirname, '../poet');
 
@@ -48,11 +48,33 @@ function initPoet() {
    poet.init(RT);
 };
 
-function main() {
+// The cli and its own dependencies load before any artifact store is
+// installed, so they come from a bundle instead. A poet source newer than the
+// bundle wins, so editing the cli needs no promote.
+function newestMtime(dir) {
+   let newest = 0;
+   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      const m = entry.isDirectory() ? newestMtime(full) : fs.statSync(full).mtimeMs;
+      if (m > newest) newest = m;
+   }
+   return newest;
+}
+
+async function initCli(bundleName) {
+   const bundle = path.join(import.meta.dirname, '..', 'dist', bundleName);
+   if (!fs.existsSync(bundle)) return;
+   if (newestMtime(POET_PATH) > fs.statSync(bundle).mtimeMs) return;
+   const cli = await import(pathToFileURL(bundle).href);
+   cli.init(RT);
+}
+
+async function main() {
    initPoet();
    // console.dir(RT, { depth: null });
-   RT.__load_module('poet/cli');
+   await initCli('libpoet-cli.next.js');
+   RT.__retrieve_module('poet/cli');
    RT['poet/cli::main'](process.argv);
 }
 
-main();
+await main();
