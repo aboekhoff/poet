@@ -1,7 +1,6 @@
 (defmodule poet/cli
   (:use poet)
   (:use poet/reader :prefix reader)
-  (:use poet/compiler :prefix c)
   (:use poet/data :prefix data)
   (:use poet/cli/colors))
 
@@ -108,31 +107,6 @@
   (fs.writeFileSync tmp js "utf8")
   (fs.renameSync tmp file))
 
-(def (eval-artifact! js)
-  (def factory (new js::Function (str c/STRICT "return " js)))
-  (def payload (factory))
-  (payload js::RT))
-
-(def (cached-load-module name)
-  (try
-    (do
-      (def entry (js::RT.__ensure_module name))
-      (set! entry.loading #t)
-      (def file (cache-file name))
-      (def hit (when (> (mtime-of file) cache-floor)
-                 (fs.readFileSync file "utf8")))
-      (def src (.__load_poet_file js::RT name))
-      (def rdr (reader/make-reader src (str name ".poet")))
-      (js::RT.__process_module_header (reader/read-form rdr) name)
-      (js::RT.__set_current_module name)
-      (def js (or hit (c/compile-module name js::RT)))
-      (eval-artifact! js)
-      (when-not hit (write-artifact! file js))
-      (set! entry.ready #t))
-    :catch e
-    (throw! e)
-    :finally (set! (.. js::RT.__modules name "loading") #f)))
-
 ; On unless :poet-cache is #f; a string names the directory instead.
 (def (install-cache! config)
   (def setting (.. config "poet-cache"))
@@ -144,9 +118,13 @@
     (fs.mkdirSync cache-dir #{:recursive #t})
     (def ignore (path.join cache-dir ".gitignore"))
     (when-not (fs.existsSync ignore)
-      (fs.writeFileSync ignore "*
-" "utf8"))
-    (set! js::RT.__load_module cached-load-module)))
+      (fs.writeFileSync ignore "*\n" "utf8"))
+    (set! js::RT.__cache
+      #{:get (fn* [name]
+               (def file (cache-file name))
+               (when (> (mtime-of file) cache-floor)
+                 (fs.readFileSync file "utf8")))
+        :put (fn* [name js] (write-artifact! (cache-file name) js))})))
 
 (def (run-command command config argv)
   (def name (.substring command 1)) ;; comes in with colon prefix but hasn't been parsed
