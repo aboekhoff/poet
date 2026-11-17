@@ -10,29 +10,29 @@
 (def cache-dir #nil)
 (def cache-floor 0)
 
-(def (mtime-of file)
+(def (get-mtime file)
   (if (fs.existsSync file) (. (fs.statSync file) "mtimeMs") 0))
 
 ; Files only: a directory's own time moves when an artifact is written.
-(def (newest-under dir)
+(def (get-newest-mtime dir)
   (def out 0)
   (when (fs.existsSync dir)
     (for [entry (fs.readdirSync dir #{:withFileTypes #t})]
       (def full (path.join dir entry.name))
       (when-not (.startsWith full cache-dir)
-        (def m (if (.isDirectory entry) (newest-under full) (mtime-of full)))
+        (def m (if (.isDirectory entry) (get-newest-mtime full) (get-mtime full)))
         (when (> m out) (set! out m)))))
   out)
 
 ; The bundle is a source too: it holds the emitter.
-(def (floor-of-load-path)
-  (def out (mtime-of (path.join js::RT.__poet_home "dist" "libpoet.js")))
+(def (get-floor)
+  (def out (get-mtime (path.join js::RT.__poet_home "dist" "libpoet.js")))
   (for [root js::RT.__load_path]
-    (def m (newest-under root))
+    (def m (get-newest-mtime root))
     (when (> m out) (set! out m)))
   out)
 
-(def (artifact-file name)
+(def (get-artifact-path name)
   (path.join cache-dir (str name ".js")))
 
 ; Renamed into place, so a module that throws leaves no artifact behind.
@@ -49,14 +49,14 @@
     (set! cache-dir
       (path.join config.project-root-dir
                  (if (string? setting) setting ".poet-cache")))
-    (set! cache-floor (floor-of-load-path))
+    (set! cache-floor (get-floor))
     (fs.mkdirSync cache-dir #{:recursive #t})
     (def ignore (path.join cache-dir ".gitignore"))
     (when-not (fs.existsSync ignore)
       (fs.writeFileSync ignore "*\n" "utf8"))
     (set! js::RT.__artifact_store
       #{:get (fn* [name]
-               (def file (artifact-file name))
-               (when (> (mtime-of file) cache-floor)
+               (def file (get-artifact-path name))
+               (when (> (get-mtime file) cache-floor)
                  (fs.readFileSync file "utf8")))
-        :put (fn* [name js] (write-artifact! (artifact-file name) js))})))
+        :put (fn* [name js] (write-artifact! (get-artifact-path name) js))})))

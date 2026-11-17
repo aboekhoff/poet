@@ -72,9 +72,9 @@
   (def hit (.get rt.__artifact_store name))
   (if hit
     (eval-top-level (str "function init(RT) {" hit "}") rt)
-    (.put rt.__artifact_store name (artifact-string (compile-and-eval sexps name rt)))))
+    (.put rt.__artifact_store name (pieces->artifact (compile-and-eval sexps name rt)))))
 
-(def (artifact-string pieces)
+(def (pieces->artifact pieces)
   (def out [])
   (for [js pieces]
     (.push out (str "(" js ")(RT);
