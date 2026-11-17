@@ -2,7 +2,8 @@
   (:use poet)
   (:use poet/reader :prefix reader)
   (:use poet/data :prefix data)
-  (:use poet/cli/colors))
+  (:use poet/cli/colors)
+  (:use poet/cli/cache))
 
 (def fs (js::require "fs"))
 (def path (js::require "path"))
@@ -77,6 +78,7 @@
 
   ;; before evaluating anything in the project make sure require is overwritten relative to the current .poet
   (create-local-require! config.project-root-dir)
+  (install! config)
 
   ;; make it happen cap'n
   (.__retrieve_module js::RT module)

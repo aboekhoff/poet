@@ -1,0 +1,62 @@
+(defmodule poet/cli/cache
+  (:use poet))
+
+(def fs (js::require "fs"))
+(def path (js::require "path"))
+
+; A floor rather than each artifact against its own source: a macro edit
+; changes what every module using it compiles to.
+
+(def cache-dir #nil)
+(def cache-floor 0)
+
+(def (get-mtime file)
+  (if (fs.existsSync file) (. (fs.statSync file) "mtimeMs") 0))
+
+; Files only: a directory's own time moves when an artifact is written.
+(def (get-newest-mtime dir)
+  (def out 0)
+  (when (fs.existsSync dir)
+    (for [entry (fs.readdirSync dir #{:withFileTypes #t})]
+      (def full (path.join dir entry.name))
+      (when-not (.startsWith full cache-dir)
+        (def m (if (.isDirectory entry) (get-newest-mtime full) (get-mtime full)))
+        (when (> m out) (set! out m)))))
+  out)
+
+; The bundle is a source too: it holds the emitter.
+(def (get-floor)
+  (def out (get-mtime (path.join js::RT.__poet_home "dist" "libpoet.js")))
+  (for [root js::RT.__load_path]
+    (def m (get-newest-mtime root))
+    (when (> m out) (set! out m)))
+  out)
+
+(def (get-artifact-path name)
+  (path.join cache-dir (str name ".js")))
+
+; Renamed into place, so a module that throws leaves no artifact behind.
+(def (write-artifact! file js)
+  (fs.mkdirSync (path.dirname file) #{:recursive #t})
+  (def tmp (str file ".tmp"))
+  (fs.writeFileSync tmp js "utf8")
+  (fs.renameSync tmp file))
+
+; On unless :poet-cache is #f; a string names the directory instead.
+(def (install! config)
+  (def setting (.. config "poet-cache"))
+  (when-not (= setting #f)
+    (set! cache-dir
+      (path.join config.project-root-dir
+                 (if (string? setting) setting ".poet-cache")))
+    (set! cache-floor (get-floor))
+    (fs.mkdirSync cache-dir #{:recursive #t})
+    (def ignore (path.join cache-dir ".gitignore"))
+    (when-not (fs.existsSync ignore)
+      (fs.writeFileSync ignore "*\n" "utf8"))
+    (set! js::RT.__artifact_store
+      #{:get (fn* [name]
+               (def file (get-artifact-path name))
+               (when (> (get-mtime file) cache-floor)
+                 (fs.readFileSync file "utf8")))
+        :put (fn* [name js] (write-artifact! (get-artifact-path name) js))})))

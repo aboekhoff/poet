@@ -41,22 +41,45 @@
   (def wrapped (str "function init(RT) " js))
   wrapped)
 
+(def (eval-top-level js runtime)
+  (def factory (new js::Function (str STRICT "return " js)))
+  (def payload (factory))
+  (payload runtime))
+
+; Returns what it emitted, form by form, so a caller can keep it.
 (def (compile-and-eval sexps expansion-env runtime)
+  (def out [])
   (for [sexp sexps]
     (def src-pos (get-meta :poet/reader::source sexp))
     (try
       (do
         (def js (compile-top-level [sexp] expansion-env))
-        (def factory (new js::Function (str STRICT "return " js)))
-        (def payload (factory))
-        (payload runtime))
+        (.push out js)
+        (eval-top-level js runtime))
       :catch err
       (do
         (print "error on form ")
         (pr sexp)
         (print " at ")
         (prn src-pos)
-        (throw! err)))))
+        (throw! err))))
+  out)
+
+; One piece per form, not one for the module: a macro defined in one form is
+; used by the next, so compiling them all before running any would expand that
+; use too early. The header is read either way, so an artifact is the body.
+(def (load-cached-module sexps name rt)
+  (def hit (.get rt.__artifact_store name))
+  (if hit
+    (eval-top-level (str "function init(RT) {" hit "}") rt)
+    (.put rt.__artifact_store name (pieces->artifact (compile-and-eval sexps name rt)))))
+
+(def (pieces->artifact pieces)
+  (def out [])
+  (for [js pieces]
+    (.push out (str "(" js ")(RT);
+")))
+  (.join out ""))
 
 (def (compile-and-eval-module name sandbox)
   (def m (get-or-load-module name))

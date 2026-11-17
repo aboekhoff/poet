@@ -5040,7 +5040,7 @@ if (RT.__modules) { RT.__modules['poet/match'].ready = true; }
   RT.__def("poet/match::compile-pattern", function(x_54, x_55, x_56, x_57) {
     if (RT.__truthy(RT["poet/match::quote?"](x_54))) {
       let x_58;
-      x_58 = RT["poet::record"](RT["poet::keyword"]("type"), RT["poet::keyword"]("check="), RT["poet::keyword"]("value"), RT["poet::first"](RT["poet::rest"](x_54)), RT["poet::keyword"]("target"), x_57, RT["poet::keyword"]("path"), x_55);
+      x_58 = RT["poet::record"](RT["poet::keyword"]("type"), RT["poet::keyword"]("check="), RT["poet::keyword"]("value"), x_54, RT["poet::keyword"]("target"), x_57, RT["poet::keyword"]("path"), x_55);
       return [x_58];
     } else {
       if (RT.__truthy(RT["poet/match::lit?"](x_54))) {

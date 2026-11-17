@@ -129,30 +129,11 @@
             (+ foo bar))
          19)
       "pattern matching works in let expressions"))
-   
-(def fib
-  [0] := 0
-  [1] := 1
-  [n] := (+ (fib (- n 1)) 
-            (fib (- n 2))))
 
-(def (memoize f)  
-  (def cache (new js::Map))
-  (fn* [: args]
-    (def key (pr-str args))
-    (when-not (.has cache key)
-      (.set cache key (apply f args)))
-    (.get cache key)))
-
-(defsyntax memoize!  
-  (memoize! name)
-  (set! name (memoize name)))
-
-(memoize! fib)
-
-#p (fib 2)
-#p (fib 3)
-#p (fib 5)
-#p (fib 7)
-#p (fib 16)
-#p (fib 45)
+(deftest "quote patterns"
+  (def f
+    ['foo x] := (+ x x)
+    ['bar x] := (* x x))
+  (are
+    (= (f 'foo 10) 20 "match quoted 'foo symbol")
+    (= (f 'bar 10) 100 "match quoted 'bar symbol")))
