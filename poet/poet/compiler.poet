@@ -69,10 +69,10 @@
 ; used by the next, so compiling them all before running any would expand that
 ; use too early. The header is read either way, so an artifact is the body.
 (def (load-cached-module sexps name rt)
-  (def hit (.get rt.__cache name))
+  (def hit (.get rt.__artifact_store name))
   (if hit
     (eval-top-level (str "function init(RT) {" hit "}") rt)
-    (.put rt.__cache name (artifact-string (compile-and-eval sexps name rt)))))
+    (.put rt.__artifact_store name (artifact-string (compile-and-eval sexps name rt)))))
 
 (def (artifact-string pieces)
   (def out [])

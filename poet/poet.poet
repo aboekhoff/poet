@@ -990,7 +990,7 @@ return args.reduce((a, b) => a / b);
         (js::RT.__set_current_module name)
         ;; forward referencing default compilation modules
         ;; non-dynamic fully-AoT builds should never call this function
-        (if js::RT.__cache
+        (if js::RT.__artifact_store
           (poet/compiler::load-cached-module (poet/reader::read-all* rdr) name js::RT)
           (poet/compiler::compile-and-eval (poet/reader::read-all* rdr) name js::RT))
         (set! entry.ready #t))

@@ -119,7 +119,7 @@
     (def ignore (path.join cache-dir ".gitignore"))
     (when-not (fs.existsSync ignore)
       (fs.writeFileSync ignore "*\n" "utf8"))
-    (set! js::RT.__cache
+    (set! js::RT.__artifact_store
       #{:get (fn* [name]
                (def file (cache-file name))
                (when (> (mtime-of file) cache-floor)
